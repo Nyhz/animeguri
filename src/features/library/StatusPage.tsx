@@ -9,8 +9,16 @@ import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/use-now";
 import { useLibrary } from "@/library/hooks";
 import { useSession } from "@/library/session";
+import {
+  filterEntries,
+  type LibraryFilters,
+  librarySort,
+  NO_FILTERS,
+  sortEntries,
+} from "@/library/sort";
 import { LibraryCard } from "@/library/ui/LibraryCard";
 import { LibraryRow } from "@/library/ui/LibraryRow";
+import { LibraryToolbar } from "@/library/ui/LibraryToolbar";
 import { SignInPrompt } from "@/library/ui/SignInPrompt";
 import { libraryViewMode } from "@/library/view-mode";
 import { MEDIA_GRID, MediaCardSkeleton } from "@/ui/MediaCard";
@@ -47,15 +55,20 @@ function StatusView({ status }: { status: ListStatus }) {
         .sort((a, b) => b.updatedAt - a.updatedAt),
     [library.data, status],
   );
+  const sortKey = librarySort.use()[status];
+  const [filters, setFilters] = useState<LibraryFilters>(NO_FILTERS);
   const entries = useMemo(() => {
     const term = filter.trim().toLowerCase();
-    if (!term) return all;
-    return all.filter((e) =>
-      [e.media.title.display, e.media.title.english, e.media.title.romaji].some((t) =>
-        t?.toLowerCase().includes(term),
-      ),
-    );
-  }, [all, filter]);
+    const matching = term
+      ? all.filter((e) =>
+          [e.media.title.display, e.media.title.english, e.media.title.romaji].some((t) =>
+            t?.toLowerCase().includes(term),
+          ),
+        )
+      : all;
+    return sortEntries(filterEntries(matching, filters), sortKey);
+  }, [all, filter, filters, sortKey]);
+  const filtered = filter.trim() !== "" || filters !== NO_FILTERS;
 
   const format = session.status === "signed-in" ? session.viewer.scoreFormat : "POINT_10";
   const color = `var(--color-status-${status})`;
@@ -140,6 +153,15 @@ function StatusView({ status }: { status: ListStatus }) {
             </div>
           )}
         </div>
+        {signedIn && all.length > 0 && (
+          <LibraryToolbar
+            status={status}
+            all={all}
+            sortKey={sortKey}
+            filters={filters}
+            onFiltersChange={setFilters}
+          />
+        )}
       </header>
 
       <div className="px-10">
@@ -165,9 +187,23 @@ function StatusView({ status }: { status: ListStatus }) {
         ) : all.length === 0 ? (
           <EmptyList status={status} />
         ) : entries.length === 0 ? (
-          <p className="text-paper-muted">
-            Ningún título de esta lista contiene «{filter.trim()}».
-          </p>
+          <div className="flex items-center gap-4 text-paper-muted">
+            {filter.trim()
+              ? `Ningún título de esta lista contiene «${filter.trim()}».`
+              : "Ningún anime de esta lista cumple los filtros."}
+            {filtered && (
+              <button
+                type="button"
+                onClick={() => {
+                  setFilter("");
+                  setFilters(NO_FILTERS);
+                }}
+                className="rounded-full border border-ink-line px-3 py-1 text-sm text-paper hover:border-[var(--accent)]"
+              >
+                Quitar filtros
+              </button>
+            )}
+          </div>
         ) : (
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
