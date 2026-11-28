@@ -61,6 +61,7 @@ export function ScorePicker({ media, entry, format, silent }: ScorePickerProps) 
                   media,
                   step.value === current ? 0 : fromScoreFormat(step.value, sf),
                   entry,
+                  { silent },
                 );
               }}
               className={cn(
