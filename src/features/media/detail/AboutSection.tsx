@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { KEY_STAFF_ROLES, SOURCE_LABEL, staffRoleLabel } from "@/catalog/labels";
 import type { MediaDetail, StaffInMedia } from "@/catalog/types";
 import { formatFuzzyDate } from "@/domain/media";
@@ -11,7 +11,7 @@ import { ExternalLink } from "@/lib/external-link";
 import { useEntry } from "@/library/hooks";
 import { RichText } from "@/ui/RichText";
 import { SectionTitle } from "@/ui/SectionTitle";
-import { StatusIcon } from "@/ui/StatusIcon";
+import { STICKER, STICKER_TILT, stickerColor, stickerTilt } from "@/ui/sticker";
 import { Tooltip } from "@/ui/Tooltip";
 import { SeeAll } from "./SeeAll";
 
@@ -41,27 +41,45 @@ export function AboutSection({ detail }: { detail: MediaDetail }) {
   );
 }
 
+/**
+ * Etiquetas como pegatinas de manga: cada una con su color (el mismo en todos los anime), un poco
+ * ladeadas, y las más relevantes más grandes. Las de spoiler, en rojo y solo si se piden.
+ */
 function Tags({ detail }: { detail: MediaDetail }) {
   const [spoilers, setSpoilers] = useState(false);
   if (!detail.tags.length) return null;
   const tags = detail.tags.filter((t) => spoilers || !t.isSpoiler).slice(0, 14);
   const hidden = detail.tags.filter((t) => t.isSpoiler).length;
   return (
-    <div className="mt-8 flex flex-wrap items-center gap-2">
-      {tags.map((t) => (
-        <Tooltip key={t.name} label={t.rank !== null ? `${t.rank}% de relevancia` : t.name}>
-          <span
-            className={cn(
-              "cursor-default rounded-full border px-3 py-1 text-xs font-bold transition-colors",
-              t.isSpoiler
-                ? "border-hanko/40 text-hanko"
-                : "border-ink-line text-paper/80 hover:border-[var(--accent)] hover:text-paper",
-            )}
-          >
-            {t.name}
-          </span>
-        </Tooltip>
-      ))}
+    <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-3.5 py-1">
+      {tags.map((t, i) => {
+        const rank = t.rank ?? 0;
+        return (
+          <Tooltip key={t.name} label={t.rank !== null ? `${t.rank}% de relevancia` : t.name}>
+            <span
+              className={cn(
+                "cursor-default rounded-[10px] border-[2.5px] font-black text-ink",
+                STICKER,
+                STICKER_TILT,
+                rank >= 80
+                  ? "px-4 py-1.5 text-[0.95rem]"
+                  : rank >= 60
+                    ? "px-3.5 py-1 text-sm"
+                    : "px-3 py-1 text-xs",
+              )}
+              style={
+                {
+                  "--tilt": stickerTilt(i),
+                  backgroundColor: t.isSpoiler ? "var(--color-hanko)" : stickerColor(t.name),
+                  color: t.isSpoiler ? "white" : undefined,
+                } as CSSProperties
+              }
+            >
+              {t.name}
+            </span>
+          </Tooltip>
+        );
+      })}
       {hidden > 0 && (
         <button
           type="button"
@@ -141,6 +159,11 @@ function KeyStaff({ detail }: { detail: MediaDetail }) {
   );
 }
 
+/**
+ * Ficha fija a la derecha, en el lenguaje de pegatinas: la nota media en una pegatina, el puesto
+ * en un sello rojo, el reparto de votos en columnas de fichas (la tuya en blanco), qué hace la
+ * gente y los datos técnicos en cinta de rotuladora.
+ */
 function FactSheet({ detail }: { detail: MediaDetail }) {
   const m = detail.summary;
   const entry = useEntry(m.id);
@@ -150,16 +173,16 @@ function FactSheet({ detail }: { detail: MediaDetail }) {
   const ranking =
     detail.rankings.find((r) => r.context === "highest rated" && r.allTime) ??
     detail.rankings.find((r) => r.context === "highest rated" && r.year);
+  const rank = ranking
+    ? `#${ranking.rank} ${ranking.allTime ? "de siempre" : `de ${ranking.year}`}`
+    : null;
 
   const rows: [string, string | null][] = [
     [studios.length > 1 ? "Estudios" : "Estudio", studios.join(", ") || null],
     ["Emisión", start && end && start !== end ? `${start} – ${end}` : start],
-    ["Obra original", detail.source ? (SOURCE_LABEL[detail.source] ?? detail.source) : null],
+    ["Origen", detail.source ? (SOURCE_LABEL[detail.source] ?? detail.source) : null],
     ["Por episodio", detail.duration ? `${detail.duration} min` : null],
-    [
-      "Ranking",
-      ranking ? `#${ranking.rank} ${ranking.allTime ? "de siempre" : `de ${ranking.year}`}` : null,
-    ],
+    ["Ranking", rank],
     [
       "En listas de",
       detail.popularity !== null ? `${detail.popularity.toLocaleString("es")} personas` : null,
@@ -167,30 +190,33 @@ function FactSheet({ detail }: { detail: MediaDetail }) {
   ];
 
   return (
-    <aside className="sticky top-36 rounded-3xl border border-ink-line bg-ink-raised/50 p-6">
-      <ScoreBlock detail={detail} userScore={entry?.score ?? 0} />
+    <aside className="sticky top-36 flex flex-col gap-7 rounded-3xl border border-ink-line bg-ink-raised/60 px-6 py-7">
+      <ScoreBlock detail={detail} userScore={entry?.score ?? 0} rank={rank} />
       <StatusBlock detail={detail} />
-      <dl className="mt-6 space-y-2.5 border-t border-ink-line pt-5 text-sm">
+      <dl className="flex flex-col items-start gap-2.5">
         {rows
           .filter((r): r is [string, string] => Boolean(r[1]))
-          .map(([label, value]) => (
-            <div key={label} className="flex items-baseline gap-2">
-              <dt className="shrink-0 text-paper-muted">{label}</dt>
-              <span aria-hidden className="mb-1 flex-1 border-b border-dotted border-ink-line" />
-              <dd className="text-right font-bold select-text">{value}</dd>
+          .map(([label, value], i) => (
+            <div
+              key={label}
+              className="bg-tape px-[18px] py-1.5 text-xs font-black tracking-[0.14em] text-ink uppercase shadow-[0_2px_0_rgba(0,0,0,0.35)] [clip-path:polygon(0_0,100%_0,97%_50%,100%_100%,0_100%,3%_50%)]"
+              style={{ rotate: stickerTilt(i, 0.5) }}
+            >
+              <dt className="inline opacity-60">{label}</dt>{" "}
+              <dd className="inline select-text">{value}</dd>
             </div>
           ))}
       </dl>
-      <div className="mt-5 flex gap-4 border-t border-ink-line pt-4 text-xs text-paper-muted">
+      <div className="flex gap-4 text-xs font-bold text-paper-muted">
         <ExternalLink href={`https://anilist.co/anime/${m.id}`} className="hover:text-paper">
-          Ver en AniList
+          Ver en AniList ↗
         </ExternalLink>
         {m.idMal && (
           <ExternalLink
             href={`https://myanimelist.net/anime/${m.idMal}`}
             className="hover:text-paper"
           >
-            Ver en MyAnimeList
+            Ver en MyAnimeList ↗
           </ExternalLink>
         )}
       </div>
@@ -198,8 +224,19 @@ function FactSheet({ detail }: { detail: MediaDetail }) {
   );
 }
 
-/** Nota media y cómo se reparten los votos (10 barras). Marca dónde cae tu nota. */
-function ScoreBlock({ detail, userScore }: { detail: MediaDetail; userScore: number }) {
+/** Fichas por columna del reparto de votos: la columna más votada llega a esta altura. */
+const MAX_TILES = 8;
+
+/** Nota media, puesto y reparto de votos (10 columnas de fichas). Marca dónde cae tu nota. */
+function ScoreBlock({
+  detail,
+  userScore,
+  rank,
+}: {
+  detail: MediaDetail;
+  userScore: number;
+  rank: string | null;
+}) {
   const avg = detail.summary.averageScore;
   const scores = detail.stats.scores;
   const votes = scores.reduce((n, s) => n + s.amount, 0);
@@ -207,55 +244,104 @@ function ScoreBlock({ detail, userScore }: { detail: MediaDetail; userScore: num
   const userBucket = userScore ? toScoreFormat(userScore, "POINT_10") * 10 : null;
 
   return (
-    <div>
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <p className="font-display text-6xl leading-none text-[var(--accent)]">{avg ?? "—"}</p>
-          <p className="mt-2 text-xs text-paper-muted">
-            {avg
-              ? `de media sobre 100${votes ? `, ${votes.toLocaleString("es")} votos` : ""}`
-              : "Aún sin nota media"}
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center gap-5">
+        <span
+          className={cn(
+            "grid size-[6.5rem] shrink-0 place-items-center rounded-[1.75rem] border-4 bg-[var(--accent)] text-ink",
+            STICKER,
+            STICKER_TILT,
+          )}
+          style={{ "--tilt": "-5deg" } as CSSProperties}
+        >
+          <span className="font-display text-5xl leading-none">{avg ?? "—"}</span>
+        </span>
+        <div className="flex flex-col items-start gap-2.5">
+          {rank && (
+            <span
+              className={cn(
+                "rounded-[10px] border-[2.5px] bg-hanko px-3 py-1 text-sm font-black text-white",
+                STICKER,
+                STICKER_TILT,
+              )}
+              style={{ "--tilt": "3deg" } as CSSProperties}
+            >
+              {rank}
+            </span>
+          )}
+          <p className="text-xs leading-relaxed text-paper-muted">
+            {avg ? (
+              <>
+                Media sobre 100
+                {votes > 0 && (
+                  <>
+                    <br />
+                    de{" "}
+                    <span className="font-bold text-paper">{votes.toLocaleString("es")} votos</span>
+                  </>
+                )}
+              </>
+            ) : (
+              "Aún sin nota media"
+            )}
           </p>
         </div>
       </div>
+
       {scores.length > 0 && (
-        <div className="mt-5 flex h-16 items-end gap-1" role="img" aria-label="Reparto de notas">
-          {scores.map((s, i) => {
-            const mine = userBucket === s.score;
-            return (
-              <Tooltip
+        <div>
+          <h3 className="mb-2.5 text-[0.7rem] font-bold tracking-[0.08em] text-paper-muted uppercase">
+            Cómo puntúa la gente
+          </h3>
+          <div className="flex h-24 items-end gap-1.5" role="img" aria-label="Reparto de notas">
+            {scores.map((s, i) => {
+              const mine = userBucket === s.score;
+              const tiles = s.amount ? Math.max(1, Math.round((s.amount / max) * MAX_TILES)) : 0;
+              return (
+                <Tooltip
+                  key={s.score}
+                  label={`${s.score / 10} sobre 10: ${s.amount.toLocaleString("es")} votos${mine ? " (tu nota)" : ""}`}
+                >
+                  <span className="group flex h-full flex-1 flex-col-reverse gap-[3px]">
+                    {Array.from({ length: tiles }, (_, t) => (
+                      <motion.span
+                        // biome-ignore lint/suspicious/noArrayIndexKey: fichas idénticas apiladas
+                        key={t}
+                        className={cn(
+                          "block h-2 shrink-0 rounded-[3px] transition-transform group-hover:-translate-y-0.5",
+                          mine ? "bg-paper" : "bg-[var(--accent)]",
+                        )}
+                        initial={{ opacity: 0, y: -6 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: i * 0.03 + t * 0.02 }}
+                      />
+                    ))}
+                  </span>
+                </Tooltip>
+              );
+            })}
+          </div>
+          <div className="mt-1.5 flex gap-1.5">
+            {scores.map((s) => (
+              <span
                 key={s.score}
-                label={`${s.score / 10} sobre 10: ${s.amount.toLocaleString("es")} votos${mine ? " (tu nota)" : ""}`}
+                className={cn(
+                  "flex-1 text-center text-[0.65rem] tabular-nums",
+                  userBucket === s.score ? "font-black text-paper" : "text-paper-muted",
+                )}
               >
-                <motion.span
-                  className={cn(
-                    "flex-1 origin-bottom rounded-t-sm",
-                    mine
-                      ? "bg-paper"
-                      : "bg-[color-mix(in_oklab,var(--accent)_75%,transparent)] hover:bg-[var(--accent)]",
-                  )}
-                  style={{ height: `${Math.max(4, (s.amount / max) * 100)}%` }}
-                  initial={{ scaleY: 0 }}
-                  whileInView={{ scaleY: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 200, damping: 20, delay: i * 0.03 }}
-                />
-              </Tooltip>
-            );
-          })}
-        </div>
-      )}
-      {scores.length > 0 && (
-        <div className="mt-1.5 flex justify-between text-[0.65rem] text-paper-muted">
-          <span>1</span>
-          <span>10</span>
+                {s.score / 10}
+              </span>
+            ))}
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-/** Qué hace la gente con este anime, con los colores de cada lista. */
+/** Qué hace la gente con este anime: una barra-pegatina con los colores de cada lista. */
 function StatusBlock({ detail }: { detail: MediaDetail }) {
   const total = detail.stats.statuses.reduce((n, s) => n + s.amount, 0);
   if (!total) return null;
@@ -267,23 +353,28 @@ function StatusBlock({ detail }: { detail: MediaDetail }) {
     detail.summary.status === "RELEASING" || detail.summary.status === "NOT_YET_RELEASED";
   const highlights: [ListStatus, string][] = airing
     ? [
-        ["watching", "lo está viendo"],
-        ["planning", "lo tiene pendiente"],
+        ["watching", "lo ve"],
+        ["planning", "lo espera"],
       ]
     : [
         ["completed", "lo termina"],
         ["dropped", "lo deja"],
       ];
   return (
-    <div className="mt-6 border-t border-ink-line pt-5">
-      <h3 className="text-xs text-paper-muted">Qué hace la gente con él</h3>
-      <div className="mt-3 flex h-3 overflow-hidden rounded-full">
+    <div>
+      <h3 className="mb-2.5 text-[0.7rem] font-bold tracking-[0.08em] text-paper-muted uppercase">
+        Qué hace la gente
+      </h3>
+      <div
+        className={cn("flex h-7 overflow-hidden rounded-full border-[3px]", STICKER)}
+        style={{ rotate: "-1deg" }}
+      >
         {detail.stats.statuses
           .filter((s) => s.amount > 0)
           .map((s) => (
             <Tooltip key={s.status} label={`${STATUS_LABEL[s.status]}: ${pct(s.amount)}%`}>
               <motion.span
-                className="h-full origin-left first:rounded-l-full last:rounded-r-full hover:brightness-125"
+                className="h-full min-w-[5px] origin-left hover:brightness-110"
                 style={{
                   width: `${(s.amount / total) * 100}%`,
                   backgroundColor: `var(--color-status-${s.status})`,
@@ -296,14 +387,23 @@ function StatusBlock({ detail }: { detail: MediaDetail }) {
             </Tooltip>
           ))}
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        {highlights.map(([status, text]) => (
-          <span key={status} className="flex items-center gap-2">
-            <StatusIcon status={status} size="xs" />
-            <span>
-              <span className="font-bold">{pct(amount(status))}%</span>
-              <span className="text-paper-muted"> {text}</span>
-            </span>
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        {highlights.map(([status, text], i) => (
+          <span
+            key={status}
+            className={cn(
+              "rounded-[10px] border-[2.5px] px-3 py-1 text-sm font-black text-ink",
+              STICKER,
+              STICKER_TILT,
+            )}
+            style={
+              {
+                "--tilt": i === 0 ? "-3deg" : "2deg",
+                backgroundColor: `var(--color-status-${status})`,
+              } as CSSProperties
+            }
+          >
+            {pct(amount(status))}% {text}
           </span>
         ))}
       </div>

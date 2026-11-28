@@ -1,5 +1,6 @@
+import { Clock } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import type { LibraryEntry } from "@/domain/library";
 import type { MediaSummary } from "@/domain/media";
 import { cn } from "@/lib/cn";
@@ -7,9 +8,12 @@ import { formatCountdown } from "@/lib/time";
 import { useNow } from "@/lib/use-now";
 import { changeProgress } from "@/library/actions";
 import { SectionTitle } from "@/ui/SectionTitle";
+import { STICKER, STICKER_TILT, stickerTilt } from "@/ui/sticker";
 import { Tooltip } from "@/ui/Tooltip";
 
-const MAX_FRAMES = 60;
+/** A partir de aquí, una barra en vez de una pegatina por episodio. */
+const MAX_STICKERS = 60;
+const WEEK = 7 * 24 * 3_600_000;
 
 /** Episodios ya emitidos según el estado de emisión. */
 export function airedEpisodes(media: MediaSummary): number {
@@ -18,11 +22,21 @@ export function airedEpisodes(media: MediaSummary): number {
   return media.episodes ?? 0;
 }
 
+const shortDate = (ms: number) =>
+  new Date(ms).toLocaleDateString("es", { day: "numeric", month: "short" }).replace(".", "");
+
+/** "el jueves" si sale esta semana; si no, "el 4 dic". */
+function whenAiring(ms: number, now: number): string {
+  return ms - now < WEEK
+    ? `el ${new Date(ms).toLocaleDateString("es", { weekday: "long" })}`
+    : `el ${shortDate(ms)}`;
+}
+
 /**
- * La serie como un rollo de película: un fotograma por episodio. Pulsar un fotograma marca como
- * vistos todos hasta él (pulsar el último visto lo desmarca). Al pasar el ratón se previsualiza
- * hasta dónde quedaría marcado. Los episodios aún no emitidos no se pueden marcar, y el rollo
- * arranca desplazado hasta el siguiente episodio por ver.
+ * Los episodios como una línea de pegatinas: cada episodio visto es una pegatina del color del
+ * anime, pegada un poco ladeada; el siguiente que toca, una pegatina blanca con un aviso; los que
+ * faltan por salir, huecos con su fecha. Pulsar una pegatina marca hasta ahí (pulsar la última
+ * vista la despega). La línea arranca desplazada hasta el siguiente episodio por ver.
  */
 export function EpisodeFilm({
   media,
@@ -32,31 +46,37 @@ export function EpisodeFilm({
   entry: LibraryEntry | undefined;
 }) {
   const now = useNow(30_000);
-  const [hover, setHover] = useState<number | null>(null);
   const reel = useRef<HTMLDivElement>(null);
   const progress = entry?.progress ?? 0;
   const startAt = useRef(progress + 1);
+  // Progreso anterior: las pegatinas nuevas caen una detrás de otra desde ahí.
+  const previous = useRef(progress);
+  useEffect(() => {
+    previous.current = progress;
+  }, [progress]);
 
-  // Al abrir la ficha, el rollo se centra en el siguiente episodio por ver (en series largas
-  // quedaría fuera de la vista). Solo al montar: marcar episodios no debe mover el rollo.
+  // Al abrir la ficha, la línea se centra en el siguiente episodio por ver (en series largas
+  // quedaría fuera de la vista). Solo al montar: marcar episodios no debe mover la línea.
   useEffect(() => {
     const container = reel.current;
-    const frame = container?.querySelector<HTMLElement>(`[data-episode="${startAt.current}"]`);
-    if (!container || !frame) return;
-    container.scrollLeft = frame.offsetLeft - container.clientWidth / 2 + frame.offsetWidth / 2;
+    const sticker = container?.querySelector<HTMLElement>(`[data-episode="${startAt.current}"]`);
+    if (!container || !sticker) return;
+    container.scrollLeft = sticker.offsetLeft - container.clientWidth / 2 + sticker.offsetWidth / 2;
   }, []);
+
   const aired = airedEpisodes(media);
   const total = media.episodes ?? Math.max(aired + (media.nextAiring ? 1 : 0), progress);
   if (total <= 0) return null;
 
+  const next = media.nextAiring;
   const unwatched = Math.max(0, aired - progress);
   const hint =
     progress >= total && media.episodes
       ? "La has terminado."
       : unwatched > 0
         ? `Te quedan ${unwatched} ${unwatched === 1 ? "episodio emitido" : "episodios emitidos"} por ver.`
-        : media.nextAiring
-          ? `Estás al día. El episodio ${media.nextAiring.episode} sale en ${formatCountdown(media.nextAiring.airingAt - now)}.`
+        : next
+          ? `Estás al día. El episodio ${next.episode} sale en ${formatCountdown(next.airingAt - now)}.`
           : "Pulsa un episodio para marcar hasta ahí.";
 
   function setTo(episode: number) {
@@ -65,58 +85,95 @@ export function EpisodeFilm({
     changeProgress(media, target - progress, entry);
   }
 
-  if (total > MAX_FRAMES) {
-    // Series muy largas: barra continua en vez de fotogramas.
+  /** Fecha de un episodio que aún no ha salido: la del próximo y, de ahí, una por semana. */
+  function airingOf(episode: number): number | null {
+    if (!next || episode < next.episode) return null;
+    return next.airingAt + (episode - next.episode) * WEEK;
+  }
+
+  const stickers = (
+    <div className="flex items-center gap-4">
+      {next && (
+        <span
+          className={cn(
+            "inline-flex items-center gap-2 rounded-xl border-[2.5px] bg-paper px-3.5 py-1.5 text-sm font-black text-ink",
+            STICKER,
+            STICKER_TILT,
+          )}
+          style={{ "--tilt": "3deg" } as CSSProperties}
+        >
+          <Clock className="size-4" strokeWidth={3} aria-hidden />
+          El {next.episode} sale {whenAiring(next.airingAt, now)}
+        </span>
+      )}
+      <span
+        className={cn(
+          "grid size-[4.75rem] place-items-center rounded-full border-[3.5px] bg-[var(--accent)] text-center text-ink",
+          STICKER,
+          STICKER_TILT,
+        )}
+        style={{ "--tilt": "-9deg" } as CSSProperties}
+      >
+        <span className="font-display text-2xl leading-none">
+          {progress}
+          <span className="block text-[0.7rem]">
+            {media.episodes ? `de ${media.episodes}` : "vistos"}
+          </span>
+        </span>
+      </span>
+    </div>
+  );
+
+  if (total > MAX_STICKERS) {
+    // Series muy largas: una barra-pegatina en vez de una pegatina por episodio.
     const ratio = Math.min(1, progress / total);
     return (
       <section>
-        <SectionTitle kanji="話" title="Episodios" hint={hint} />
-        <div className="h-3 overflow-hidden rounded-full bg-ink-raised">
+        <SectionTitle kanji="話" title="Episodios" hint={hint} action={stickers} />
+        <div className={cn("h-5 overflow-hidden rounded-full border-[3px] bg-ink-deep", STICKER)}>
           <motion.div
-            className="h-full origin-left rounded-full bg-[var(--accent)]"
+            className="h-full origin-left bg-[var(--accent)]"
             initial={false}
             animate={{ scaleX: ratio }}
           />
         </div>
-        <p className="mt-2 text-sm text-paper-muted">
+        <p className="mt-3 text-sm text-paper-muted">
           {progress} de {total} vistos. Usa el contador de arriba.
         </p>
       </section>
     );
   }
 
-  const preview = hover ?? progress;
   return (
     <section>
-      <SectionTitle kanji="話" title="Episodios" hint={hint} />
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: solo limpia la previsualización del hover */}
-      <div
-        ref={reel}
-        className="relative overflow-x-auto rounded-2xl bg-ink-deep px-4 py-5 shadow-inner shadow-black/60"
-        onMouseLeave={() => setHover(null)}
-      >
-        {/* Perforaciones del rollo, arriba y abajo. */}
-        <Sprockets className="top-1.5" />
-        <Sprockets className="bottom-1.5" />
-        <ol className="relative flex min-w-max gap-1.5">
+      <SectionTitle kanji="話" title="Episodios" hint={hint} action={stickers} />
+      {/* Hueco arriba y a los lados para el aviso "¡Toca!", la inclinación y la sombra. */}
+      <div ref={reel} className="relative -mx-2 overflow-x-auto px-2 pt-5 pb-2">
+        <span
+          aria-hidden
+          className="absolute top-[3.25rem] right-6 left-6 border-t-[3px] border-dashed border-ink-line"
+        />
+        <ol className="relative flex min-w-max gap-3">
           {Array.from({ length: total }, (_, i) => {
             const episode = i + 1;
             const watched = episode <= progress;
-            const inPreview = hover !== null && episode <= preview;
             const isAired = episode <= aired;
-            const isNext = media.nextAiring?.episode === episode;
+            const isNext = episode === progress + 1 && isAired;
             const locked = !isAired && !watched;
+            const airsAt = airingOf(episode);
+            const date = airsAt ? shortDate(airsAt) : null;
+            const fresh = watched && episode > previous.current;
             const label = watched
               ? episode === progress
-                ? `Episodio ${episode}. Pulsa para desmarcarlo`
+                ? `Episodio ${episode}. Pulsa para despegarlo`
                 : `Episodio ${episode}, visto`
-              : isNext && media.nextAiring
-                ? `Episodio ${episode}, sale en ${formatCountdown(media.nextAiring.airingAt - now)}`
-                : isAired
-                  ? `Marcar hasta el episodio ${episode}`
-                  : `Episodio ${episode}, aún no emitido`;
+              : locked
+                ? airsAt
+                  ? `Episodio ${episode}, sale ${whenAiring(airsAt, now)}${next && episode > next.episode ? " (aprox.)" : ""}`
+                  : `Episodio ${episode}, aún no emitido`
+                : `Marcar hasta el episodio ${episode}`;
             return (
-              <li key={episode}>
+              <li key={episode} className="relative flex w-[4.5rem] flex-col items-center gap-2.5">
                 <Tooltip label={label}>
                   <motion.button
                     type="button"
@@ -124,50 +181,73 @@ export function EpisodeFilm({
                     aria-label={label}
                     aria-pressed={watched}
                     aria-disabled={locked || undefined}
-                    onMouseEnter={() => setHover(locked ? null : episode)}
-                    onFocus={() => setHover(locked ? null : episode)}
                     onClick={() => setTo(episode)}
-                    whileHover={locked ? undefined : { y: -3 }}
-                    whileTap={locked ? undefined : { scale: 0.88 }}
-                    animate={watched ? { scale: [1, 1.12, 1] } : { scale: 1 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 22 }}
+                    initial={false}
+                    animate={
+                      fresh
+                        ? { scale: [0.3, 1.12, 1], opacity: [0, 1, 1] }
+                        : { scale: 1, opacity: 1 }
+                    }
+                    transition={{
+                      duration: 0.45,
+                      delay: fresh ? (episode - previous.current - 1) * 0.05 : 0,
+                    }}
                     className={cn(
-                      "relative grid h-14 w-11 place-items-center rounded-md text-xs font-bold transition-colors aria-disabled:cursor-default",
-                      watched && !hover
-                        ? "bg-[var(--accent)] text-ink"
-                        : inPreview
-                          ? "bg-[color-mix(in_oklab,var(--accent)_70%,transparent)] text-ink"
-                          : watched
-                            ? "bg-[color-mix(in_oklab,var(--accent)_35%,transparent)] text-paper"
-                            : isAired
-                              ? "border-2 border-[color-mix(in_oklab,var(--accent)_55%,transparent)] text-paper"
-                              : "border-2 border-dashed border-ink-line text-paper-muted",
+                      "font-display grid size-[4.5rem] place-items-center rounded-[18px] text-2xl leading-none",
+                      watched && [
+                        "border-[3.5px] bg-[var(--accent)] text-ink",
+                        STICKER,
+                        STICKER_TILT,
+                      ],
+                      isNext && ["border-[3.5px] bg-paper text-ink", STICKER, STICKER_TILT],
+                      !watched &&
+                        !isNext &&
+                        isAired &&
+                        "border-[3px] border-dashed border-[color-mix(in_oklab,var(--accent)_60%,transparent)] bg-ink-raised text-paper transition-colors hover:border-[var(--accent)]",
+                      locked &&
+                        "cursor-default border-[3px] border-dashed border-ink-line bg-ink text-xl text-paper-muted/60",
                     )}
+                    style={{ "--tilt": stickerTilt(i, 2) } as CSSProperties}
                   >
                     {episode}
-                    {isNext && (
-                      <span className="absolute -top-1 -right-1 size-2.5 animate-ping rounded-full bg-hanko motion-reduce:animate-none" />
-                    )}
                   </motion.button>
                 </Tooltip>
+                {isNext && (
+                  <motion.span
+                    aria-hidden
+                    className={cn(
+                      "absolute -top-4 -right-2 rounded-lg border-2 bg-hanko px-2 py-0.5 text-[0.65rem] font-black text-white",
+                      STICKER,
+                    )}
+                    animate={{ rotate: [-4, 5, -4] }}
+                    transition={{
+                      duration: 2.2,
+                      repeat: Number.POSITIVE_INFINITY,
+                      ease: "easeInOut",
+                    }}
+                  >
+                    ¡TOCA!
+                  </motion.span>
+                )}
+                <span
+                  className={cn(
+                    "text-[0.7rem] font-bold whitespace-nowrap",
+                    watched ? "text-[var(--accent)]" : isNext ? "text-paper" : "text-paper-muted",
+                  )}
+                >
+                  {watched
+                    ? "✓ visto"
+                    : isNext
+                      ? "te toca"
+                      : isAired
+                        ? "emitido"
+                        : (date ?? "pronto")}
+                </span>
               </li>
             );
           })}
         </ol>
       </div>
     </section>
-  );
-}
-
-function Sprockets({ className }: { className: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn("pointer-events-none absolute inset-x-3 h-1.5", className)}
-      style={{
-        backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.12) 2px, transparent 2.5px)",
-        backgroundSize: "14px 6px",
-      }}
-    />
   );
 }
