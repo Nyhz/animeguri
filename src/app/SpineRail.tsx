@@ -228,7 +228,7 @@ function Spine({
         <motion.span
           className={cn(
             "flex items-center rounded-xl transition-colors",
-            compact ? "h-11" : "h-14",
+            compact ? "h-11" : "h-12",
             active
               ? "bg-[color-mix(in_oklab,var(--spine)_16%,transparent)]"
               : "group-hover:bg-ink-raised",
@@ -237,24 +237,17 @@ function Spine({
           whileTap={{ scale: 0.96 }}
           transition={{ type: "spring", stiffness: 500, damping: 28 }}
         >
-          {/* Casilla fija del icono: el mismo sitio contraído y desplegado. */}
-          <span className="relative flex w-[4.5rem] shrink-0 flex-col items-center justify-center gap-1">
-            <span
-              className={cn(
-                "grid place-items-center transition-colors [&>svg]:size-[1.35rem]",
-                // Siempre con su color (más apagado si no está activa), para reconocerla de un vistazo.
-                active
-                  ? "text-[var(--spine)]"
-                  : "text-[color-mix(in_oklab,var(--spine)_70%,var(--color-paper-muted))] group-hover:text-[var(--spine)]",
-              )}
-            >
-              {glyph}
-            </span>
+          {/* Casilla fija del sello: el mismo sitio contraído y desplegado. */}
+          <span className="relative grid w-[4.5rem] shrink-0 place-items-center">
+            <Hanko active={active}>{glyph}</Hanko>
+            {/* Contraído, el contador va en una pestañita pegada al sello. */}
             {count !== undefined && (
               <span
+                aria-hidden
                 className={cn(
-                  "text-[0.7rem] tabular-nums",
+                  "absolute top-1/2 left-1/2 mt-1.5 ml-2.5 grid h-4 min-w-4 place-items-center rounded-full border border-ink-line bg-ink-deep px-1 text-[0.6rem] leading-none font-bold tabular-nums transition-[opacity,transform] duration-200",
                   active ? "text-paper" : "text-paper-muted",
+                  open && "scale-50 opacity-0",
                 )}
               >
                 {count}
@@ -268,26 +261,61 @@ function Spine({
                   animate={{ scale: 1 }}
                   exit={{ scale: 0 }}
                   transition={{ type: "spring", stiffness: 600, damping: 20 }}
-                  className="absolute -top-2.5 right-2 grid min-w-5 place-items-center rounded-full bg-hanko px-1 text-[0.65rem] font-bold text-white"
+                  className="absolute top-1/2 left-1/2 -mt-6 ml-2 grid h-4 min-w-4 place-items-center rounded-full bg-hanko px-1 text-[0.6rem] leading-none font-bold text-white"
                 >
                   {badge}
                 </motion.span>
               ) : null}
             </AnimatePresence>
           </span>
-          <Label open={open}>
-            <span
-              className={cn(
-                "block truncate text-sm font-bold",
-                active ? "text-paper" : "text-paper/80 group-hover:text-paper",
-              )}
-            >
-              {label}
+          <Label open={open} className="flex flex-1 items-center gap-2">
+            <span className="min-w-0 flex-1">
+              <span
+                className={cn(
+                  "block truncate text-sm font-bold",
+                  active ? "text-paper" : "text-paper/80 group-hover:text-paper",
+                )}
+              >
+                {label}
+              </span>
+              {hint && <span className="block truncate text-xs text-paper-muted">{hint}</span>}
             </span>
-            {hint && <span className="block truncate text-xs text-paper-muted">{hint}</span>}
+            {count !== undefined && (
+              <span
+                className={cn(
+                  "text-xs font-bold tabular-nums",
+                  active ? "text-[var(--spine)]" : "text-paper-muted",
+                )}
+              >
+                {count}
+              </span>
+            )}
           </Label>
         </motion.span>
       </Link>
     </Tooltip>
+  );
+}
+
+/**
+ * Sello hanko con el icono: el mismo cuadrado redondeado con borde que el logo 巡. Activo, se
+ * rellena con el color de la fila y se estampa ladeado; al pasar por encima se ladea un poco.
+ */
+function Hanko({ active, children }: { active: boolean; children: ReactNode }) {
+  return (
+    <motion.span
+      className={cn(
+        "grid size-9 place-items-center rounded-[0.65rem] border-2 transition-colors duration-200 [&>svg]:size-[1.1rem] [&>svg]:stroke-[2.5]",
+        active
+          ? "border-[var(--spine)] bg-[var(--spine)] text-ink"
+          : "border-[color-mix(in_oklab,var(--spine)_55%,transparent)] text-[var(--spine)] group-hover:border-[var(--spine)]",
+      )}
+      initial={false}
+      animate={active ? { rotate: -6, scale: [1.25, 1] } : { rotate: 0, scale: 1 }}
+      whileHover={active ? undefined : { rotate: -4 }}
+      transition={{ type: "spring", stiffness: 520, damping: 18 }}
+    >
+      {children}
+    </motion.span>
   );
 }

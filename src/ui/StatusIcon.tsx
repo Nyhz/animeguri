@@ -4,8 +4,8 @@ import { type ListStatus, STATUS_LABEL } from "@/domain/status";
 import { cn } from "@/lib/cn";
 
 /**
- * Icono de cada lista: se entiende sin saber japonés (los sellos kanji quedan para los títulos,
- * donde el nombre ya está al lado). Mismo color de siempre por lista.
+ * Icono de cada lista dentro de un sello hanko (la forma del logo): se entiende sin saber japonés
+ * y mantiene la identidad. Los sellos kanji quedan para los títulos, donde el nombre ya está al lado.
  */
 export const STATUS_ICON: Record<ListStatus, LucideIcon> = {
   planning: Bookmark,
@@ -16,9 +16,9 @@ export const STATUS_ICON: Record<ListStatus, LucideIcon> = {
 };
 
 const SIZE = {
-  xs: { box: "size-5", icon: "size-3", stroke: 3 },
-  sm: { box: "size-7", icon: "size-3.5", stroke: 3 },
-  md: { box: "size-10", icon: "size-5", stroke: 2.75 },
+  xs: { box: "size-5 rounded-[0.35rem]", icon: "size-3", stroke: 3 },
+  sm: { box: "size-7 rounded-[0.5rem]", icon: "size-3.5", stroke: 3 },
+  md: { box: "size-10 rounded-[0.7rem]", icon: "size-5", stroke: 2.75 },
 } as const;
 
 interface StatusIconProps {
