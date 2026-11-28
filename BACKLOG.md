@@ -2,7 +2,7 @@
 
 ## Dónde estamos
 
-**Publicada la 0.1.5 (2026-11-28)** en `main`. Fases 1, 2, 3 y 5 hechas; falta la Fase 4 (MAL).
+**Publicada la 0.1.7 (2026-11-29)** en `main`. Fases 1, 2, 3 y 5 hechas; falta la Fase 4 (MAL).
 El usuario prueba en **Windows** con Stremio 5 + Real-Debrid y la app instalada (se actualiza sola).
 
 - Confirmado por el usuario: detección de Stremio (SMTC), Discord Rich Presence con portada y barra
@@ -20,7 +20,9 @@ de error, raíl sin sesión, nota en las Tiras y subpáginas. Ver commits `01c81
 
 ## Siguiente paso
 
-0. Publicar una versión con la revisión y que el usuario la pruebe en Windows.
+0. Que el usuario pruebe la 0.1.7 en Windows: revisión completa, IndexedDB, Discord con la
+   aplicación Animeguri para todos y etiquetas/episodios/ficha en estilo pegatina
+   (`src/ui/sticker.ts`).
 1. Esperar la opinión del usuario sobre los sellos hanko con iconos (0.1.5).
 2. Que confirme el marcado automático al terminar un episodio en Stremio (pasa a Watching desde
    Plan to Watch).
