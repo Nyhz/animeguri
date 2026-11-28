@@ -109,6 +109,17 @@ describe("createAniListClient", () => {
     expect((error as AniListError).message).toBe("Not Found.");
   });
 
+  it("un token revocado (400 'Invalid token') cuenta como sesión no válida", async () => {
+    const { client } = setup([
+      json({ data: null, errors: [{ message: "Invalid token", status: 400 }] }, 400),
+    ]);
+    const error = await client.request(QUERY, { id: 1 }).catch((e: unknown) => e);
+    expect((error as AniListError).isUnauthorized).toBe(true);
+    expect(
+      new AniListError("validación", 400, [{ message: "x", status: 400 }]).isUnauthorized,
+    ).toBe(false);
+  });
+
   it("devuelve data aunque haya errores parciales con 200", async () => {
     const { client } = setup([
       json({ data: { Media: { id: 1 } }, errors: [{ message: "campo deprecado" }] }),

@@ -1,6 +1,6 @@
 import { NotebookPen } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { LibraryEntry } from "@/domain/library";
 import type { MediaSummary } from "@/domain/media";
 import { cn } from "@/lib/cn";
@@ -22,10 +22,13 @@ export function NotesEditor({ media, entry, open, onOpenChange }: NotesEditorPro
   const [draft, setDraft] = useState(saved);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  // Al abrir, se parte de lo guardado.
-  useEffect(() => {
+  // Al abrir, se parte de lo guardado. Solo al abrir: mientras escribes, el autoguardado cambia
+  // `saved` (recortado) y resincronizar se comería los espacios y saltos de línea del final.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) setDraft(saved);
-  }, [open, saved]);
+  }
 
   function flush(value: string) {
     clearTimeout(timer.current);
@@ -48,7 +51,7 @@ export function NotesEditor({ media, entry, open, onOpenChange }: NotesEditorPro
         onOpenChange(next);
       }}
     >
-      <Tooltip label="Tus notas sobre este anime" shortcut="N">
+      <Tooltip label="Tus notas sobre este anime">
         <Popover.Trigger
           className={cn(
             "inline-flex h-11 items-center gap-2 rounded-full border border-ink-line bg-ink-deep/70 px-4 text-sm font-bold backdrop-blur-sm transition-colors hover:border-[var(--accent)]",

@@ -16,13 +16,14 @@ import {
   upsertEntry,
 } from "./entry-logic";
 import {
+  discardForeignPending,
   enqueueChange,
   hasPending,
   isTransientError,
   pendingChanges,
   removePending,
 } from "./offline-queue";
-import { getSession, libraryKey, signInWithAniList, signOut } from "./session";
+import { getSession, libraryKey, SESSION_EXPIRED, signInWithAniList, signOut } from "./session";
 
 /*
  * Acciones sobre la lista (SPEC §2): se aplican al momento en la caché (optimistic update),
@@ -40,6 +41,12 @@ interface SaveOptions {
 // último cambio se escribe en la caché (las anteriores pisarían el valor optimista más nuevo).
 const chains = new Map<number, Promise<unknown>>();
 const pending = new Map<number, number>();
+// Guardado de cada anime que espera turno (aún no enviado): los cambios nuevos se fusionan en él,
+// así diez clics seguidos en "+1" son una petición en vuelo y otra con el resultado final.
+const waiting = new Map<number, { patch: EntryPatch }>();
+
+/** El cambio no se envía porque hay otros de este anime esperando conexión: va detrás de ellos. */
+class QueuedBehindPending extends Error {}
 
 function enqueue<T>(mediaId: number, task: () => Promise<T>): Promise<T> {
   const previous = chains.get(mediaId) ?? Promise.resolve();
@@ -53,27 +60,42 @@ function enqueue<T>(mediaId: number, task: () => Promise<T>): Promise<T> {
   return next;
 }
 
+/**
+ * Sesión con la que guardar, o nada (con un aviso). También exige la lista cargada: sin ella no
+ * se sabe si el anime ya está en la lista ni por qué episodio va, y un "+1" lo crearía de cero
+ * pisando la entrada real.
+ */
 function activeSession() {
   const session = getSession();
-  if (session.status === "signed-in") return session;
-  toast("Conecta tu cuenta de AniList para guardar tu lista.", {
-    id: "sign-in-required",
-    action: { label: "Conectar", onClick: () => void signInWithAniList() },
-  });
-  return null;
+  if (session.status !== "signed-in") {
+    toast("Conecta tu cuenta de AniList para guardar tu lista.", {
+      id: "sign-in-required",
+      action: { label: "Conectar", onClick: () => void signInWithAniList() },
+    });
+    return null;
+  }
+  if (!queryClient.getQueryData(libraryKey(session.viewer.id))) {
+    toast("Tu lista aún se está cargando", {
+      id: "library-loading",
+      description: "Espera un momento y vuelve a intentarlo.",
+    });
+    return null;
+  }
+  return session;
 }
 
 function readLibrary(viewerId: number): LibraryEntry[] {
   return queryClient.getQueryData<LibraryEntry[]>(libraryKey(viewerId)) ?? [];
 }
 
+/** Modifica la lista en caché. Si no está cargada no hace nada (no se inventa una lista). */
 function writeLibrary(viewerId: number, update: (list: LibraryEntry[]) => LibraryEntry[]): void {
-  queryClient.setQueryData<LibraryEntry[]>(libraryKey(viewerId), (list) => update(list ?? []));
+  queryClient.setQueryData<LibraryEntry[]>(libraryKey(viewerId), (list) => list && update(list));
 }
 
 function handleFailure(viewerId: number, error: unknown, what: string): void {
   if (error instanceof AniListError && error.isUnauthorized) {
-    void signOut("AniList ha cerrado la sesión. Vuelve a conectar tu cuenta.");
+    if (getSession().status === "signed-in") void signOut(SESSION_EXPIRED);
     return;
   }
   const detail =
@@ -119,18 +141,34 @@ export function saveEntry(
 
   // Si ya hay cambios de este anime esperando conexión, este va detrás para respetar el orden.
   if (hasPending(media.id)) {
-    enqueueChange(media, { kind: "save", patch });
+    enqueueChange(viewerId, media, { kind: "save", patch });
     return undo;
   }
+  // Si ya hay un guardado de este anime esperando turno, este se suma a él.
+  const slot = waiting.get(media.id);
+  if (slot) {
+    slot.patch = { ...slot.patch, ...patch };
+    return undo;
+  }
+  const next = { patch };
+  waiting.set(media.id, next);
   track(media.id, 1);
-  enqueue(media.id, () => session.provider.saveEntry(media, patch)).then(
+  enqueue(media.id, () => {
+    if (waiting.get(media.id) === next) waiting.delete(media.id);
+    // Comprobado al enviar, no al pulsar: si el cambio anterior acabó en la cola sin conexión,
+    // este tiene que ir detrás de él (si no, al reenviarse la cola el progreso retrocedería).
+    if (hasPending(media.id)) return Promise.reject(new QueuedBehindPending());
+    return session.provider.saveEntry(media, next.patch);
+  }).then(
     (saved) => {
       if (track(media.id, -1) === 0) writeLibrary(viewerId, (list) => upsertEntry(list, saved));
     },
     (error: unknown) => {
       track(media.id, -1);
-      if (isTransientError(error)) {
-        enqueueChange(media, { kind: "save", patch });
+      if (error instanceof QueuedBehindPending) {
+        enqueueChange(viewerId, media, { kind: "save", patch: next.patch });
+      } else if (isTransientError(error)) {
+        enqueueChange(viewerId, media, { kind: "save", patch: next.patch });
         notifyOffline();
       } else {
         handleFailure(viewerId, error, "guardar el cambio");
@@ -155,17 +193,26 @@ export function deleteEntry(media: MediaSummary, options: { message?: string } =
     });
   }
 
+  // Los guardados posteriores no pueden fusionarse con uno anterior al borrado.
+  waiting.delete(media.id);
+  void queryClient.cancelQueries({ queryKey: libraryKey(viewerId) });
   if (hasPending(media.id)) {
-    enqueueChange(media, { kind: "delete" });
+    enqueueChange(viewerId, media, { kind: "delete" });
     return;
   }
   track(media.id, 1);
-  enqueue(media.id, () => session.provider.deleteEntry(media)).then(
+  enqueue(media.id, () =>
+    hasPending(media.id)
+      ? Promise.reject(new QueuedBehindPending())
+      : session.provider.deleteEntry(media),
+  ).then(
     () => track(media.id, -1),
     (error: unknown) => {
       track(media.id, -1);
-      if (isTransientError(error)) {
-        enqueueChange(media, { kind: "delete" });
+      if (error instanceof QueuedBehindPending) {
+        enqueueChange(viewerId, media, { kind: "delete" });
+      } else if (isTransientError(error)) {
+        enqueueChange(viewerId, media, { kind: "delete" });
         notifyOffline();
       } else {
         handleFailure(viewerId, error, "quitar el anime de la lista");
@@ -191,23 +238,30 @@ export async function flushPending(): Promise<void> {
   if (flushing || session.status !== "signed-in" || pendingChanges().length === 0) return;
   flushing = true;
   const viewerId = session.viewer.id;
+  // Lo que se hizo con otra cuenta no se envía a esta.
+  discardForeignPending(viewerId);
   let sent = 0;
   try {
     for (const change of [...pendingChanges()]) {
       try {
         if (change.op.kind === "save") {
           const saved = await session.provider.saveEntry(change.media, change.op.patch);
-          removePending(change.media.id);
+          removePending(change);
           if (!hasPending(change.media.id))
             writeLibrary(viewerId, (list) => upsertEntry(list, saved));
         } else {
           await session.provider.deleteEntry(change.media);
-          removePending(change.media.id);
+          removePending(change);
         }
         sent++;
       } catch (error) {
         if (isTransientError(error)) break;
-        removePending(change.media.id);
+        // Sesión caducada o revocada: se para sin borrar nada; se enviará al volver a conectar.
+        if (error instanceof AniListError && error.isUnauthorized) {
+          handleFailure(viewerId, error, "guardar los cambios pendientes");
+          break;
+        }
+        removePending(change);
         handleFailure(viewerId, error, `guardar el cambio de ${change.media.title.display}`);
       }
     }
@@ -251,8 +305,9 @@ export function setStatus(media: MediaSummary, status: ListStatus, current?: Lib
   if (status === "watching" && !current?.startedAt) patch.startedAt = today();
   if (status === "completed") {
     const undo = saveEntry(media, patch);
+    if (!undo) return;
     celebrate(media.id);
-    if (undo) openCompletion(media, undo);
+    openCompletion(media, undo);
     return;
   }
   saveEntry(media, patch, {
@@ -295,8 +350,9 @@ export function changeProgress(media: MediaSummary, delta: number, current?: Lib
     // Terminar una serie tiene su propio momento: panel con nota, secuela y deshacer.
     toast.dismiss(`progress-${media.id}`);
     const undo = saveEntry(media, patch);
+    if (!undo) return;
     celebrate(media.id);
-    if (undo) openCompletion(media, undo);
+    openCompletion(media, undo);
     return;
   }
   saveEntry(media, patch, {
@@ -326,7 +382,13 @@ export function setScore(
 
 export function setNotes(media: MediaSummary, notes: string, current?: LibraryEntry): void {
   if ((current?.notes ?? "") === notes) return;
-  saveEntry(media, current ? { notes } : { status: "planning", notes });
+  // Vaciarlas es el único cambio de notas que avisa: así se puede deshacer un borrado sin querer.
+  const cleared = notes === "" && Boolean(current?.notes);
+  saveEntry(
+    media,
+    current ? { notes } : { status: "planning", notes },
+    cleared ? { message: "Notas borradas", toastId: `notes-${media.id}` } : {},
+  );
 }
 
 export function removeFromList(media: MediaSummary): void {

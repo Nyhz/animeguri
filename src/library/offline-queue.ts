@@ -13,13 +13,18 @@ import { applyPatch, newEntry, removeEntry, upsertEntry } from "./entry-logic";
 export type PendingOp = { kind: "save"; patch: EntryPatch } | { kind: "delete" };
 
 export interface PendingChange {
+  /** Cuenta que hizo el cambio: solo se envía con esa sesión. Sin él (versiones antiguas), con cualquiera. */
+  viewerId?: number;
   media: MediaSummary;
   op: PendingOp;
+  /** Sube cada vez que se le fusiona un cambio nuevo, para no borrar lo que llegó mientras se enviaba. */
+  version?: number;
 }
 
 const STORAGE_KEY = "animeguri:pending-changes";
 const listeners = new Set<() => void>();
 let queue: PendingChange[] = load();
+let nextVersion = Math.max(0, ...queue.map((c) => c.version ?? 0)) + 1;
 
 function load(): PendingChange[] {
   try {
@@ -54,13 +59,14 @@ export function mergeOp(previous: PendingOp | undefined, next: PendingOp): Pendi
   return { kind: "save", patch: { ...previous.patch, ...next.patch } };
 }
 
-export function enqueueChange(media: MediaSummary, op: PendingOp): void {
+export function enqueueChange(viewerId: number, media: MediaSummary, op: PendingOp): void {
+  const version = nextVersion++;
   const index = queue.findIndex((c) => c.media.id === media.id);
   if (index === -1) {
-    queue = [...queue, { media, op }];
+    queue = [...queue, { viewerId, media, op, version }];
   } else {
     const merged = mergeOp(queue[index]?.op, op);
-    queue = queue.map((c, i) => (i === index ? { media, op: merged } : c));
+    queue = queue.map((c, i) => (i === index ? { viewerId, media, op: merged, version } : c));
   }
   persist();
 }
@@ -73,15 +79,35 @@ export function pendingChanges(): readonly PendingChange[] {
   return queue;
 }
 
-export function removePending(mediaId: number): void {
-  queue = queue.filter((c) => c.media.id !== mediaId);
+/**
+ * Quita un cambio ya enviado. Si mientras se enviaba se le fusionó otro (la versión ya no es la
+ * misma), se queda en la cola para enviarse también.
+ */
+export function removePending(change: PendingChange): void {
+  queue = queue.filter((c) => c.media.id !== change.media.id || c.version !== change.version);
   persist();
 }
 
-/** Aplica los cambios pendientes sobre la lista que devuelve el servidor. */
-export function overlayPending(entries: LibraryEntry[], changes = queue): LibraryEntry[] {
+/** Descarta los cambios hechos con otra cuenta (no deben enviarse a la que ha entrado ahora). */
+export function discardForeignPending(viewerId: number): void {
+  const kept = queue.filter((c) => belongsTo(c, viewerId));
+  if (kept.length === queue.length) return;
+  queue = kept;
+  persist();
+}
+
+function belongsTo(change: PendingChange, viewerId: number): boolean {
+  return change.viewerId === undefined || change.viewerId === viewerId;
+}
+
+/** Aplica los cambios pendientes de una cuenta sobre la lista que devuelve el servidor. */
+export function overlayPending(
+  entries: LibraryEntry[],
+  viewerId: number,
+  changes = queue,
+): LibraryEntry[] {
   let list = entries;
-  for (const { media, op } of changes) {
+  for (const { media, op } of changes.filter((c) => belongsTo(c, viewerId))) {
     if (op.kind === "delete") {
       list = removeEntry(list, media.id);
     } else {

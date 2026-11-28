@@ -11,7 +11,7 @@ export function libraryQuery(provider: ListProvider, viewerId: number) {
   return queryOptions({
     queryKey: libraryKey(viewerId),
     // Lo pendiente de guardar (sin conexión) se superpone a lo que dice el servidor.
-    queryFn: async ({ signal }) => overlayPending(await provider.getLibrary(signal)),
+    queryFn: async ({ signal }) => overlayPending(await provider.getLibrary(signal), viewerId),
     // La lista solo cambia desde esta app (o desde anilist.co): se refresca al arrancar.
     staleTime: 10 * 60 * 1000,
   });

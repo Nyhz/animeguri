@@ -31,8 +31,15 @@ export class AniListError extends Error {
     this.name = "AniListError";
   }
 
+  /**
+   * Sin sesión válida. AniList responde 401 si falta el token, pero con un token revocado o
+   * caducado responde 400 con el mensaje "Invalid token".
+   */
   get isUnauthorized(): boolean {
-    return this.status === 401 || this.errors.some((e) => e.status === 401);
+    return (
+      this.status === 401 ||
+      this.errors.some((e) => e.status === 401 || /invalid token/i.test(e.message))
+    );
   }
 
   get isNotFound(): boolean {

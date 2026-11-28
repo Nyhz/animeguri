@@ -37,6 +37,8 @@ export function useSession(): Session {
   );
 }
 
+export const SESSION_EXPIRED = "AniList ha cerrado la sesión. Vuelve a conectar tu cuenta.";
+
 export function libraryKey(viewerId: number) {
   return ["library", viewerId] as const;
 }
@@ -103,7 +105,7 @@ export async function restoreSession(): Promise<void> {
     await refreshViewer(provider);
   } catch (error) {
     if (error instanceof AniListError && error.isUnauthorized) {
-      await signOut("AniList ha cerrado la sesión. Vuelve a conectar tu cuenta.");
+      await signOut(SESSION_EXPIRED);
     } else if (session.status === "restoring") {
       // Sin red y sin usuario cacheado: no podemos mostrar la lista.
       setSession({
@@ -175,9 +177,26 @@ export function cancelSignIn(): void {
 }
 
 export async function signOut(error?: string): Promise<void> {
-  if (isDesktop) await secrets.delete("anilist-token").catch(() => undefined);
+  // Primero lo síncrono: varias peticiones fallidas a la vez no deben cerrar la sesión dos veces.
   setAniListToken(null);
   localStorage.removeItem(VIEWER_CACHE_KEY);
   queryClient.removeQueries({ queryKey: ["library"] });
   setSession(error ? { status: "signed-out", error } : { status: "signed-out" });
+  if (isDesktop) await secrets.delete("anilist-token").catch(() => undefined);
 }
+
+/**
+ * Si cualquier consulta (lista o catálogo, que también lleva el token) descubre que la sesión ya
+ * no vale, se cierra y se repite lo que había fallado, ya sin token.
+ */
+queryClient.getQueryCache().subscribe((event) => {
+  if (event.type !== "updated" || event.action.type !== "error") return;
+  const { error } = event.action;
+  if (!(error instanceof AniListError && error.isUnauthorized)) return;
+  if (session.status !== "signed-in" || session.demo) return;
+  void signOut(SESSION_EXPIRED);
+  void queryClient.refetchQueries({
+    type: "active",
+    predicate: (q) => q.state.status === "error",
+  });
+});
