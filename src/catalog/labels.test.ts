@@ -9,7 +9,7 @@ describe("staffRoleLabel", () => {
   });
 
   it("deja tal cual los cargos que no conoce", () => {
-    expect(staffRoleLabel("Prop Design")).toBe("Prop Design");
+    expect(staffRoleLabel("Lead Wrangler")).toBe("Lead Wrangler");
   });
 });
 
