@@ -73,12 +73,13 @@ export async function checkUpdate(manual = false): Promise<void> {
         : { status: "current", version: null, notes: "", checkedAt: Date.now() },
     );
   } catch (e) {
-    // Sin red al arrancar no merece un error a la vista; si lo pidió el usuario, sí.
-    set(
-      manual
-        ? { status: "error", error: message(e), checkedAt: Date.now() }
-        : { status: before.status === "checking" ? "idle" : before.status },
-    );
+    // Sin red al arrancar no merece un error a la vista; si lo pidió el usuario, sí. Un fallo al
+    // *comprobar* no es un fallo al *instalar*: si ya se conocía una versión nueva, se sigue
+    // ofreciendo; si no, el error va sin versión (y sin botón de instalar).
+    if (!manual) set({ status: before.status === "checking" ? "idle" : before.status });
+    else if (before.status === "available")
+      set({ status: "available", error: `No se ha podido comprobar de nuevo: ${message(e)}` });
+    else set({ status: "error", error: message(e), version: null, checkedAt: Date.now() });
   }
 }
 

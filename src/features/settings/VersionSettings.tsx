@@ -41,7 +41,7 @@ export function VersionRows() {
         >
           Novedades
         </button>
-        {update.status === "available" || update.status === "error" ? (
+        {update.status === "available" || (update.status === "error" && update.version) ? (
           <button
             type="button"
             onClick={() => void installUpdate()}

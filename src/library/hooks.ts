@@ -1,5 +1,5 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect } from "react";
 import type { LibraryEntry } from "@/domain/library";
 import { LIST_STATUSES, type ListStatus } from "@/domain/status";
 import type { ListProvider } from "@/providers/types";
@@ -71,4 +71,40 @@ function freshCount(entries: LibraryEntry[]): number {
 
 export function useFreshCount(): number {
   return useLibrarySelect(freshCount).data ?? 0;
+}
+
+/** El próximo episodio que se emite de algo de tu lista (ms epoch), o nada. */
+function nextAiringAt(entries: LibraryEntry[]): number | null {
+  const now = Date.now();
+  let next: number | null = null;
+  for (const e of entries) {
+    const at = e.media.nextAiring?.airingAt;
+    if (at !== undefined && at > now && (next === null || at < next)) next = at;
+  }
+  return next;
+}
+
+/** Margen para que AniList haya pasado ya al episodio siguiente. */
+const AIRING_GRACE_MS = 3 * 60_000;
+const MAX_TIMEOUT_MS = 2 ** 31 - 1;
+
+/**
+ * Recarga la lista cuando se emite un episodio de algo que tienes en ella: así "episodios
+ * nuevos" (raíl, calendario, filtros) sube sin esperar a reiniciar la app. Una petición por
+ * emisión, no un sondeo.
+ */
+export function useAiringRefresh(): void {
+  const session = useSession();
+  const queryClient = useQueryClient();
+  const nextAt = useLibrarySelect(nextAiringAt).data ?? null;
+  const viewerId = session.status === "signed-in" ? session.viewer.id : null;
+  useEffect(() => {
+    if (nextAt === null || viewerId === null) return;
+    const delay = Math.min(nextAt - Date.now() + AIRING_GRACE_MS, MAX_TIMEOUT_MS);
+    const timer = setTimeout(
+      () => void queryClient.invalidateQueries({ queryKey: libraryKey(viewerId) }),
+      Math.max(0, delay),
+    );
+    return () => clearTimeout(timer);
+  }, [nextAt, viewerId, queryClient]);
 }

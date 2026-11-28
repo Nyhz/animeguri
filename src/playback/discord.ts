@@ -58,11 +58,36 @@ export function useDiscordStatus(): DiscordStatus {
 
 let lastKey = "";
 
-async function send(activity: object | null, key: string) {
+/*
+ * Los envíos van de uno en uno y solo cuenta el último pedido: los `invoke` en paralelo pueden
+ * llegar a Rust en otro orden, y un "mostrar A" viejo pisaría un "borrar" posterior.
+ */
+let wanted: { activity: object | null; key: string } | null = null;
+let sending = false;
+
+function send(activity: object | null, key: string): void {
+  wanted = { activity, key };
+  if (!sending) void drain();
+}
+
+async function drain() {
+  sending = true;
+  try {
+    while (wanted) {
+      const { activity, key } = wanted;
+      wanted = null;
+      await apply(activity, key);
+    }
+  } finally {
+    sending = false;
+  }
+}
+
+async function apply(activity: object | null, key: string) {
   const { enabled } = discordSettings.get();
   const appId = discordAppId();
   if (!isDesktop || !enabled) {
-    if (lastKey) void invoke("discord_disconnect").catch(() => undefined);
+    if (lastKey) await invoke("discord_disconnect").catch(() => undefined);
     lastKey = "";
     setStatus({ kind: "off" });
     return;
@@ -92,7 +117,7 @@ function sync(now: NowPlaying | null, unknown: UnknownPlaying | null) {
       now.positionMs !== null && now.durationMs
         ? Math.round((Date.now() - now.positionMs) / 15_000)
         : now.since;
-    void send(toActivity(now), `${now.entry.mediaId}:${now.episode}:${now.playing}:${bucket}`);
+    send(toActivity(now), `${now.entry.mediaId}:${now.episode}:${now.playing}:${bucket}`);
     return;
   }
   if (unknown) {
@@ -106,14 +131,11 @@ function sync(now: NowPlaying | null, unknown: UnknownPlaying | null) {
       unknown.positionMs != null && unknown.durationMs
         ? Math.round((Date.now() - unknown.positionMs) / 15_000)
         : 0;
-    void send(
-      toUnknownActivity(unknown, unknownSince),
-      `unknown:${id}:${unknown.playing}:${bucket}`,
-    );
+    send(toUnknownActivity(unknown, unknownSince), `unknown:${id}:${unknown.playing}:${bucket}`);
     return;
   }
   unknownKey = "";
-  void send(null, "none");
+  send(null, "none");
 }
 
 /** Arranca la sincronización con Discord (sigue a "Viendo ahora" y a los ajustes). */
@@ -154,6 +176,6 @@ export async function testDiscord(): Promise<void> {
   setStatus({ kind: "showing", title: "Probando Animeguri" });
   setTimeout(() => {
     lastKey = "";
-    void send(null, "none");
+    send(null, "none");
   }, 15_000);
 }

@@ -1,6 +1,7 @@
 import { Outlet } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { CommandPalette, usePaletteShortcut } from "@/features/search/CommandPalette";
+import { useAiringRefresh } from "@/library/hooks";
 import { CompletionPanel } from "@/library/ui/CompletionPanel";
 import { useBackShortcuts } from "./BackButton";
 import { MAIN_SCROLL_ID } from "./constants";
@@ -11,6 +12,7 @@ import { UpdateNotice } from "./UpdateNotice";
 export function Layout() {
   usePaletteShortcut();
   useBackShortcuts();
+  useAiringRefresh();
   return (
     <div className="flex h-full">
       <SpineRail />

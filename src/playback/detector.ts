@@ -27,8 +27,16 @@ export interface NowPlaying {
   positionMs: number | null;
   durationMs: number | null;
   playing: boolean | null;
-  /** Desde cuándo se está viendo este episodio (ms epoch). */
+  /** Desde cuándo se está viendo este episodio (ms epoch). Para Discord. */
   since: number;
+  /**
+   * Tiempo reproduciéndose de verdad: solo cuenta mientras no está en pausa y como mucho dos
+   * lecturas por intervalo (si el Mac duerme, el hueco no suma). Es lo que decide "visto" cuando
+   * la fuente no da posición.
+   */
+  watchedMs: number;
+  /** Cuándo se leyó por última vez (ms epoch). */
+  seenAt: number;
 }
 
 import type { UnknownPlaying } from "./detect";
@@ -138,7 +146,7 @@ async function tick() {
     // Dos lecturas seguidas sin nada: se da por terminado.
     misses++;
     if (previous && misses >= 2) {
-      const watched = Date.now() - previous.since;
+      const watched = previous.watchedMs;
       const known = previous.positionMs !== null && previous.durationMs !== null;
       if (
         (known && isFinished(previous.positionMs, previous.durationMs)) ||
@@ -169,13 +177,16 @@ async function tick() {
       match.episode !== null &&
       last.now.episode !== null &&
       match.episode > last.now.episode &&
-      watchedEnough(last.now.positionMs, last.now.durationMs, last.at - last.now.since)
+      watchedEnough(last.now.positionMs, last.now.durationMs, last.now.watchedMs)
     ) {
       maybeMark(last.now, "next");
     }
   }
   pending = null;
 
+  const same = previous !== null && `${previous.entry.mediaId}:${previous.episode ?? "?"}` === key;
+  const at = Date.now();
+  const elapsed = same ? Math.min(Math.max(0, at - previous.seenAt), 2 * POLL_MS) : 0;
   const next: NowPlaying = {
     entry: match.entry,
     episode: match.episode,
@@ -185,10 +196,9 @@ async function tick() {
     positionMs: candidate.signal.positionMs,
     durationMs: candidate.signal.durationMs,
     playing: candidate.signal.playing,
-    since:
-      previous && `${previous.entry.mediaId}:${previous.episode ?? "?"}` === key
-        ? previous.since
-        : Date.now(),
+    since: same ? previous.since : at,
+    watchedMs: (same ? previous.watchedMs : 0) + (candidate.signal.playing === false ? 0 : elapsed),
+    seenAt: at,
   };
   setState({ now: next, unknown: null });
   recent.set(next.entry.mediaId, { now: next, at: Date.now() });

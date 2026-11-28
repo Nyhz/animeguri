@@ -106,6 +106,18 @@ function handleFailure(viewerId: number, error: unknown, what: string): void {
         : String(error);
   toast.error(`No se ha podido ${what}.`, { description: detail });
   // La caché tiene un valor optimista que no se ha guardado: se recarga la lista real.
+  refreshLibrary(viewerId);
+}
+
+// Recarga pendiente hasta que terminen los guardados en vuelo (si no, la lista que llegase
+// podría ser anterior a ellos y los desharía en pantalla).
+let refreshAfterSaves: number | null = null;
+
+function refreshLibrary(viewerId: number): void {
+  if (pending.size > 0) {
+    refreshAfterSaves = viewerId;
+    return;
+  }
   void queryClient.invalidateQueries({ queryKey: libraryKey(viewerId) });
 }
 
@@ -113,6 +125,11 @@ function track(mediaId: number, delta: 1 | -1): number {
   const n = (pending.get(mediaId) ?? 0) + delta;
   if (n <= 0) pending.delete(mediaId);
   else pending.set(mediaId, n);
+  if (pending.size === 0 && refreshAfterSaves !== null) {
+    const viewerId = refreshAfterSaves;
+    refreshAfterSaves = null;
+    void queryClient.invalidateQueries({ queryKey: libraryKey(viewerId) });
+  }
   return n;
 }
 
@@ -393,4 +410,33 @@ export function setNotes(media: MediaSummary, notes: string, current?: LibraryEn
 
 export function removeFromList(media: MediaSummary): void {
   deleteEntry(media, { message: `${media.title.display} quitado de tu lista` });
+}
+
+/**
+ * Cerrar sesión desde la UI. Si quedan cambios sin enviar, primero lo avisa: se guardan para esta
+ * cuenta, pero se descartarían si luego se entra con otra.
+ */
+export function requestSignOut(): void {
+  const session = getSession();
+  const count =
+    session.status === "signed-in"
+      ? pendingChanges().filter((c) => c.viewerId === undefined || c.viewerId === session.viewer.id)
+          .length
+      : 0;
+  if (count === 0) {
+    void signOut();
+    return;
+  }
+  toast.warning(
+    count === 1
+      ? "Tienes 1 cambio sin enviar a AniList"
+      : `Tienes ${count} cambios sin enviar a AniList`,
+    {
+      id: "sign-out-pending",
+      description:
+        "Se enviarán cuando vuelvas a entrar con esta cuenta. Si entras con otra, se descartarán.",
+      action: { label: "Cerrar sesión", onClick: () => void signOut() },
+      duration: 10_000,
+    },
+  );
 }
