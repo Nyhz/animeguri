@@ -8,6 +8,7 @@ import { FORMAT_LABEL, type MediaSummary } from "@/domain/media";
 import { readableAccent } from "@/lib/color";
 import { useEntry } from "@/library/hooks";
 import { coverLayoutId } from "@/ui/MediaCard";
+import { SectionTitle } from "@/ui/SectionTitle";
 import { ErrorState } from "@/ui/states";
 import { rememberMedia } from "../search/recent";
 import { AboutSection } from "./detail/AboutSection";
@@ -16,7 +17,6 @@ import { EpisodeFilm } from "./detail/EpisodeFilm";
 import { FranchiseRoute } from "./detail/FranchiseRoute";
 import { Hero } from "./detail/Hero";
 import { RecommendationsRow } from "./detail/RecommendationsRow";
-import { SectionTitle } from "./detail/SectionTitle";
 import { StickyBar } from "./detail/StickyBar";
 
 export function mediaDetailLine(m: MediaSummary): string {

@@ -11,8 +11,8 @@ import { ExternalLink } from "@/lib/external-link";
 import { useEntry } from "@/library/hooks";
 import { RichText } from "@/ui/RichText";
 import { Seal } from "@/ui/Seal";
+import { SectionTitle } from "@/ui/SectionTitle";
 import { Tooltip } from "@/ui/Tooltip";
-import { SectionTitle } from "./SectionTitle";
 
 /**
  * Qué es este anime: sinopsis legible y equipo clave a la izquierda; a la derecha, una ficha

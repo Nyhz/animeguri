@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { readableAccent } from "@/lib/color";
 import { useStatusMap } from "@/library/hooks";
 import { Seal } from "@/ui/Seal";
-import { SectionTitle } from "./SectionTitle";
+import { SectionTitle } from "@/ui/SectionTitle";
 
 /**
  * Relaciones: precuelas → este anime → secuelas sobre una línea (el orden para verlo), y el resto

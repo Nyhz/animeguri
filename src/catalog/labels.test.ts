@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { staffRoleLabel } from "./labels";
+import { departmentOf, staffRoleLabel } from "./labels";
 
 describe("staffRoleLabel", () => {
   it("traduce los cargos conocidos y conserva la nota", () => {
@@ -10,5 +10,24 @@ describe("staffRoleLabel", () => {
 
   it("deja tal cual los cargos que no conoce", () => {
     expect(staffRoleLabel("Prop Design")).toBe("Prop Design");
+  });
+});
+
+describe("departmentOf", () => {
+  it.each([
+    ["Director", "direction"],
+    ["Assistant Director", "direction"],
+    ["Animation Director (ep 3)", "animation"],
+    ["Key Animation", "animation"],
+    ["Character Design", "design"],
+    ["Series Composition", "story"],
+    ["Original Creator", "story"],
+    ["Music", "sound"],
+    ["Theme Song Performance (OP)", "sound"],
+    ["Director of Photography", "photography"],
+    ["Producer", "production"],
+    ["Translator", "other"],
+  ])("%s → %s", (role, department) => {
+    expect(departmentOf(role)).toBe(department);
   });
 });

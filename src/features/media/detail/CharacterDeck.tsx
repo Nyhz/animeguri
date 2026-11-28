@@ -4,21 +4,28 @@ import { useEffect, useState } from "react";
 import { CHARACTER_ROLE_LABEL, languageLabel } from "@/catalog/labels";
 import type { CharacterInMedia, VoiceActor } from "@/catalog/types";
 import { cn } from "@/lib/cn";
-import { LanguagePicker } from "../CharacterGrid";
+import { LanguagePicker } from "../LanguagePicker";
 import { availableLanguages, voiceLanguage } from "../voice-language";
 
 /**
  * Personajes como cartas: delante el personaje, detrás su actor de voz. La carta se gira al pasar
  * el ratón (o al llegar con el teclado al actor). Los principales van primero y más grandes.
  */
-export function CharacterDeck({ items }: { items: CharacterInMedia[] }) {
+export function CharacterDeck({
+  items,
+  hideLanguagePicker = false,
+}: {
+  items: CharacterInMedia[];
+  /** Para cuando la página muestra un solo selector para varios mazos. */
+  hideLanguagePicker?: boolean;
+}) {
   const preferred = voiceLanguage.use();
   const languages = availableLanguages(items);
   const language = languages.includes(preferred) ? preferred : (languages[0] ?? preferred);
 
   return (
     <div>
-      {languages.length > 1 && (
+      {!hideLanguagePicker && languages.length > 1 && (
         <LanguagePicker languages={languages} value={language} onChange={voiceLanguage.set} />
       )}
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-4">

@@ -96,6 +96,25 @@ const STAFF_ROLE_LABEL: Record<string, string> = {
   "Chief Director": "Dirección general",
   "Assistant Director": "Ayudante de dirección",
   "Episode Director": "Dirección de episodio",
+  "Action Director": "Dirección de acción",
+  "Unit Director": "Dirección de unidad",
+  "Original Work Assistance": "Asistencia de la obra original",
+  "Key Animation": "Animación clave",
+  "2nd Key Animation": "Segunda animación clave",
+  "In-Between Animation": "Intercalado",
+  "Background Art": "Fondos",
+  "Prop Design": "Diseño de objetos",
+  "Mechanical Design": "Diseño mecánico",
+  "Sound Effects": "Efectos de sonido",
+  "Theme Song Composition": "Composición de la canción",
+  "Theme Song Arrangement": "Arreglos de la canción",
+  "Theme Song Lyrics": "Letra de la canción",
+  "Insert Song Performance": "Canción insertada",
+  "Executive Producer": "Producción ejecutiva",
+  "Assistant Producer": "Ayudante de producción",
+  "Production Manager": "Jefe de producción",
+  Compositing: "Composición digital",
+  "3D Director": "Dirección 3D",
   "Original Creator": "Autor original",
   "Original Story": "Historia original",
   "Original Character Design": "Diseño original de personajes",
@@ -141,3 +160,52 @@ export const KEY_STAFF_ROLES = [
   "Animation Director",
   "Art Director",
 ];
+
+export type Department =
+  | "direction"
+  | "story"
+  | "design"
+  | "animation"
+  | "sound"
+  | "photography"
+  | "production"
+  | "other";
+
+export const DEPARTMENT_LABEL: Record<Department, string> = {
+  direction: "Dirección",
+  story: "Historia y guion",
+  design: "Arte y diseño",
+  animation: "Animación",
+  sound: "Música y sonido",
+  photography: "Fotografía y montaje",
+  production: "Producción",
+  other: "Otros",
+};
+
+export const DEPARTMENT_ORDER: Department[] = [
+  "direction",
+  "story",
+  "design",
+  "animation",
+  "sound",
+  "photography",
+  "production",
+  "other",
+];
+
+// Reglas en orden: la primera que encaja gana (p. ej. "Animation Director" es animación).
+const DEPARTMENT_RULES: [RegExp, Department][] = [
+  [/theme song|insert song|music|sound|composer|lyrics/i, "sound"],
+  [/animation|animator|in-between|storyboard|cg|3d/i, "animation"],
+  [/design|art|color|background|prop|mechanical|setting/i, "design"],
+  [/original|composition|script|screenplay|story|plan|writer/i, "story"],
+  [/photography|editing|compositing|camera/i, "photography"],
+  [/producer|production|planning|manager/i, "production"],
+  [/director/i, "direction"],
+];
+
+/** Departamento de un cargo de AniList ("Key Animation (ep 3)" → animación). */
+export function departmentOf(role: string): Department {
+  const base = role.replace(/\s*\(.*\)$/, "");
+  return DEPARTMENT_RULES.find(([re]) => re.test(base))?.[1] ?? "other";
+}

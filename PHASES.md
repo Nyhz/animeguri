@@ -55,6 +55,7 @@ y en anilist.co, y se pueden deshacer.
 - [x] Tablero en el orden pedido, columnas reordenables y tarjetas nuevas
 - [x] Ficha de anime rediseñada (estuche 3D, tira de episodios clicable, viñetas, ruta, cartas,
   créditos, estantería, barra fija)
+- [x] Fichas de personaje y de staff, y páginas de "Ver todos" con el mismo lenguaje
 
 ## Fase 3 — Pulido de UX
 

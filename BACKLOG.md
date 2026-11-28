@@ -15,8 +15,9 @@
   la tira de episodios.
 - Segunda vuelta de la ficha tras feedback: fuera las viñetas de datos, los créditos de ending y
   los lomos de recomendaciones (ilegibles en WebKit); "Ramales" → "Del mismo universo".
-- Pendiente de rediseñar con el mismo nivel: fichas de personaje y de staff, y las páginas de
-  "Ver todos" (siguen con el diseño anterior).
+- Rediseñadas también las fichas de personaje (voces por idioma, aviso de cumpleaños) y de staff
+  (pestañas voz/producción, "tienes N de sus series", filtro "solo las de mi lista"), y las páginas
+  de "Ver todos" (personajes por papel, equipo por departamentos). Verificadas en WebKit.
 
 ## Siguiente paso
 

@@ -6,8 +6,8 @@ import { cn } from "@/lib/cn";
 import { formatCountdown } from "@/lib/time";
 import { useNow } from "@/lib/use-now";
 import { changeProgress } from "@/library/actions";
+import { SectionTitle } from "@/ui/SectionTitle";
 import { Tooltip } from "@/ui/Tooltip";
-import { SectionTitle } from "./SectionTitle";
 
 const MAX_FRAMES = 60;
 
