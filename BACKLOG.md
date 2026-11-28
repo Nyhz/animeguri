@@ -60,10 +60,21 @@ de error, raíl sin sesión, nota en las Tiras y subpáginas. Ver commits `01c81
 ## Pendiente de la revisión (2026-11-28)
 
 Hecho casi todo (commits hasta `117a714`). Queda, a propósito:
-- La cola de cambios pendientes sigue en `localStorage` (es pequeña; la caché grande ya descarta
-  lo más antiguo si no cabe). Moverla a un store de Tauri si alguna vez da problemas.
 - El detector sin posición no tiene test propio (`detector.ts` importa `query-client`, que no
   carga en Vitest); la lógica nueva es solo `watchedMs`/`seenAt`.
+
+## Rendimiento (medido 2026-11-28, WebKit sin GPU, compilación de producción en modo demo)
+
+- Un +1: caché optimista escrita en 1–3 ms, cambio visible en el DOM en ~10–17 ms y el peor
+  fotograma ~35–42 ms (en reposo ~19 ms).
+- IndexedDB frente a `localStorage`: misma cifra de arranque (~450 ms hasta la primera tarjeta) y
+  +1–2 ms en la lista; se queda por fiabilidad.
+- Probado y descartado (sin mejora o peor): `React.memo` en tarjetas, que la tira de episodios se
+  suscriba por su cuenta, `notifyManager.setScheduler(queueMicrotask)`. Con listas de cientos de
+  títulos habría que volver a medir (ver "Virtualizar").
+- Para medir: `vite build` con `VITE_DEMO=1` + `vite preview`, y parar el servidor por puerto
+  (`lsof -ti tcp:PUERTO | xargs kill`): `pkill -f "vite preview"` no lo encuentra y deja un
+  servidor viejo sirviendo la compilación anterior.
 
 ## Ideas pendientes
 
