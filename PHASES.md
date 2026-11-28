@@ -61,14 +61,14 @@ y en anilist.co, y se pueden deshacer.
 
 - [x] Auto-Completed al último episodio (con fecha) y paso a Watching al empezar
 - [x] Tematizado por `coverImage.color`, animaciones de progreso y celebración
-- [ ] Pedir nota al completar
-- [ ] Sugerir secuela al completar
-- [ ] Filtros y orden en la biblioteca (nota, progreso, actualizado, temporada, formato)
-- [ ] Cola de cambios offline con reintentos
-- [ ] `prefers-reduced-motion` y revisión de accesibilidad
-- [ ] Calendario de emisiones (semana con lo que sale de tu lista, cuentas atrás, episodios nuevos)
-- [ ] Página de ajustes
-- [ ] Icono de la app
+- [x] Pedir nota al completar
+- [x] Sugerir secuela al completar
+- [x] Filtros y orden en la biblioteca (nota, progreso, actualizado, temporada, formato)
+- [x] Cola de cambios offline con reintentos
+- [x] `prefers-reduced-motion` y revisión de accesibilidad
+- [x] Calendario de emisiones (semana con lo que sale de tu lista, cuentas atrás, episodios nuevos)
+- [x] Página de ajustes
+- [x] Icono de la app
 
 ## Fase 4 — MyAnimeList como proveedor de listas
 

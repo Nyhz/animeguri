@@ -2,29 +2,19 @@
 
 ## Dónde estamos
 
-**Rediseño visual hecho el 2026-11-28** (Fase 2.5 en `PHASES.md`, SPEC §8) en la rama
-`fase-1-catalogo`. Fase 2 verificada con la cuenta real del usuario.
+**Fase 3 terminada el 2026-11-28** en la rama `fase-3-pulido` (`main` tiene hasta la fase 2.5 y
+las fichas). Pendiente de que el usuario la revise.
 
-- El usuario pidió: orden del tablero Plan to Watch, Watching, On Hold, Completed, Dropped;
-  columnas reordenables; y un diseño mucho más visual (animaciones, microinteracciones, tooltips
-  propios, nada de listas ni barras laterales genéricas). **El diseño es la prioridad del proyecto.**
-- Verificado en modo demo con capturas: biblioteca (portadas y tiras), tablero (arrastre de tarjetas
-  y de columnas, orden persistido), ficha, estampado 完, deshacer, menú contextual y paleta.
-- Después, el usuario pidió rehacer la ficha de anime porque parecía la de AniList: rehecha con la
-  idea de "sacar el tomo de la estantería" (SPEC §8). Verificada en demo: giro de cartas y clic en
-  la tira de episodios.
-- Segunda vuelta de la ficha tras feedback: fuera las viñetas de datos, los créditos de ending y
-  los lomos de recomendaciones (ilegibles en WebKit); "Ramales" → "Del mismo universo".
-- Rediseñadas también las fichas de personaje (voces por idioma, aviso de cumpleaños) y de staff
-  (pestañas voz/producción, "tienes N de sus series", filtro "solo las de mi lista"), y las páginas
-  de "Ver todos" (personajes por papel, equipo por departamentos). Verificadas en WebKit.
-- Arreglado tras feedback: las cartas giraban al pasar el ratón por toda la carta y no se podía
-  abrir el personaje; ahora solo gira el círculo del actor. Añadido botón "Volver" con nombre.
+- Panel al completar (nota, secuela, deshacer), filtros y orden en la biblioteca, cola de cambios
+  sin conexión, calendario de emisiones ("Nuevos para ti" + semana), página de ajustes (títulos,
+  doblaje, animaciones, datos, atajos) e icono de la app (`design/icon`).
+- Todo verificado en WebKit en modo demo (incluido cortar la red para la cola offline).
 
 ## Siguiente paso
 
-1. Que el usuario revise el rediseño en la app y diga qué ajustar.
-2. Resto de la Fase 3: pedir nota al completar, sugerir secuela, cola offline, filtros y orden.
+Fase 5: detección de lo que se reproduce (Stremio prioritario, VLC) y Discord Rich Presence.
+Hay que investigar cómo exponer lo que reproduce Stremio (título de ventana, servidor local en
+127.0.0.1:11470…) antes de diseñar.
 
 ## Pendiente de confirmar
 

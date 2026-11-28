@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- Fuente del icono: Dela Gothic One (la misma de la app). Se renderiza a 1024×1024 sin fondo. -->
+<link rel="stylesheet" href="../../node_modules/@fontsource/dela-gothic-one/400.css">
+<style>
+  html, body { margin: 0; width: 1024px; height: 1024px; background: transparent; }
+  /* Cuerpo del icono con la cuadrícula de macOS: 824 px centrados, esquinas de 185 px. */
+  .body {
+    position: absolute; left: 100px; top: 100px; width: 824px; height: 824px;
+    border-radius: 185px; overflow: hidden;
+    background: radial-gradient(120% 120% at 20% 10%, #2a2447 0%, #171428 45%, #0d0b16 100%);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.08);
+  }
+  .tone {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,158,196,0.22) 3px, transparent 3.6px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(ellipse at 85% 90%, black 0%, transparent 60%);
+  }
+  .seal {
+    position: absolute; left: 152px; top: 152px; width: 520px; height: 520px;
+    border: 34px solid #ff9ec4; border-radius: 120px; box-sizing: border-box;
+    transform: rotate(-7deg);
+    display: grid; place-items: center;
+    box-shadow: 18px 22px 0 rgba(0,0,0,0.35);
+  }
+  .glyph {
+    font-family: "Dela Gothic One"; font-size: 330px; line-height: 1; color: #ff9ec4;
+    transform: translateY(-6px);
+  }
+</style>
+</head>
+<body>
+  <div class="body"><div class="tone"></div><div class="seal"><span class="glyph">巡</span></div></div>
+</body>
+</html>
