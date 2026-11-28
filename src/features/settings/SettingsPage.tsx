@@ -23,6 +23,7 @@ import { playbackSettings } from "@/playback/client";
 import { voiceLanguage } from "../media/voice-language";
 import { DiscordSettingsRows } from "./DiscordSettings";
 import { PlaybackDiagnostics } from "./PlaybackDiagnostics";
+import { VersionRows } from "./VersionSettings";
 
 const SCORE_FORMAT_LABEL: Record<ScoreFormat, string> = {
   POINT_100: "Sobre 100",
@@ -318,6 +319,10 @@ export function SettingsPage() {
               Vaciar caché
             </button>
           </Row>
+        </Card>
+
+        <Card title="Versión">
+          <VersionRows />
         </Card>
 
         <Card title="Atajos de teclado">

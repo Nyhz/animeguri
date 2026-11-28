@@ -2,11 +2,13 @@ mod discord_cmd;
 mod oauth;
 mod playback_cmd;
 mod secrets;
+mod updates;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             discord_cmd::discord_set_activity,
             discord_cmd::discord_disconnect,
@@ -16,6 +18,10 @@ pub fn run() {
             secrets::secret_get,
             secrets::secret_set,
             secrets::secret_delete,
+            updates::check_update,
+            updates::install_update,
+            updates::app_version,
+            updates::open_releases,
         ])
         .run(tauri::generate_context!())
         .expect("error al arrancar la app");

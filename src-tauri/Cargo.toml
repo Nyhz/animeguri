@@ -26,6 +26,7 @@ keyring = "4"
 url = "2"
 playback = { version = "0.1.0", path = "playback" }
 discord = { version = "0.1.0", path = "discord" }
+tauri-plugin-updater = "2"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

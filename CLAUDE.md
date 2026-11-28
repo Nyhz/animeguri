@@ -42,4 +42,17 @@ es `PHASES.md` y el punto de retomada es `BACKLOG.md`.
 - `cargo clippy --manifest-path src-tauri/playback/Cargo.toml --target x86_64-pc-windows-msvc` —
   comprobar que lo de Windows compila (igual con `discord/`).
 - `pnpm codegen` — regenera los tipos de las operaciones GraphQL.
+- `pnpm publicar [parche|minor|major|actual]` — publica una versión en GitHub (compila macOS y
+  Windows en Actions). La app instalada se actualiza sola. Requiere `main` subido y sin cambios.
 - `pnpm schema:pull` — actualiza el schema de AniList desde la red.
+
+## Publicación y actualizaciones
+
+- La versión vive solo en `package.json` (`tauri.conf.json` apunta ahí).
+- `.github/workflows/release.yml` publica: comprueba, sube el número, etiqueta, compila y sube los
+  instaladores con un `latest.json` firmado. La app lo consulta (`src-tauri/src/updates.rs`).
+- La clave privada de firma de actualizaciones está en `~/.tauri/animeguri.key` (fuera del repo) y
+  en el secreto `TAURI_SIGNING_PRIVATE_KEY` del repositorio. Nunca se imprime ni se commitea. Si se
+  pierde, las apps instaladas no aceptarán más actualizaciones.
+- En desarrollo los tokens van a un fichero local (`dev-secrets.json`, 0600) en vez del llavero:
+  el llavero de macOS pediría la contraseña tras cada recompilación.

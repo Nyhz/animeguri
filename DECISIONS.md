@@ -39,3 +39,6 @@
 | 2026-11-28 | Cliente IPC de Discord propio en vez de un crate | El protocolo es pequeño; evita depender de crates poco mantenidos y controla la reconexión |
 | 2026-11-28 | El usuario crea su propia aplicación de Discord (id en Ajustes) | Rich Presence necesita un "Application ID"; no se puede incrustar uno ajeno |
 | 2026-11-28 | Marcado automático al 85 % del episodio o al pasar al siguiente (desactivable) | Evita marcar episodios abandonados al principio; siempre con "Deshacer" |
+| 2026-11-28 | Publicación y auto-actualización copiadas de Numo (workflow + `latest.json` firmado) | Probar versiones en Windows sin compilar allí; mismo sistema que ya usa el usuario |
+| 2026-11-28 | En desarrollo, tokens en un fichero 0600 en vez del llavero | El "Permitir siempre" del llavero va ligado a la firma del binario, que cambia en cada recompilación |
+| 2026-11-28 | Repositorio público en GitHub (Nyhz/animeguri) | El actualizador descarga `latest.json` sin autenticación, como Numo |

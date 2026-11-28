@@ -6,6 +6,7 @@ import { useBackShortcuts } from "./BackButton";
 import { MAIN_SCROLL_ID } from "./constants";
 import { SpineRail } from "./SpineRail";
 import { TopBar } from "./TopBar";
+import { UpdateNotice } from "./UpdateNotice";
 
 export function Layout() {
   usePaletteShortcut();
@@ -25,6 +26,7 @@ export function Layout() {
       </motion.main>
       <CommandPalette />
       <CompletionPanel />
+      <UpdateNotice />
     </div>
   );
 }

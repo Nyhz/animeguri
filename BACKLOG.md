@@ -22,8 +22,9 @@ VLC ni Discord, así que nada de eso se ha podido probar de verdad.
    algo en Stremio y mande el informe ("Copiar informe"). Con eso: ajustar qué fuente se usa y el
    parser a los títulos reales de Stremio.
 2. Que cree la aplicación de Discord y pruebe "Probar" en Ajustes → Discord.
-3. Para usarla en Windows hace falta el código allí (no hay remoto git): decidir con el usuario
-   (repo privado en GitHub, o copiar la carpeta) y quizá un instalador con GitHub Actions.
+3. Publicación lista (`pnpm publicar`, workflows, actualizador). Falta crear el repositorio
+   `Nyhz/animeguri`, el secreto `TAURI_SIGNING_PRIVATE_KEY` y publicar la primera versión
+   (`pnpm publicar actual` → 0.1.0).
 
 ## Pendiente de confirmar
 

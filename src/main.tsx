@@ -8,6 +8,7 @@ import { trackHistory } from "./app/history";
 import { AppMotion } from "./app/motion";
 import { CACHE_VERSION, PERSIST_MAX_AGE, persister, queryClient } from "./app/query-client";
 import { router } from "./app/router";
+import { startUpdateChecks } from "./app/updates";
 import { startOfflineSync } from "./library/actions";
 import { restoreSession } from "./library/session";
 import { startPlaybackDetection } from "./playback/detector";
@@ -19,6 +20,7 @@ trackHistory(router);
 startOfflineSync();
 startPlaybackDetection();
 startDiscordPresence();
+startUpdateChecks();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Falta #root en index.html");
