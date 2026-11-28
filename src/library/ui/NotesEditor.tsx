@@ -1,0 +1,82 @@
+import { NotebookPen } from "lucide-react";
+import { Popover } from "radix-ui";
+import { useEffect, useRef, useState } from "react";
+import type { LibraryEntry } from "@/domain/library";
+import type { MediaSummary } from "@/domain/media";
+import { cn } from "@/lib/cn";
+import { setNotes } from "@/library/actions";
+
+interface NotesEditorProps {
+  media: MediaSummary;
+  entry: LibraryEntry | undefined;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+const AUTOSAVE_MS = 800;
+
+/** Notas personales. Se guardan solas mientras escribes y al cerrar; sin botón de guardar. */
+export function NotesEditor({ media, entry, open, onOpenChange }: NotesEditorProps) {
+  const saved = entry?.notes ?? "";
+  const [draft, setDraft] = useState(saved);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  // Al abrir, se parte de lo guardado.
+  useEffect(() => {
+    if (open) setDraft(saved);
+  }, [open, saved]);
+
+  function flush(value: string) {
+    clearTimeout(timer.current);
+    setNotes(media, value.trim(), entry);
+  }
+
+  function onChange(value: string) {
+    setDraft(value);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => flush(value), AUTOSAVE_MS);
+  }
+
+  const dirty = draft.trim() !== saved;
+
+  return (
+    <Popover.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) flush(draft);
+        onOpenChange(next);
+      }}
+    >
+      <Popover.Trigger
+        className={cn(
+          "inline-flex h-9 items-center gap-2 rounded-lg border border-ink-line px-3 text-sm hover:border-paper-muted",
+          saved && "text-[var(--accent)]",
+        )}
+        title="Notas (N)"
+      >
+        <NotebookPen className="size-4" aria-hidden />
+        {saved ? "Tus notas" : "Añadir notas"}
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="start"
+          sideOffset={8}
+          className="z-50 w-96 rounded-lg border border-ink-line bg-ink-raised p-3 shadow-xl shadow-black/50"
+        >
+          <textarea
+            // biome-ignore lint/a11y/noAutofocus: el popover se abre para escribir
+            autoFocus
+            value={draft}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="Qué te ha parecido, en qué episodio lo dejaste, con quién lo ves…"
+            rows={6}
+            className="w-full resize-none rounded-md bg-ink p-3 text-sm leading-relaxed outline-none select-text placeholder:text-paper-muted"
+          />
+          <p className="mt-2 text-xs text-paper-muted">
+            {dirty ? "Guardando al dejar de escribir…" : saved ? "Guardado" : "Se guarda solo."}
+          </p>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}

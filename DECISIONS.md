@@ -18,3 +18,12 @@
 | 2026-11-28 | Papeles de un actor por popularidad y agrupados por personaje | Lo que se busca es "qué más ha hecho" y un personaje con 3 temporadas no debe salir 3 veces |
 | 2026-11-28 | Descripciones de AniList con un parser propio, sin `innerHTML` | Mezclan HTML, markdown y spoilers `~!…!~`; así no hay riesgo de inyección y los spoilers se revelan al pulsar |
 | 2026-11-28 | Manga y novelas solo aparecen como relación, sin ficha propia | La app es de anime; se muestran para que se vea la obra original |
+| 2026-11-28 | `saveEntry` recibe el `MediaSummary` completo en vez de un `MediaRef` | Las entradas nuevas necesitan los datos del anime (el proveedor en memoria y MAL no los devuelven como AniList) |
+| 2026-11-28 | Cambios de lista encadenados por anime; solo la respuesta del último se escribe en caché | Varios +1 seguidos no deben "rebotar" a valores intermedios cuando llegan las respuestas |
+| 2026-11-28 | Si un guardado falla, se recarga la lista real en vez de revertir a mano | Con varios cambios en vuelo, revertir uno a mano puede dejar la caché incoherente |
+| 2026-11-28 | La biblioteca también se persiste en la caché local (nunca el token) | Arranque instantáneo; el token va al llavero del sistema |
+| 2026-11-28 | `keyring` 4 (feature `v1` por defecto) para el llavero | API simple multiplataforma; la alternativa (Stronghold) es mucho más pesada |
+| 2026-11-28 | Sumar un episodio a un anime que no está en la lista lo añade a Watching | Es lo que significa empezar a verlo |
+| 2026-11-28 | Atajos de estado con letras (W/C/H/D/P) y de nota con números | Los números ya eran la nota; ver SPEC §2.3 |
+| 2026-11-28 | `@dnd-kit/core` para el tablero | Usa eventos de puntero, así que no choca con el drag & drop de ficheros de Tauri en Windows |
+| 2026-11-28 | Modo demo con proveedor en memoria (`pnpm demo`) | Permite trabajar y verificar la UI de la lista sin cuenta ni gastar rate limit |

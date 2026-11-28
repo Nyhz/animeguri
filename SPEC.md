@@ -21,8 +21,8 @@ cuentas a la vez, autodetección de lo que se reproduce, Discord Rich Presence, 
 1. **Nada espera a la red.** Toda acción sobre la lista se aplica en local al momento (optimistic
    update) y se envía en segundo plano. Si falla, se revierte con un aviso claro.
 2. **Todo se puede deshacer.** Cada cambio de la lista muestra un toast con "Deshacer".
-3. **Teclado primero, ratón también.** Paleta `⌘K` / `Ctrl+K` para buscar y añadir desde cualquier
-   sitio. Atajos sobre la tarjeta enfocada o la ficha abierta:
+3. **Teclado primero, ratón también.** Paleta `⌘K` / `Ctrl+K` (o `/`) para buscar desde cualquier
+   sitio; `⌘↵` / `Ctrl+↵` añade el resultado a Plan to Watch sin salir de la búsqueda. Atajos sobre la tarjeta enfocada o la ficha abierta:
    - `W` Watching · `C` Completed · `H` On Hold · `D` Dropped · `P` Plan to Watch
    - `+` / `-` episodio · `1`–`9` nota sobre 10 (`0` = 10, `Retroceso` la borra) · `N` notas
 4. **Mover entre listas sin abrir menús:** arrastrar y soltar (vista kanban), menú contextual con

@@ -18,6 +18,16 @@ export type ExternalLinkType =
   | 'SOCIAL'
   | 'STREAMING';
 
+/** Date object that allows for incomplete date values (fuzzy) */
+export type FuzzyDateInput = {
+  /** Numeric Day (24) */
+  day?: number | null | undefined;
+  /** Numeric Month (3) */
+  month?: number | null | undefined;
+  /** Numeric Year (2017) */
+  year?: number | null | undefined;
+};
+
 /** The format the media was released in */
 export type MediaFormat =
   /** Professionally published manga with more than one chapter */
@@ -40,6 +50,21 @@ export type MediaFormat =
   | 'TV'
   /** Anime which are under 15 minutes in length and broadcast on television */
   | 'TV_SHORT';
+
+/** Media list watching/reading status enum. */
+export type MediaListStatus =
+  /** Finished watching/reading */
+  | 'COMPLETED'
+  /** Currently watching/reading */
+  | 'CURRENT'
+  /** Stopped watching/reading before completing */
+  | 'DROPPED'
+  /** Paused watching/reading */
+  | 'PAUSED'
+  /** Planning to watch/read */
+  | 'PLANNING'
+  /** Re-watching/reading */
+  | 'REPEATING';
 
 /** Type of relation media has to its parent. */
 export type MediaRelation =
@@ -135,6 +160,19 @@ export type MediaType =
   /** Asian comic */
   | 'MANGA';
 
+/** Media list scoring type */
+export type ScoreFormat =
+  /** An integer from 0-3. Should be represented in Smileys. 0 => No Score, 1 => :(, 2 => :|, 3 => :) */
+  | 'POINT_3'
+  /** An integer from 0-5. Should be represented in Stars */
+  | 'POINT_5'
+  /** An integer from 0-10 */
+  | 'POINT_10'
+  /** A float from 0-10 with 1 decimal place */
+  | 'POINT_10_DECIMAL'
+  /** An integer from 0-100 */
+  | 'POINT_100';
+
 export type CharacterPageQueryVariables = Exact<{
   id: number;
   page: number;
@@ -200,6 +238,49 @@ export type StaffPageQueryVariables = Exact<{
 
 export type StaffPageQuery = { Staff: { description: string | null, primaryOccupations: Array<string | null> | null, gender: string | null, age: number | null, homeTown: string | null, yearsActive: Array<number | null> | null, favourites: number | null, id: number, languageV2: string | null, dateOfBirth: { year: number | null, month: number | null, day: number | null } | null, characterMedia: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ characterRole: CharacterRole | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null, characters: Array<{ id: number, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null> | null } | null> | null } | null, staffMedia: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ staffRole: string | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null };
 
+export type LibraryEntryFieldsFragment = { id: number, mediaId: number, status: MediaListStatus | null, progress: number | null, score: number | null, notes: string | null, repeat: number | null, updatedAt: number | null, startedAt: { year: number | null, month: number | null, day: number | null } | null, completedAt: { year: number | null, month: number | null, day: number | null } | null, media: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null };
+
+export type ViewerQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ViewerQuery = { Viewer: { id: number, name: string, avatar: { medium: string | null } | null, mediaListOptions: { scoreFormat: ScoreFormat | null } | null } | null };
+
+export type LibraryQueryVariables = Exact<{
+  userId: number;
+}>;
+
+
+export type LibraryQuery = { MediaListCollection: { lists: Array<{ isCustomList: boolean | null, entries: Array<{ id: number, mediaId: number, status: MediaListStatus | null, progress: number | null, score: number | null, notes: string | null, repeat: number | null, updatedAt: number | null, startedAt: { year: number | null, month: number | null, day: number | null } | null, completedAt: { year: number | null, month: number | null, day: number | null } | null, media: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null> | null } | null };
+
+export type SaveEntryMutationVariables = Exact<{
+  mediaId: number;
+  status?: MediaListStatus | null | undefined;
+  progress?: number | null | undefined;
+  scoreRaw?: number | null | undefined;
+  notes?: string | null | undefined;
+  repeat?: number | null | undefined;
+  startedAt?: FuzzyDateInput | null | undefined;
+  completedAt?: FuzzyDateInput | null | undefined;
+}>;
+
+
+export type SaveEntryMutation = { SaveMediaListEntry: { id: number, mediaId: number, status: MediaListStatus | null, progress: number | null, score: number | null, notes: string | null, repeat: number | null, updatedAt: number | null, startedAt: { year: number | null, month: number | null, day: number | null } | null, completedAt: { year: number | null, month: number | null, day: number | null } | null, media: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null };
+
+export type EntryIdQueryVariables = Exact<{
+  userId: number;
+  mediaId: number;
+}>;
+
+
+export type EntryIdQuery = { MediaList: { id: number } | null };
+
+export type DeleteEntryMutationVariables = Exact<{
+  id: number;
+}>;
+
+
+export type DeleteEntryMutation = { DeleteMediaListEntry: { deleted: boolean | null } | null };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -218,6 +299,31 @@ export class TypedDocumentString<TResult, TVariables>
     return this.value;
   }
 }
+export const CharacterRefFieldsFragmentDoc = new TypedDocumentString(`
+    fragment CharacterRefFields on Character {
+  id
+  name {
+    userPreferred
+    native
+  }
+  image {
+    large
+  }
+}
+    `, {"fragmentName":"CharacterRefFields"}) as unknown as TypedDocumentString<CharacterRefFieldsFragment, unknown>;
+export const StaffRefFieldsFragmentDoc = new TypedDocumentString(`
+    fragment StaffRefFields on Staff {
+  id
+  name {
+    userPreferred
+    native
+  }
+  image {
+    large
+  }
+  languageV2
+}
+    `, {"fragmentName":"StaffRefFields"}) as unknown as TypedDocumentString<StaffRefFieldsFragment, unknown>;
 export const MediaSummaryFieldsFragmentDoc = new TypedDocumentString(`
     fragment MediaSummaryFields on Media {
   id
@@ -252,31 +358,62 @@ export const MediaSummaryFieldsFragmentDoc = new TypedDocumentString(`
   }
 }
     `, {"fragmentName":"MediaSummaryFields"}) as unknown as TypedDocumentString<MediaSummaryFieldsFragment, unknown>;
-export const CharacterRefFieldsFragmentDoc = new TypedDocumentString(`
-    fragment CharacterRefFields on Character {
+export const LibraryEntryFieldsFragmentDoc = new TypedDocumentString(`
+    fragment LibraryEntryFields on MediaList {
   id
-  name {
-    userPreferred
-    native
+  mediaId
+  status
+  progress
+  score(format: POINT_100)
+  notes
+  repeat
+  startedAt {
+    year
+    month
+    day
   }
-  image {
-    large
+  completedAt {
+    year
+    month
+    day
+  }
+  updatedAt
+  media {
+    ...MediaSummaryFields
   }
 }
-    `, {"fragmentName":"CharacterRefFields"}) as unknown as TypedDocumentString<CharacterRefFieldsFragment, unknown>;
-export const StaffRefFieldsFragmentDoc = new TypedDocumentString(`
-    fragment StaffRefFields on Staff {
+    fragment MediaSummaryFields on Media {
   id
-  name {
+  idMal
+  type
+  title {
     userPreferred
+    romaji
+    english
     native
   }
-  image {
+  coverImage {
+    extraLarge
     large
+    color
   }
-  languageV2
-}
-    `, {"fragmentName":"StaffRefFields"}) as unknown as TypedDocumentString<StaffRefFieldsFragment, unknown>;
+  bannerImage
+  format
+  status
+  episodes
+  season
+  seasonYear
+  averageScore
+  studios(isMain: true) {
+    nodes {
+      name
+    }
+  }
+  nextAiringEpisode {
+    episode
+    airingAt
+  }
+}`, {"fragmentName":"LibraryEntryFields"}) as unknown as TypedDocumentString<LibraryEntryFieldsFragment, unknown>;
 export const CharacterPageDocument = new TypedDocumentString(`
     query CharacterPage($id: Int!, $page: Int!) {
   Character(id: $id) {
@@ -763,3 +900,171 @@ fragment StaffRefFields on Staff {
   }
   languageV2
 }`) as unknown as TypedDocumentString<StaffPageQuery, StaffPageQueryVariables>;
+export const ViewerDocument = new TypedDocumentString(`
+    query Viewer {
+  Viewer {
+    id
+    name
+    avatar {
+      medium
+    }
+    mediaListOptions {
+      scoreFormat
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ViewerQuery, ViewerQueryVariables>;
+export const LibraryDocument = new TypedDocumentString(`
+    query Library($userId: Int!) {
+  MediaListCollection(
+    userId: $userId
+    type: ANIME
+    forceSingleCompletedList: true
+  ) {
+    lists {
+      isCustomList
+      entries {
+        ...LibraryEntryFields
+      }
+    }
+  }
+}
+    fragment MediaSummaryFields on Media {
+  id
+  idMal
+  type
+  title {
+    userPreferred
+    romaji
+    english
+    native
+  }
+  coverImage {
+    extraLarge
+    large
+    color
+  }
+  bannerImage
+  format
+  status
+  episodes
+  season
+  seasonYear
+  averageScore
+  studios(isMain: true) {
+    nodes {
+      name
+    }
+  }
+  nextAiringEpisode {
+    episode
+    airingAt
+  }
+}
+fragment LibraryEntryFields on MediaList {
+  id
+  mediaId
+  status
+  progress
+  score(format: POINT_100)
+  notes
+  repeat
+  startedAt {
+    year
+    month
+    day
+  }
+  completedAt {
+    year
+    month
+    day
+  }
+  updatedAt
+  media {
+    ...MediaSummaryFields
+  }
+}`) as unknown as TypedDocumentString<LibraryQuery, LibraryQueryVariables>;
+export const SaveEntryDocument = new TypedDocumentString(`
+    mutation SaveEntry($mediaId: Int!, $status: MediaListStatus, $progress: Int, $scoreRaw: Int, $notes: String, $repeat: Int, $startedAt: FuzzyDateInput, $completedAt: FuzzyDateInput) {
+  SaveMediaListEntry(
+    mediaId: $mediaId
+    status: $status
+    progress: $progress
+    scoreRaw: $scoreRaw
+    notes: $notes
+    repeat: $repeat
+    startedAt: $startedAt
+    completedAt: $completedAt
+  ) {
+    ...LibraryEntryFields
+  }
+}
+    fragment MediaSummaryFields on Media {
+  id
+  idMal
+  type
+  title {
+    userPreferred
+    romaji
+    english
+    native
+  }
+  coverImage {
+    extraLarge
+    large
+    color
+  }
+  bannerImage
+  format
+  status
+  episodes
+  season
+  seasonYear
+  averageScore
+  studios(isMain: true) {
+    nodes {
+      name
+    }
+  }
+  nextAiringEpisode {
+    episode
+    airingAt
+  }
+}
+fragment LibraryEntryFields on MediaList {
+  id
+  mediaId
+  status
+  progress
+  score(format: POINT_100)
+  notes
+  repeat
+  startedAt {
+    year
+    month
+    day
+  }
+  completedAt {
+    year
+    month
+    day
+  }
+  updatedAt
+  media {
+    ...MediaSummaryFields
+  }
+}`) as unknown as TypedDocumentString<SaveEntryMutation, SaveEntryMutationVariables>;
+export const EntryIdDocument = new TypedDocumentString(`
+    query EntryId($userId: Int!, $mediaId: Int!) {
+  MediaList(userId: $userId, mediaId: $mediaId) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<EntryIdQuery, EntryIdQueryVariables>;
+export const DeleteEntryDocument = new TypedDocumentString(`
+    mutation DeleteEntry($id: Int!) {
+  DeleteMediaListEntry(id: $id) {
+    deleted
+  }
+}
+    `) as unknown as TypedDocumentString<DeleteEntryMutation, DeleteEntryMutationVariables>;

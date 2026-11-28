@@ -31,14 +31,17 @@ sin recargas visibles y sin superar el rate limit en un uso normal.
 
 ## Fase 2 — Cuenta y biblioteca (AniList)
 
-- [ ] Servidor de loopback OAuth en Rust y login con AniList
-- [ ] Token en el keychain; logout
-- [ ] `AniListListProvider`: viewer, biblioteca, guardar y borrar entradas
-- [ ] Biblioteca por estados (vista lista/cuadrícula) con contadores en la barra lateral
-- [ ] Añadir desde la paleta, la ficha y las tarjetas; mover de estado; +1/-1; nota; notas de texto
-- [ ] Optimistic updates con rollback y toast con "Deshacer"
-- [ ] Vista kanban con arrastrar y soltar entre estados
-- [ ] Atajos de teclado (SPEC §2.3) y menú contextual
+- [x] Servidor de loopback OAuth en Rust y login con AniList
+- [x] Token en el keychain; logout
+- [x] `AniListListProvider`: viewer, biblioteca, guardar y borrar entradas
+- [x] Biblioteca por estados (vista lista/cuadrícula) con contadores en la barra lateral
+- [x] Añadir desde la paleta, la ficha y las tarjetas; mover de estado; +1/-1; nota; notas de texto
+- [x] Optimistic updates con rollback y toast con "Deshacer"
+- [x] Vista kanban con arrastrar y soltar entre estados
+- [x] Atajos de teclado (SPEC §2.3) y menú contextual
+
+Probado en modo demo (`pnpm demo`) y con tests; **falta la prueba con una cuenta real** (login,
+llavero y guardado en anilist.co).
 
 **Hecho cuando:** con una cuenta real, todas las acciones de lista se reflejan al instante en la app
 y en anilist.co, y se pueden deshacer.

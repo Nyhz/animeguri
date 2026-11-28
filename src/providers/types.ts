@@ -1,5 +1,5 @@
 import type { EntryPatch, LibraryEntry, Viewer } from "@/domain/library";
-import type { MediaRef } from "@/domain/media";
+import type { MediaRef, MediaSummary } from "@/domain/media";
 
 export type ListProviderId = "anilist" | "mal";
 
@@ -20,9 +20,10 @@ export interface ListProvider {
 
   /**
    * Crea o actualiza la entrada de un anime y devuelve cómo ha quedado.
-   * Recibe un `MediaRef` porque MAL necesita `idMal`; si falta, lanza `UnsupportedMediaError`.
+   * Recibe el `MediaSummary` (con `idMal`) porque MAL necesita traducir el id y la entrada
+   * devuelta incluye los datos del anime. Si el proveedor no lo tiene, lanza `UnsupportedMediaError`.
    */
-  saveEntry(media: MediaRef, patch: EntryPatch): Promise<LibraryEntry>;
+  saveEntry(media: MediaSummary, patch: EntryPatch): Promise<LibraryEntry>;
 
   /** Quita el anime de la lista. No falla si no estaba. */
   deleteEntry(media: MediaRef): Promise<void>;

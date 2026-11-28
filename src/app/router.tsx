@@ -1,5 +1,6 @@
 import { createRootRoute, createRoute, createRouter, notFound } from "@tanstack/react-router";
 import { HomePage } from "@/features/home/HomePage";
+import { BoardPage } from "@/features/library/BoardPage";
 import { StatusPage } from "@/features/library/StatusPage";
 import { MediaPage } from "@/features/media/MediaPage";
 import { MediaCharactersPage, MediaStaffPage } from "@/features/media/MediaPeoplePage";
@@ -39,6 +40,12 @@ const statusRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/list/$status",
   component: StatusPage,
+});
+
+const boardRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/board",
+  component: BoardPage,
 });
 
 const mediaRoute = createRoute({
@@ -95,6 +102,7 @@ const staffRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   homeRoute,
   statusRoute,
+  boardRoute,
   mediaRoute,
   mediaCharactersRoute,
   mediaStaffRoute,

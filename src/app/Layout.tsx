@@ -1,9 +1,12 @@
 import { Link, Outlet } from "@tanstack/react-router";
-import { CalendarDays, Search } from "lucide-react";
+import { CalendarDays, Columns3, Search } from "lucide-react";
 import { motion } from "motion/react";
 import { LIST_STATUSES, STATUS_LABEL } from "@/domain/status";
 import { CommandPalette, usePaletteShortcut } from "@/features/search/CommandPalette";
 import { PALETTE_SHORTCUT, setPaletteOpen } from "@/features/search/palette-store";
+import { useStatusCounts } from "@/library/hooks";
+import { StatusDot } from "@/library/ui/StatusDot";
+import { AccountFooter } from "./AccountFooter";
 import { MAIN_SCROLL_ID } from "./constants";
 
 const NAV_ITEM =
@@ -12,6 +15,7 @@ const NAV_ACTIVE = "bg-ink-raised text-paper";
 
 export function Layout() {
   usePaletteShortcut();
+  const counts = useStatusCounts();
   return (
     <div className="flex h-full">
       <aside className="flex w-60 shrink-0 flex-col border-r border-ink-line bg-ink">
@@ -48,18 +52,19 @@ export function Layout() {
               className={NAV_ITEM}
               activeProps={{ className: NAV_ACTIVE }}
             >
-              <span
-                aria-hidden
-                className="size-2 rounded-full"
-                style={{ backgroundColor: `var(--color-status-${status})` }}
-              />
+              <StatusDot status={status} />
               {STATUS_LABEL[status]}
+              {counts && <span className="ml-auto text-xs tabular-nums">{counts[status]}</span>}
             </Link>
           ))}
+          <Link to="/board" className={NAV_ITEM} activeProps={{ className: NAV_ACTIVE }}>
+            <Columns3 className="size-4" aria-hidden />
+            Tablero
+          </Link>
         </nav>
 
-        <div className="mt-auto border-t border-ink-line px-6 py-4 text-xs text-paper-muted">
-          Sin sesión iniciada
+        <div className="mt-auto border-t border-ink-line">
+          <AccountFooter />
         </div>
       </aside>
 

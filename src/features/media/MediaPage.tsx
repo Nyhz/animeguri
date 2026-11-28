@@ -17,6 +17,7 @@ import { ExternalLink } from "@/lib/external-link";
 import { formatCountdown } from "@/lib/time";
 import { useNow } from "@/lib/use-now";
 import { verticalTitle } from "@/lib/vertical-title";
+import { ListActions } from "@/library/ui/ListActions";
 import { coverLayoutId, MEDIA_GRID_SMALL, MediaCard } from "@/ui/MediaCard";
 import { PersonCard } from "@/ui/PersonCard";
 import { RichText } from "@/ui/RichText";
@@ -86,6 +87,7 @@ function MediaView({ detail }: { detail: MediaDetail }) {
             </h1>
             <AltTitles media={m} />
             <MetaLine detail={detail} />
+            <ListActions media={m} />
           </div>
         </header>
 

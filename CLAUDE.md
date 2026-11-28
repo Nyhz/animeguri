@@ -32,6 +32,8 @@ es `PHASES.md` y el punto de retomada es `BACKLOG.md`.
 
 - `pnpm app` — app de escritorio en desarrollo (Tauri + Vite).
 - `pnpm dev` — solo la UI en el navegador (`http://localhost:1420`), útil para iterar rápido.
+- `pnpm demo` — la UI en el navegador con una lista en memoria (sin cuenta), para la biblioteca.
 - `pnpm check` — typecheck + Biome + Vitest.
+- `pnpm test:rust` — tests de `src-tauri` (en serie: el OAuth usa un puerto fijo).
 - `pnpm codegen` — regenera los tipos de las operaciones GraphQL.
 - `pnpm schema:pull` — actualiza el schema de AniList desde la red.

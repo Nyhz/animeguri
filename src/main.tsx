@@ -7,6 +7,9 @@ import { createRoot } from "react-dom/client";
 import { Toaster } from "sonner";
 import { CACHE_VERSION, PERSIST_MAX_AGE, persister, queryClient } from "./app/query-client";
 import { router } from "./app/router";
+import { restoreSession } from "./library/session";
+
+void restoreSession();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Falta #root en index.html");
@@ -20,15 +23,27 @@ createRoot(root).render(
         maxAge: PERSIST_MAX_AGE,
         // Cambiarlo invalida la caché guardada cuando cambia la forma de los datos.
         buster: CACHE_VERSION,
-        // Solo se persiste el catálogo; la lista del usuario tendrá su propio almacenamiento.
         dehydrateOptions: {
-          shouldDehydrateQuery: (q) => q.queryKey[0] === "catalog" && q.state.status === "success",
+          // Catálogo y lista del usuario, para arrancar al instante; nunca el token (va al llavero).
+          shouldDehydrateQuery: (q) =>
+            (q.queryKey[0] === "catalog" || q.queryKey[0] === "library") &&
+            q.state.status === "success",
         },
       }}
     >
       <MotionConfig reducedMotion="user">
         <RouterProvider router={router} />
-        <Toaster theme="dark" position="bottom-right" />
+        <Toaster
+          theme="dark"
+          position="bottom-right"
+          style={
+            {
+              "--normal-bg": "var(--color-ink-raised)",
+              "--normal-border": "var(--color-ink-line)",
+              "--normal-text": "var(--color-paper)",
+            } as React.CSSProperties
+          }
+        />
       </MotionConfig>
     </PersistQueryClientProvider>
   </StrictMode>,
