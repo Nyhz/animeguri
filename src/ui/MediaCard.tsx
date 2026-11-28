@@ -31,17 +31,17 @@ export function coverLayoutId(id: number): string {
 }
 
 /*
- * Portada "en mano": al pulsar una tarjeta se apunta su portada para que el esqueleto de la ficha
- * (mientras carga) la muestre ya. Si no, la primera vez la transición movía un recuadro vacío y
- * la imagen aparecía después. Es la misma URL, así que el navegador ya la tiene.
+ * Anime "en mano": al pulsar una tarjeta se apunta su resumen para que la ficha, mientras carga,
+ * pinte ya el estuche con la portada. Si no, la transición movía un recuadro vacío (o plano) y el
+ * estuche aparecía después. Es la misma URL de portada, así que el navegador ya la tiene.
  */
-const handedOff = new Map<number, MediaSummary["cover"]>();
+const handedOff = new Map<number, MediaSummary>();
 
 export function handOffCover(media: MediaSummary): void {
-  handedOff.set(media.id, media.cover);
+  handedOff.set(media.id, media);
 }
 
-export function handedOffCover(id: number): MediaSummary["cover"] | undefined {
+export function handedOffMedia(id: number): MediaSummary | undefined {
   return handedOff.get(id);
 }
 

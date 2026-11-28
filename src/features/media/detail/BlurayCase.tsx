@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { MediaSummary } from "@/domain/media";
 import { CompletionStamp } from "@/library/ui/CompletionStamp";
 import { coverLayoutId } from "@/ui/MediaCard";
@@ -8,6 +8,10 @@ const DEPTH = 40; // grosor del estuche en px
 const PERSPECTIVE = "perspective(1100px)";
 const SPINE_FADE = "linear-gradient(to bottom, black 85%, transparent)";
 
+// Estuches pintados ya por el esqueleto de la ficha: el de la cabecera, al sustituirlo, no repite
+// la entrada (girar desde más ladeado), que se vería como un salto.
+const introduced = new Set<number>();
+
 /**
  * La portada como un estuche físico sacado de la estantería: ladeado, con el lomo visible y el
  * título en vertical. Al pasar el ratón se endereza hacia ti.
@@ -15,8 +19,21 @@ const SPINE_FADE = "linear-gradient(to bottom, black 85%, transparent)";
  * Portada y lomo se transforman cada uno con su propia perspectiva y comparten el borde de giro
  * (que queda en z = 0), así encajan sin `preserve-3d`, que WebKit aplana con facilidad.
  */
-export function BlurayCase({ media }: { media: MediaSummary }) {
+export function BlurayCase({
+  media,
+  placeholder = false,
+}: {
+  media: MediaSummary;
+  /** Lo pinta el esqueleto mientras carga la ficha; el de la cabecera lo sustituirá. */
+  placeholder?: boolean;
+}) {
   const [hover, setHover] = useState(false);
+  // Se lee al montar (sin modificar nada: en modo estricto el inicializador corre dos veces).
+  const [intro] = useState(() => placeholder || !introduced.has(media.id));
+  useEffect(() => {
+    if (placeholder) introduced.add(media.id);
+    else introduced.delete(media.id);
+  }, [placeholder, media.id]);
   const spineTitle = media.title.native ?? media.title.display;
   const color = media.cover.color ?? "#2f2a4a";
   // Poco girado: se ve el lomo sin que la portada parezca estrecha.
@@ -40,7 +57,7 @@ export function BlurayCase({ media }: { media: MediaSummary }) {
             transformOrigin: "right center",
             background: `linear-gradient(90deg, color-mix(in oklab, ${color} 45%, black), color-mix(in oklab, ${color} 80%, black))`,
           }}
-          initial={{ transform: `${PERSPECTIVE} rotateY(-64deg)` }}
+          initial={intro ? { transform: `${PERSPECTIVE} rotateY(-64deg)` } : false}
           animate={{ transform: `${PERSPECTIVE} rotateY(${front - 90}deg)` }}
           transition={spring}
         >
@@ -61,7 +78,7 @@ export function BlurayCase({ media }: { media: MediaSummary }) {
         <motion.div
           className="relative aspect-[2/3] w-60 self-start overflow-hidden rounded-r-md shadow-[22px_26px_50px_-14px_rgba(0,0,0,0.8)]"
           style={{ transformOrigin: "left center", backgroundColor: color }}
-          initial={{ transform: `${PERSPECTIVE} rotateY(26deg) scale(1)` }}
+          initial={intro ? { transform: `${PERSPECTIVE} rotateY(26deg) scale(1)` } : false}
           animate={{ transform: `${PERSPECTIVE} rotateY(${front}deg) scale(${hover ? 1.03 : 1})` }}
           transition={spring}
         >
