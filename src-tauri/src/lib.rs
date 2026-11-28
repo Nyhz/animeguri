@@ -1,4 +1,5 @@
 mod oauth;
+mod playback_cmd;
 mod secrets;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -8,6 +9,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             oauth::oauth_wait_callback,
             oauth::oauth_cancel,
+            playback_cmd::playback_snapshot,
             secrets::secret_get,
             secrets::secret_set,
             secrets::secret_delete,

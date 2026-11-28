@@ -19,7 +19,9 @@ import { boardOrder, DEFAULT_BOARD_ORDER, isDefaultOrder } from "@/library/board
 import { usePendingCount } from "@/library/offline-queue";
 import { signInWithAniList, signOut, useSession } from "@/library/session";
 import { libraryViewMode, type ViewMode } from "@/library/view-mode";
+import { playbackSettings } from "@/playback/client";
 import { voiceLanguage } from "../media/voice-language";
+import { PlaybackDiagnostics } from "./PlaybackDiagnostics";
 
 const SCORE_FORMAT_LABEL: Record<ScoreFormat, string> = {
   POINT_100: "Sobre 100",
@@ -49,6 +51,7 @@ export function SettingsPage() {
   const view = libraryViewMode.use();
   const order = boardOrder.use();
   const pending = usePendingCount();
+  const playback = playbackSettings.use();
 
   function changeTitles(titleLanguage: TitleLanguage) {
     updateSettings({ titleLanguage });
@@ -239,6 +242,22 @@ export function SettingsPage() {
                 ["reduce", "Reducir"],
                 ["full", "Todas"],
               ]}
+            />
+          </Row>
+        </Card>
+
+        <Card title="Reproducción">
+          <PlaybackDiagnostics />
+          <Row
+            label="Contraseña de VLC"
+            description="Si activas la interfaz web de VLC (Preferencias > Todo > Interfaz > Interfaces principales > Web) con contraseña, la app lee el título y la posición exactos."
+          >
+            <input
+              type="password"
+              value={playback.vlcPassword}
+              onChange={(e) => playbackSettings.set({ ...playback, vlcPassword: e.target.value })}
+              placeholder="Sin configurar"
+              className="h-9 w-44 rounded-full border border-ink-line bg-ink-deep/70 px-4 text-sm outline-none placeholder:text-paper-muted focus:border-sakura focus-visible:outline-none"
             />
           </Row>
         </Card>

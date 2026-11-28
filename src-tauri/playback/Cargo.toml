@@ -1,0 +1,22 @@
+[package]
+name = "playback"
+version = "0.1.0"
+edition = "2024"
+description = "Lee qué se está reproduciendo (controles multimedia de Windows, ventanas de reproductores, Stremio, VLC)"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+# `.join()` (esperar una operación asíncrona de WinRT) está en windows-future con `std`.
+windows-future = { version = "0.3", features = ["std"] }
+windows = { version = "0.62", features = [
+  "Foundation",
+  "Foundation_Collections",
+  "Media_Control",
+  "Win32_Foundation",
+  "Win32_System_Threading",
+  "Win32_System_WinRT",
+  "Win32_UI_WindowsAndMessaging",
+] }
