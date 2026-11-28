@@ -190,7 +190,9 @@ function FactSheet({ detail }: { detail: MediaDetail }) {
   ];
 
   return (
-    <aside className="sticky top-36 flex flex-col gap-7 rounded-3xl border border-ink-line bg-ink-raised/60 px-6 py-7">
+    // Fija solo si cabe entera bajo la barra del anime; si no, se le cortaría el final y acabaría
+    // metida bajo la barra al llegar al final de la sección.
+    <aside className="top-36 flex flex-col gap-7 rounded-3xl border border-ink-line bg-ink-raised/60 px-6 py-7 [@media(min-height:60rem)]:sticky">
       <ScoreBlock detail={detail} userScore={entry?.score ?? 0} rank={rank} />
       <StatusBlock detail={detail} />
       <dl className="flex flex-col items-start gap-2.5">
