@@ -57,15 +57,18 @@ y en anilist.co, y se pueden deshacer.
   créditos, estantería, barra fija)
 - [x] Fichas de personaje y de staff, y páginas de "Ver todos" con el mismo lenguaje
 
-## Fase 3 — Pulido de UX
+## Fase 3 — Pulido, calendario, ajustes e icono
 
-- [ ] Cola de cambios offline con reintentos
 - [x] Auto-Completed al último episodio (con fecha) y paso a Watching al empezar
-- [ ] Pedir nota al completar (ahora solo lo sugiere el aviso)
-- [ ] Sugerir secuela al completar
 - [x] Tematizado por `coverImage.color`, animaciones de progreso y celebración
-- [ ] Filtros y orden en la biblioteca (nota, progreso, actualizado, temporada)
+- [ ] Pedir nota al completar
+- [ ] Sugerir secuela al completar
+- [ ] Filtros y orden en la biblioteca (nota, progreso, actualizado, temporada, formato)
+- [ ] Cola de cambios offline con reintentos
 - [ ] `prefers-reduced-motion` y revisión de accesibilidad
+- [ ] Calendario de emisiones (semana con lo que sale de tu lista, cuentas atrás, episodios nuevos)
+- [ ] Página de ajustes
+- [ ] Icono de la app
 
 ## Fase 4 — MyAnimeList como proveedor de listas
 
@@ -73,3 +76,10 @@ y en anilist.co, y se pueden deshacer.
 - [ ] `MalListProvider` vía `tauri-plugin-http`, traducción `idMal` ↔ id de AniList
 - [ ] Selector de proveedor de listas en ajustes
 - [ ] Manejo de animes sin `idMal`
+
+## Fase 5 — Detección de reproducción y Discord Rich Presence
+
+- [ ] Detectar lo que se reproduce en Stremio (prioritario) y VLC
+- [ ] Emparejar con la lista (título + episodio) y ofrecer marcar el episodio como visto
+- [ ] Discord Rich Presence con el anime y el episodio que se está viendo
+

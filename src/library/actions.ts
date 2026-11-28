@@ -6,6 +6,7 @@ import type { MediaSummary } from "@/domain/media";
 import { type ListStatus, STATUS_LABEL } from "@/domain/status";
 import { UnsupportedMediaError } from "@/providers/types";
 import { celebrate } from "./celebrate";
+import { openCompletion } from "./completion";
 import {
   applyPatch,
   fullPatch,
@@ -86,10 +87,14 @@ function track(mediaId: number, delta: 1 | -1): number {
   return n;
 }
 
-/** Crea o modifica la entrada de un anime. */
-export function saveEntry(media: MediaSummary, patch: EntryPatch, options: SaveOptions = {}): void {
+/** Crea o modifica la entrada de un anime. Devuelve cómo deshacer el cambio (o nada sin sesión). */
+export function saveEntry(
+  media: MediaSummary,
+  patch: EntryPatch,
+  options: SaveOptions = {},
+): (() => void) | undefined {
   const session = activeSession();
-  if (!session) return;
+  if (!session) return undefined;
   const viewerId = session.viewer.id;
   void queryClient.cancelQueries({ queryKey: libraryKey(viewerId) });
 
@@ -97,15 +102,12 @@ export function saveEntry(media: MediaSummary, patch: EntryPatch, options: SaveO
   const optimistic = previous ? applyPatch(previous, patch) : newEntry(media, patch);
   writeLibrary(viewerId, (list) => upsertEntry(list, optimistic));
 
+  const undo = () => {
+    if (previous) saveEntry(media, inversePatch(previous, patch));
+    else deleteEntry(media);
+  };
   if (options.message) {
-    toast(options.message, {
-      id: options.toastId,
-      action: {
-        label: "Deshacer",
-        onClick: () =>
-          previous ? saveEntry(media, inversePatch(previous, patch)) : deleteEntry(media),
-      },
-    });
+    toast(options.message, { id: options.toastId, action: { label: "Deshacer", onClick: undo } });
   }
 
   track(media.id, 1);
@@ -118,6 +120,7 @@ export function saveEntry(media: MediaSummary, patch: EntryPatch, options: SaveO
       handleFailure(viewerId, error, "guardar el cambio");
     },
   );
+  return undo;
 }
 
 /** Quita un anime de la lista. Se puede deshacer. */
@@ -156,10 +159,15 @@ export function setStatus(media: MediaSummary, status: ListStatus, current?: Lib
     if (!current?.completedAt) patch.completedAt = today();
   }
   if (status === "watching" && !current?.startedAt) patch.startedAt = today();
+  if (status === "completed") {
+    const undo = saveEntry(media, patch);
+    celebrate(media.id);
+    if (undo) openCompletion(media, undo);
+    return;
+  }
   saveEntry(media, patch, {
     message: current ? `Movido a ${STATUS_LABEL[status]}` : `Añadido a ${STATUS_LABEL[status]}`,
   });
-  if (status === "completed") celebrate(media.id);
 }
 
 function today() {
@@ -193,20 +201,34 @@ export function changeProgress(media: MediaSummary, delta: number, current?: Lib
   }
 
   const total = media.episodes ? ` de ${media.episodes}` : "";
+  if (finished) {
+    // Terminar una serie tiene su propio momento: panel con nota, secuela y deshacer.
+    toast.dismiss(`progress-${media.id}`);
+    const undo = saveEntry(media, patch);
+    celebrate(media.id);
+    if (undo) openCompletion(media, undo);
+    return;
+  }
   saveEntry(media, patch, {
-    message: finished
-      ? `${media.title.display} completado. ¡Ponle nota!`
-      : patch.status === "watching"
-        ? `Empezado: episodio ${to}${total}`
-        : `Episodio ${to}${total}`,
+    message:
+      patch.status === "watching" ? `Empezado: episodio ${to}${total}` : `Episodio ${to}${total}`,
     toastId: `progress-${media.id}`,
   });
-  if (finished) celebrate(media.id);
 }
 
-export function setScore(media: MediaSummary, score: number, current?: LibraryEntry): void {
+export function setScore(
+  media: MediaSummary,
+  score: number,
+  current?: LibraryEntry,
+  options: { silent?: boolean } = {},
+): void {
   if (current?.score === score) return;
-  saveEntry(media, current ? { score } : { status: "planning", score }, {
+  const patch: EntryPatch = current ? { score } : { status: "planning", score };
+  if (options.silent) {
+    saveEntry(media, patch);
+    return;
+  }
+  saveEntry(media, patch, {
     message: score ? "Nota guardada" : "Nota borrada",
     toastId: `score-${media.id}`,
   });

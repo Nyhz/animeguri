@@ -1,6 +1,7 @@
 import { Outlet } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { CommandPalette, usePaletteShortcut } from "@/features/search/CommandPalette";
+import { CompletionPanel } from "@/library/ui/CompletionPanel";
 import { useBackShortcuts } from "./BackButton";
 import { MAIN_SCROLL_ID } from "./constants";
 import { SpineRail } from "./SpineRail";
@@ -23,6 +24,7 @@ export function Layout() {
         <Outlet />
       </motion.main>
       <CommandPalette />
+      <CompletionPanel />
     </div>
   );
 }

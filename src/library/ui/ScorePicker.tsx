@@ -11,6 +11,8 @@ interface ScorePickerProps {
   entry: LibraryEntry | undefined;
   /** Escala elegida por el usuario en su cuenta. */
   format: ScoreFormat;
+  /** Sin aviso al guardar (cuando el propio contexto ya lo confirma). */
+  silent?: boolean;
 }
 
 /** Pasos que se muestran según la escala: 10 segmentos, 5 estrellas o 3 caras. */
@@ -26,7 +28,7 @@ function stepFormat(format: ScoreFormat): ScoreFormat {
 }
 
 /** Nota con un clic. Pulsar la nota actual la borra. Con teclado: 1–9, 0 = 10, Retroceso borra. */
-export function ScorePicker({ media, entry, format }: ScorePickerProps) {
+export function ScorePicker({ media, entry, format, silent }: ScorePickerProps) {
   const [hover, setHover] = useState<number | null>(null);
   const score = entry?.score ?? 0;
   const sf = stepFormat(format);
