@@ -8,11 +8,13 @@ import { Toaster } from "sonner";
 import { trackHistory } from "./app/history";
 import { CACHE_VERSION, PERSIST_MAX_AGE, persister, queryClient } from "./app/query-client";
 import { router } from "./app/router";
+import { startOfflineSync } from "./library/actions";
 import { restoreSession } from "./library/session";
 import { TooltipProvider } from "./ui/Tooltip";
 
 void restoreSession();
 trackHistory(router);
+startOfflineSync();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Falta #root en index.html");

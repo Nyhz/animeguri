@@ -3,13 +3,15 @@ import { useCallback } from "react";
 import type { LibraryEntry } from "@/domain/library";
 import { LIST_STATUSES, type ListStatus } from "@/domain/status";
 import type { ListProvider } from "@/providers/types";
+import { overlayPending } from "./offline-queue";
 import { libraryKey, useSession } from "./session";
 import { unwatchedCount } from "./sort";
 
 export function libraryQuery(provider: ListProvider, viewerId: number) {
   return queryOptions({
     queryKey: libraryKey(viewerId),
-    queryFn: ({ signal }) => provider.getLibrary(signal),
+    // Lo pendiente de guardar (sin conexión) se superpone a lo que dice el servidor.
+    queryFn: async ({ signal }) => overlayPending(await provider.getLibrary(signal)),
     // La lista solo cambia desde esta app (o desde anilist.co): se refresca al arrancar.
     staleTime: 10 * 60 * 1000,
   });

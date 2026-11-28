@@ -15,6 +15,13 @@ import {
   removeEntry,
   upsertEntry,
 } from "./entry-logic";
+import {
+  enqueueChange,
+  hasPending,
+  isTransientError,
+  pendingChanges,
+  removePending,
+} from "./offline-queue";
 import { getSession, libraryKey, signInWithAniList, signOut } from "./session";
 
 /*
@@ -110,6 +117,11 @@ export function saveEntry(
     toast(options.message, { id: options.toastId, action: { label: "Deshacer", onClick: undo } });
   }
 
+  // Si ya hay cambios de este anime esperando conexión, este va detrás para respetar el orden.
+  if (hasPending(media.id)) {
+    enqueueChange(media, { kind: "save", patch });
+    return undo;
+  }
   track(media.id, 1);
   enqueue(media.id, () => session.provider.saveEntry(media, patch)).then(
     (saved) => {
@@ -117,7 +129,12 @@ export function saveEntry(
     },
     (error: unknown) => {
       track(media.id, -1);
-      handleFailure(viewerId, error, "guardar el cambio");
+      if (isTransientError(error)) {
+        enqueueChange(media, { kind: "save", patch });
+        notifyOffline();
+      } else {
+        handleFailure(viewerId, error, "guardar el cambio");
+      }
     },
   );
   return undo;
@@ -138,14 +155,87 @@ export function deleteEntry(media: MediaSummary, options: { message?: string } =
     });
   }
 
+  if (hasPending(media.id)) {
+    enqueueChange(media, { kind: "delete" });
+    return;
+  }
   track(media.id, 1);
   enqueue(media.id, () => session.provider.deleteEntry(media)).then(
     () => track(media.id, -1),
     (error: unknown) => {
       track(media.id, -1);
-      handleFailure(viewerId, error, "quitar el anime de la lista");
+      if (isTransientError(error)) {
+        enqueueChange(media, { kind: "delete" });
+        notifyOffline();
+      } else {
+        handleFailure(viewerId, error, "quitar el anime de la lista");
+      }
     },
   );
+}
+
+// --- Cambios pendientes (sin conexión) -------------------------------------------------------
+
+function notifyOffline(): void {
+  toast("AniList no responde", {
+    id: "offline",
+    description: "Tus cambios se guardan aquí y se enviarán solos en cuanto vuelva la conexión.",
+  });
+}
+
+let flushing = false;
+
+/** Envía los cambios pendientes en orden. Se detiene si AniList sigue sin responder. */
+export async function flushPending(): Promise<void> {
+  const session = getSession();
+  if (flushing || session.status !== "signed-in" || pendingChanges().length === 0) return;
+  flushing = true;
+  const viewerId = session.viewer.id;
+  let sent = 0;
+  try {
+    for (const change of [...pendingChanges()]) {
+      try {
+        if (change.op.kind === "save") {
+          const saved = await session.provider.saveEntry(change.media, change.op.patch);
+          removePending(change.media.id);
+          if (!hasPending(change.media.id))
+            writeLibrary(viewerId, (list) => upsertEntry(list, saved));
+        } else {
+          await session.provider.deleteEntry(change.media);
+          removePending(change.media.id);
+        }
+        sent++;
+      } catch (error) {
+        if (isTransientError(error)) break;
+        removePending(change.media.id);
+        handleFailure(viewerId, error, `guardar el cambio de ${change.media.title.display}`);
+      }
+    }
+  } finally {
+    flushing = false;
+  }
+  if (sent > 0 && pendingChanges().length === 0) {
+    toast.success("Conexión recuperada", {
+      id: "offline",
+      description:
+        sent === 1
+          ? "Se ha guardado el cambio pendiente."
+          : `Se han guardado ${sent} cambios pendientes.`,
+    });
+  }
+}
+
+/** Reintenta los cambios pendientes al recuperar la red y cada 30 s mientras queden. */
+export function startOfflineSync(): () => void {
+  const onOnline = () => void flushPending();
+  window.addEventListener("online", onOnline);
+  const timer = setInterval(() => {
+    if (pendingChanges().length) void flushPending();
+  }, 30_000);
+  return () => {
+    window.removeEventListener("online", onOnline);
+    clearInterval(timer);
+  };
 }
 
 // --- Acciones con nombre (las que usa la UI) -------------------------------------------------

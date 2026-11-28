@@ -19,6 +19,8 @@ export function createMemoryProvider(options: MemoryProviderOptions): ListProvid
   let entries = options.entries ?? [];
   const wait = () => new Promise((r) => setTimeout(r, options.latencyMs ?? 0));
   const maybeFail = () => {
+    // Sin red, falla como fallaría fetch, para probar la cola de cambios pendientes.
+    if (typeof navigator !== "undefined" && !navigator.onLine) throw new TypeError("Sin conexión (demo)");
     if (Math.random() < (options.failureRate ?? 0)) throw new Error("Fallo simulado del modo demo");
   };
 

@@ -1,6 +1,9 @@
-import { Search } from "lucide-react";
-import { motion } from "motion/react";
+import { CloudOff, Search } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { PALETTE_SHORTCUT, setPaletteOpen } from "@/features/search/palette-store";
+import { flushPending } from "@/library/actions";
+import { usePendingCount } from "@/library/offline-queue";
+import { Tooltip } from "@/ui/Tooltip";
 
 /**
  * Barra superior flotante: la búsqueda como píldora siempre a mano. Se superpone al contenido
@@ -25,6 +28,38 @@ export function TopBar() {
           {PALETTE_SHORTCUT}
         </kbd>
       </motion.button>
+      <PendingIndicator />
     </div>
+  );
+}
+
+/** Aviso de cambios sin guardar (sin conexión con AniList). Pulsar reintenta ya. */
+function PendingIndicator() {
+  const pending = usePendingCount();
+  return (
+    <AnimatePresence>
+      {pending > 0 && (
+        <motion.span
+          className="pointer-events-auto absolute right-10"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+        >
+          <Tooltip
+            label="Se enviarán a AniList en cuanto haya conexión. Pulsa para reintentar."
+            side="bottom"
+          >
+            <button
+              type="button"
+              onClick={() => void flushPending()}
+              className="flex h-10 items-center gap-2 rounded-full border border-status-on_hold/50 bg-ink-raised/80 px-4 text-sm font-bold text-status-on_hold backdrop-blur-md"
+            >
+              <CloudOff className="size-4" aria-hidden />
+              {pending === 1 ? "1 cambio sin guardar" : `${pending} cambios sin guardar`}
+            </button>
+          </Tooltip>
+        </motion.span>
+      )}
+    </AnimatePresence>
   );
 }

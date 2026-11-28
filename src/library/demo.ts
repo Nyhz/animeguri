@@ -30,7 +30,7 @@ export async function createDemoSession() {
   });
   const viewer: Viewer = { id: 0, name: "Demo", avatarUrl: null, scoreFormat: "POINT_10" };
   return {
-    provider: createMemoryProvider({ viewer, entries, latencyMs: 600, failureRate: 0.1 }),
+    provider: createMemoryProvider({ viewer, entries, latencyMs: 600, failureRate: import.meta.env.VITE_DEMO_FAILURES === "0" ? 0 : 0.1 }),
     viewer,
   };
 }

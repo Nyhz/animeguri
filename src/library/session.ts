@@ -118,6 +118,9 @@ async function refreshViewer(provider: ListProvider): Promise<void> {
   const viewer = await provider.getViewer();
   localStorage.setItem(VIEWER_CACHE_KEY, JSON.stringify(viewer));
   setSession({ status: "signed-in", provider, viewer, demo: false });
+  // Con sesión y conexión, se envía lo que quedara pendiente de otra vez.
+  const { flushPending } = await import("./actions");
+  void flushPending();
 }
 
 /** Login con AniList: abre el navegador y espera el redirect en el loopback (SPEC §6). */
