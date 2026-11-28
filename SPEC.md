@@ -114,3 +114,14 @@ Lenguaje del manga y de las colecciones físicas de anime.
   tooltips propios en forma de bocadillo con el atajo dentro.
 - **Tablero:** orden por defecto Plan to Watch, Watching, On Hold, Completed, Dropped; las columnas
   se reordenan arrastrando su cabecera y el orden se recuerda.
+- **Ficha de anime** ("sacar el tomo de la estantería"):
+  - Cabecera inmersiva con el banner teñido y la portada como **estuche Blu-ray en 3D** con lomo y
+    título nativo vertical.
+  - **Tira de episodios** como rollo de película: un fotograma por episodio (visto, emitido sin
+    ver, por emitir); un clic marca hasta ese episodio.
+  - Datos en **viñetas de manga** (koma) de tamaños distintos: nota media en aguja circular, cuenta
+    atrás en directo, sinopsis en recuadro de narración.
+  - **La ruta**: precuela → este anime → secuela sobre una línea; el resto como ramales.
+  - **Personajes en cartas** que se giran y muestran al actor de voz; **staff como créditos de
+    ending**; **recomendaciones como lomos** que se abren al pasar el ratón.
+  - Barra compacta fija al hacer scroll con el título y el +1.

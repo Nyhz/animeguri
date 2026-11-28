@@ -27,4 +27,4 @@ export const persister = createAsyncStoragePersister({
 export const PERSIST_MAX_AGE = 7 * DAY;
 
 /** Súbelo cuando cambie la forma de algún dato cacheado del catálogo. */
-export const CACHE_VERSION = "2";
+export const CACHE_VERSION = "3";

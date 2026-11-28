@@ -32,12 +32,18 @@ export const StaffRefFields = graphql(`
   }
 `);
 
+/** AniList usa una imagen genérica ("NO IMAGE") cuando no tiene foto: la tratamos como ausente. */
+export function realImage(url: string | null | undefined): string | null {
+  if (!url || /\/default\.(jpg|png)$/i.test(url)) return null;
+  return url;
+}
+
 export function toCharacterRef(c: CharacterRefFieldsFragment): PersonRef {
   return {
     id: c.id,
     name: c.name?.userPreferred ?? `#${c.id}`,
     nativeName: c.name?.native ?? null,
-    imageUrl: c.image?.large ?? null,
+    imageUrl: realImage(c.image?.large),
   };
 }
 
@@ -46,7 +52,7 @@ export function toStaffRef(s: StaffRefFieldsFragment): PersonRef {
     id: s.id,
     name: s.name?.userPreferred ?? `#${s.id}`,
     nativeName: s.name?.native ?? null,
-    imageUrl: s.image?.large ?? null,
+    imageUrl: realImage(s.image?.large),
   };
 }
 

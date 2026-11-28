@@ -53,6 +53,8 @@ y en anilist.co, y se pueden deshacer.
 - [x] Portadas con inclinación 3D, tira de episodios, cuentakilómetros, "+1", estampado 完
 - [x] Biblioteca en portadas y en tiras; cabeceras por estado
 - [x] Tablero en el orden pedido, columnas reordenables y tarjetas nuevas
+- [x] Ficha de anime rediseñada (estuche 3D, tira de episodios clicable, viñetas, ruta, cartas,
+  créditos, estantería, barra fija)
 
 ## Fase 3 — Pulido de UX
 

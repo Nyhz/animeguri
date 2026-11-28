@@ -10,6 +10,11 @@
   propios, nada de listas ni barras laterales genéricas). **El diseño es la prioridad del proyecto.**
 - Verificado en modo demo con capturas: biblioteca (portadas y tiras), tablero (arrastre de tarjetas
   y de columnas, orden persistido), ficha, estampado 完, deshacer, menú contextual y paleta.
+- Después, el usuario pidió rehacer la ficha de anime porque parecía la de AniList: rehecha con la
+  idea de "sacar el tomo de la estantería" (SPEC §8). Verificada en demo: giro de cartas y clic en
+  la tira de episodios.
+- Pendiente de rediseñar con el mismo nivel: fichas de personaje y de staff, y las páginas de
+  "Ver todos" (siguen con el diseño anterior).
 
 ## Siguiente paso
 

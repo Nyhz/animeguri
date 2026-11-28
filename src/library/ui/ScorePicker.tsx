@@ -76,7 +76,7 @@ export function ScorePicker({ media, entry, format }: ScorePickerProps) {
       </fieldset>
       <span className="min-w-16 tabular-nums">
         {hover === null && score === 0 ? (
-          <span className="text-xs text-paper-muted">Sin nota</span>
+          <span className="text-xs font-bold text-paper/70">Sin nota</span>
         ) : (
           <span className="font-display text-2xl text-[var(--accent)]">
             {formatScore(hover !== null ? fromScoreFormat(hover, sf) : score, format)}
