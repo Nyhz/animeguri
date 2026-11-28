@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { AniListError, RateLimitError } from "@/anilist/client";
 import type { EntryPatch, LibraryEntry } from "@/domain/library";
 import type { MediaSummary } from "@/domain/media";
+import { idbStorage } from "@/lib/idb-storage";
 import { applyPatch, newEntry, removeEntry, upsertEntry } from "./entry-logic";
 
 /*
@@ -23,12 +24,12 @@ export interface PendingChange {
 
 const STORAGE_KEY = "animeguri:pending-changes";
 const listeners = new Set<() => void>();
-let queue: PendingChange[] = load();
-let nextVersion = Math.max(0, ...queue.map((c) => c.version ?? 0)) + 1;
+// En memoria; se carga de IndexedDB al arrancar (`loadPendingQueue`) y cada cambio se escribe allí.
+let queue: PendingChange[] = [];
+let nextVersion = 1;
 
-function load(): PendingChange[] {
+function parse(raw: string | null): PendingChange[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? (parsed as PendingChange[]) : [];
   } catch {
@@ -36,12 +37,36 @@ function load(): PendingChange[] {
   }
 }
 
-function persist() {
+/**
+ * Carga la cola guardada. Se llama una vez al arrancar, antes de restaurar la sesión: la lista
+ * superpone lo pendiente y el reenvío lo lee, así que tiene que estar en memoria antes.
+ */
+export async function loadPendingQueue(): Promise<void> {
+  let saved: PendingChange[];
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(queue));
+    saved = parse(await idbStorage.getItem(STORAGE_KEY));
   } catch {
-    // Sin espacio: la cola sigue en memoria.
+    return; // Sin IndexedDB (tests) o sin acceso: la cola funciona solo en memoria.
   }
+  // Lo que se hubiera encolado antes de terminar de cargar es más nuevo: va encima.
+  let merged = saved;
+  for (const change of queue) {
+    const index = merged.findIndex((c) => c.media.id === change.media.id);
+    merged =
+      index === -1
+        ? [...merged, change]
+        : merged.map((c, i) => (i === index ? { ...change, op: mergeOp(c.op, change.op) } : c));
+  }
+  queue = merged;
+  nextVersion = Math.max(nextVersion, ...queue.map((c) => (c.version ?? 0) + 1));
+  persist();
+}
+
+function persist() {
+  // Las escrituras de IndexedDB sobre el mismo almacén se aplican en orden.
+  idbStorage.setItem(STORAGE_KEY, JSON.stringify(queue)).catch(() => {
+    // Sin acceso al almacén: la cola sigue en memoria.
+  });
   for (const l of listeners) l();
 }
 

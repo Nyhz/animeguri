@@ -2,6 +2,7 @@ import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persi
 import { QueryClient } from "@tanstack/react-query";
 import { removeOldestQuery } from "@tanstack/react-query-persist-client";
 import { AniListError, RateLimitError } from "@/anilist/client";
+import { idbStorage } from "@/lib/idb-storage";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -19,12 +20,13 @@ export const queryClient = new QueryClient({
   },
 });
 
-/** Caché persistente entre arranques (SPEC §4). En la fase 2 se moverá a un store de Tauri. */
+/**
+ * Caché persistente entre arranques (SPEC §4), en IndexedDB: sin el límite de ~5 MB de
+ * `localStorage`. Si aun así no cabe, se descartan las consultas más antiguas.
+ */
 export const persister = createAsyncStoragePersister({
-  storage: window.localStorage,
+  storage: idbStorage,
   key: "animeguri:query-cache",
-  // Si `localStorage` se llena (~5 MB en WebKit), se descartan las consultas más antiguas hasta
-  // que quepa, en vez de quedarse para siempre con la última instantánea que entró.
   retry: removeOldestQuery,
 });
 

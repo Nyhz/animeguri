@@ -36,6 +36,7 @@
     "@tauri-apps/plugin-opener": "^2.7.3",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
+    "idb-keyval": "^6.3.0",
     "lucide-react": "^1.83.0",
     "motion": "^14.14.0",
     "radix-ui": "^1.8.1",

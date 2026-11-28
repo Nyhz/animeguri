@@ -10,12 +10,14 @@ import { CACHE_VERSION, PERSIST_MAX_AGE, persister, queryClient } from "./app/qu
 import { router } from "./app/router";
 import { startUpdateChecks } from "./app/updates";
 import { startOfflineSync } from "./library/actions";
+import { loadPendingQueue } from "./library/offline-queue";
 import { restoreSession } from "./library/session";
 import { startPlaybackDetection } from "./playback/detector";
 import { startDiscordPresence } from "./playback/discord";
 import { TooltipProvider } from "./ui/Tooltip";
 
-void restoreSession();
+// La cola de cambios pendientes tiene que estar cargada antes de que llegue la lista.
+void loadPendingQueue().then(restoreSession);
 trackHistory(router);
 startOfflineSync();
 startPlaybackDetection();
