@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { type CSSProperties, useEffect, useRef } from "react";
 import { usePageTitle } from "@/app/history";
@@ -18,6 +17,7 @@ import { EpisodeFilm } from "./detail/EpisodeFilm";
 import { FranchiseRoute } from "./detail/FranchiseRoute";
 import { Hero } from "./detail/Hero";
 import { RecommendationsRow } from "./detail/RecommendationsRow";
+import { SeeAll } from "./detail/SeeAll";
 import { StickyBar } from "./detail/StickyBar";
 
 export function mediaDetailLine(m: MediaSummary): string {
@@ -94,18 +94,6 @@ function MediaView({ detail }: { detail: MediaDetail }) {
         )}
       </div>
     </article>
-  );
-}
-
-function SeeAll({ to, id }: { to: "/anime/$id/characters" | "/anime/$id/staff"; id: number }) {
-  return (
-    <Link
-      to={to}
-      params={{ id }}
-      className="rounded-full border border-ink-line px-4 py-2 text-sm font-bold transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-    >
-      Ver todos
-    </Link>
   );
 }
 

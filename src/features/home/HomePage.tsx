@@ -5,6 +5,7 @@ import { seasonQuery } from "@/catalog/season";
 import { SEASON_KANJI, SEASON_LABEL, seasonOf } from "@/domain/media";
 import { useNow } from "@/lib/use-now";
 import { MEDIA_GRID as GRID, MediaCard, MediaCardSkeleton } from "@/ui/MediaCard";
+import { ErrorState } from "@/ui/states";
 
 export function HomePage() {
   const { season, year } = seasonOf(new Date());
@@ -51,17 +52,11 @@ export function HomePage() {
       )}
 
       {query.isError && (
-        <div className="max-w-prose rounded-lg border border-ink-line p-6">
-          <p className="font-medium">No se ha podido cargar la temporada desde AniList.</p>
-          <p className="mt-1 text-sm text-paper-muted">{query.error.message}</p>
-          <button
-            type="button"
-            onClick={() => query.refetch()}
-            className="mt-4 rounded-md bg-paper px-4 py-2 text-sm font-medium text-ink hover:bg-white"
-          >
-            Reintentar
-          </button>
-        </div>
+        <ErrorState
+          title="No se ha podido cargar la temporada desde AniList."
+          error={query.error}
+          onRetry={() => void query.refetch()}
+        />
       )}
 
       {query.isSuccess && (

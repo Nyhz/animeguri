@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
+import { Popover } from "radix-ui";
 import type { CSSProperties } from "react";
 import type { LibraryEntry } from "@/domain/library";
 import { FORMAT_LABEL } from "@/domain/media";
@@ -11,6 +12,7 @@ import { Tooltip } from "@/ui/Tooltip";
 import { CompletionStamp } from "./CompletionStamp";
 import { EntryContextMenu } from "./EntryContextMenu";
 import { ProgressStepper } from "./ProgressStepper";
+import { ScorePicker } from "./ScorePicker";
 import { StatusPicker } from "./StatusPicker";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -102,13 +104,7 @@ export function LibraryRow({ entry, format, now }: LibraryRowProps) {
 
         <div className="relative flex shrink-0 items-center gap-4">
           <ProgressStepper media={media} entry={entry} size="sm" />
-          <span className="w-14 text-center" title="Tu nota">
-            {entry.score > 0 ? (
-              <span className="font-display text-lg">{formatScore(entry.score, format)}</span>
-            ) : (
-              <span className="text-xs text-paper-muted">Sin nota</span>
-            )}
-          </span>
+          <RowScore media={media} entry={entry} format={format} />
           <StatusPicker media={media} entry={entry} variant="seal" />
           <span className="w-24 text-right text-xs text-paper-muted">
             {formatUpdated(entry.updatedAt, now)}
@@ -116,5 +112,43 @@ export function LibraryRow({ entry, format, now }: LibraryRowProps) {
         </div>
       </motion.li>
     </EntryContextMenu>
+  );
+}
+
+/** Tu nota en la fila; al pulsarla se abre el selector de nota en un bocadillo. */
+function RowScore({
+  media,
+  entry,
+  format,
+}: {
+  media: LibraryEntry["media"];
+  entry: LibraryEntry;
+  format: ScoreFormat;
+}) {
+  return (
+    <Popover.Root>
+      <Tooltip label={entry.score > 0 ? "Cambiar tu nota" : "Ponerle nota"}>
+        <Popover.Trigger className="grid h-9 w-14 place-items-center rounded-full border border-transparent transition-colors hover:border-ink-line hover:bg-ink-deep/60 data-[state=open]:border-[var(--accent)]">
+          {entry.score > 0 ? (
+            <span className="font-display text-lg">{formatScore(entry.score, format)}</span>
+          ) : (
+            <span className="text-xs text-paper-muted">Sin nota</span>
+          )}
+        </Popover.Trigger>
+      </Tooltip>
+      <Popover.Portal>
+        <Popover.Content
+          side="top"
+          sideOffset={8}
+          // Sin foco automático: el selector previsualiza la nota del botón enfocado y parecería
+          // que la nota es 1.
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className="z-50 rounded-2xl border border-ink-line bg-ink-raised p-3 shadow-2xl shadow-black/60"
+          style={{ "--accent": readableAccent(media.cover.color) ?? undefined } as CSSProperties}
+        >
+          <ScorePicker media={media} entry={entry} format={format} />
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

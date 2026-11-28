@@ -13,6 +13,7 @@ import { RichText } from "@/ui/RichText";
 import { SectionTitle } from "@/ui/SectionTitle";
 import { StatusIcon } from "@/ui/StatusIcon";
 import { Tooltip } from "@/ui/Tooltip";
+import { SeeAll } from "./SeeAll";
 
 /**
  * Qué es este anime: sinopsis legible y equipo clave a la izquierda; a la derecha, una ficha
@@ -103,13 +104,7 @@ function KeyStaff({ detail }: { detail: MediaDetail }) {
       <div className="mb-4 flex items-baseline justify-between gap-4">
         <h3 className="font-display text-lg">Equipo</h3>
         {detail.staff.hasMore && (
-          <Link
-            to="/anime/$id/staff"
-            params={{ id: detail.summary.id }}
-            className="text-sm text-paper-muted hover:text-[var(--accent)]"
-          >
-            Ver todo el equipo
-          </Link>
+          <SeeAll to="/anime/$id/staff" id={detail.summary.id} label="Ver todo el equipo" />
         )}
       </div>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-x-6 gap-y-4">

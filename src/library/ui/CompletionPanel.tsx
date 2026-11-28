@@ -40,16 +40,18 @@ function Panel({ completion }: { completion: NonNullable<ReturnType<typeof useCo
   )?.media;
   const sequelStatus = sequel ? statuses?.get(sequel.id) : undefined;
   const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [rated, setRated] = useState(false);
   const scoreAtOpen = useRef(entry?.score ?? 0);
   const format = session.status === "signed-in" ? session.viewer.scoreFormat : "POINT_10";
 
-  // Cerrar sola salvo que el ratón esté encima; Escape la cierra.
+  // Cerrar sola salvo que el ratón esté encima o el foco dentro (puntuando con teclado);
+  // Escape la cierra.
   useEffect(() => {
-    if (hovered) return;
+    if (hovered || focused) return;
     const timer = setTimeout(closeCompletion, AUTO_CLOSE_MS);
     return () => clearTimeout(timer);
-  }, [hovered]);
+  }, [hovered, focused]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeCompletion();
     window.addEventListener("keydown", onKey);
@@ -71,6 +73,10 @@ function Panel({ completion }: { completion: NonNullable<ReturnType<typeof useCo
       transition={{ type: "spring", stiffness: 320, damping: 28 }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
       className="fixed bottom-6 left-1/2 z-50 w-[min(44rem,calc(100vw-8rem))] -translate-x-1/2 overflow-hidden rounded-3xl border border-[var(--accent)]/40 bg-ink-raised shadow-[0_30px_80px_-20px_rgba(0,0,0,0.85)]"
       style={{ "--accent": accent ?? undefined } as CSSProperties}
     >

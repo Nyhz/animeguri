@@ -13,10 +13,10 @@ import { languageLabel } from "@/catalog/labels";
 import { formatScore, type ScoreFormat } from "@/domain/score";
 import { cn } from "@/lib/cn";
 import { ExternalLink } from "@/lib/external-link";
-import { flushPending } from "@/library/actions";
+import { flushPending, requestSignOut } from "@/library/actions";
 import { boardOrder, DEFAULT_BOARD_ORDER, isDefaultOrder } from "@/library/board-order";
 import { usePendingCount } from "@/library/offline-queue";
-import { signInWithAniList, signOut, useSession } from "@/library/session";
+import { signInWithAniList, useSession } from "@/library/session";
 import { libraryViewMode, type ViewMode } from "@/library/view-mode";
 import { playbackSettings } from "@/playback/client";
 import { voiceLanguage } from "../media/voice-language";
@@ -117,7 +117,7 @@ export function SettingsPage() {
                   )}
                   <button
                     type="button"
-                    onClick={() => void signOut()}
+                    onClick={requestSignOut}
                     className="rounded-full border border-ink-line px-4 py-2 text-sm font-bold text-status-dropped hover:border-status-dropped"
                   >
                     Cerrar sesión

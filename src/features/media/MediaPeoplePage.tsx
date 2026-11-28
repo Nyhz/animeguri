@@ -78,15 +78,19 @@ function SubpageLayout({
             </Link>
           )}
           <div className="min-w-0">
+            {/* La misma píldora que el "Volver" de las fichas. */}
             <Link
               to="/anime/$id"
               params={{ id }}
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--accent)] hover:underline"
+              className="group inline-flex h-9 max-w-80 items-center gap-2 rounded-full border border-white/15 bg-ink/60 pr-4 pl-3 text-sm font-bold whitespace-nowrap backdrop-blur-md transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
-              <ArrowLeft className="size-4" aria-hidden />
-              {m?.title.display ?? "Volver a la ficha"}
+              <ArrowLeft
+                className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+                aria-hidden
+              />
+              <span className="truncate">{m?.title.display ?? "Volver a la ficha"}</span>
             </Link>
-            <h1 className="font-display mt-2 text-5xl">{title}</h1>
+            <h1 className="font-display mt-3 text-5xl">{title}</h1>
             <p className="mt-2 text-paper-muted">{hint}</p>
           </div>
         </div>
@@ -210,7 +214,15 @@ export function MediaStaffPage({ id }: { id: number }) {
             <a
               key={department}
               href={`#dep-${department}`}
-              onClick={() => setOpen(department)}
+              onClick={(e) => {
+                // Sin cambiar el hash: si no, cada chip sería una entrada más del historial y
+                // "Volver" recorrería los chips antes de salir de la página.
+                e.preventDefault();
+                setOpen(department);
+                document
+                  .getElementById(`dep-${department}`)
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
               className="rounded-full border border-ink-line bg-ink-deep/80 px-4 py-1.5 text-sm font-bold backdrop-blur-md transition-colors hover:border-[var(--accent)] aria-[current=true]:border-[var(--accent)] aria-[current=true]:text-[var(--accent)]"
               aria-current={open === department}
             >

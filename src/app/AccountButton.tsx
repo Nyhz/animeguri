@@ -1,6 +1,8 @@
-import { LoaderCircle, LogOut } from "lucide-react";
+import { LoaderCircle, LogOut, Plus } from "lucide-react";
+import { motion } from "motion/react";
 import { DropdownMenu } from "radix-ui";
-import { cancelSignIn, signInWithAniList, signOut, useSession } from "@/library/session";
+import { requestSignOut } from "@/library/actions";
+import { cancelSignIn, signInWithAniList, useSession } from "@/library/session";
 import { MENU_CONTENT, MENU_ITEM } from "@/ui/menu";
 import { Tooltip } from "@/ui/Tooltip";
 import { Label } from "./SpineRail";
@@ -45,7 +47,7 @@ export function AccountButton({ open = false }: { open?: boolean }) {
             <p className="px-2.5 pt-1 pb-2 text-xs text-paper-muted">
               Conectado como <span className="font-bold text-paper">{viewer.name}</span>
             </p>
-            <DropdownMenu.Item className={MENU_ITEM} onSelect={() => void signOut()}>
+            <DropdownMenu.Item className={MENU_ITEM} onSelect={requestSignOut}>
               <LogOut className="size-4" aria-hidden />
               Cerrar sesión
             </DropdownMenu.Item>
@@ -55,34 +57,44 @@ export function AccountButton({ open = false }: { open?: boolean }) {
     );
   }
 
-  if (session.status === "signing-in") {
-    return (
-      <div className="flex w-[4.5rem] justify-center">
-        <Tooltip label="Esperando a AniList. Pulsa para cancelar." side="right">
-          <button
-            type="button"
-            onClick={cancelSignIn}
-            className="grid size-11 place-items-center rounded-full border-2 border-dashed border-sakura text-sakura"
-          >
-            <LoaderCircle className="size-5 animate-spin" aria-hidden />
-          </button>
-        </Tooltip>
-      </div>
-    );
-  }
-
+  // Sin sesión: la misma fila que el resto del raíl (avatar vacío + nombre al desplegar).
+  const signingIn = session.status === "signing-in";
+  const label = signingIn ? "Esperando a AniList. Pulsa para cancelar." : "Conectar con AniList";
   return (
-    <div className="flex w-[4.5rem] justify-center">
-      <Tooltip label="Conectar con AniList" side="right">
-        <button
-          type="button"
-          disabled={session.status === "restoring"}
-          onClick={() => void signInWithAniList()}
-          className="font-display grid size-11 place-items-center rounded-full border-2 border-dashed border-paper-muted text-lg text-paper-muted transition hover:border-sakura hover:text-sakura disabled:opacity-40"
-        >
-          ＋
-        </button>
-      </Tooltip>
-    </div>
+    <Tooltip label={label} side="right" disabled={open}>
+      <button
+        type="button"
+        disabled={session.status === "restoring"}
+        onClick={signingIn ? cancelSignIn : () => void signInWithAniList()}
+        aria-label={label}
+        className="group flex w-full items-center rounded-xl text-left outline-none transition-colors hover:bg-ink-raised focus-visible:ring-2 focus-visible:ring-sakura disabled:opacity-40"
+      >
+        <span className="grid w-[4.5rem] shrink-0 place-items-center py-1.5">
+          <motion.span
+            whileHover={signingIn ? undefined : { rotate: 90 }}
+            transition={{ type: "spring", stiffness: 500, damping: 18 }}
+            className={
+              signingIn
+                ? "grid size-10 place-items-center rounded-full border-2 border-dashed border-sakura text-sakura"
+                : "grid size-10 place-items-center rounded-full border-2 border-dashed border-paper-muted text-paper-muted transition-colors group-hover:border-sakura group-hover:text-sakura"
+            }
+          >
+            {signingIn ? (
+              <LoaderCircle className="size-5 animate-spin" aria-hidden />
+            ) : (
+              <Plus className="size-5" strokeWidth={2.5} aria-hidden />
+            )}
+          </motion.span>
+        </span>
+        <Label open={open}>
+          <span className="block truncate text-sm font-bold">
+            {signingIn ? "Esperando a AniList…" : "Conectar con AniList"}
+          </span>
+          <span className="block text-xs text-paper-muted">
+            {signingIn ? "Pulsa para cancelar" : "Para guardar tu lista"}
+          </span>
+        </Label>
+      </button>
+    </Tooltip>
   );
 }
