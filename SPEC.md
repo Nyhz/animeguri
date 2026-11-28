@@ -1,0 +1,96 @@
+# Animeguri — SPEC
+
+App de escritorio (Tauri 2) para llevar el seguimiento de anime, inspirada en Taiga pero mucho más
+visual y animada. El objetivo principal es un **UX excepcional**: añadir, mover entre listas, puntuar
+y anotar tiene que ser instantáneo y requerir el mínimo de clics.
+
+## 1. Alcance del MVP
+
+- Buscar anime en el catálogo de AniList.
+- Ficha completa: sinopsis, datos, géneros, estudios, emisión, **precuelas/secuelas y otras
+  relaciones**, **personajes con sus actores de voz**, **staff**, recomendaciones.
+- Login con una cuenta de AniList y sincronización de su lista.
+- Biblioteca con los 5 estados: **Plan to Watch, Watching, On Hold, Dropped, Completed**.
+- Añadir a una lista, mover entre listas, +1/-1 episodio, puntuar y escribir notas.
+
+Fuera del MVP (ver `BACKLOG.md` → Futuro): MyAnimeList como proveedor de listas, sincronizar dos
+cuentas a la vez, autodetección de lo que se reproduce, Discord Rich Presence, "Wrapped" anual.
+
+## 2. Principios de UX
+
+1. **Nada espera a la red.** Toda acción sobre la lista se aplica en local al momento (optimistic
+   update) y se envía en segundo plano. Si falla, se revierte con un aviso claro.
+2. **Todo se puede deshacer.** Cada cambio de la lista muestra un toast con "Deshacer".
+3. **Teclado primero, ratón también.** Paleta `⌘K` / `Ctrl+K` para buscar y añadir desde cualquier
+   sitio. Atajos sobre la tarjeta enfocada o la ficha abierta:
+   - `W` Watching · `C` Completed · `H` On Hold · `D` Dropped · `P` Plan to Watch
+   - `+` / `-` episodio · `1`–`9` nota sobre 10 (`0` = 10, `Retroceso` la borra) · `N` notas
+4. **Mover entre listas sin abrir menús:** arrastrar y soltar (vista kanban), menú contextual con
+   clic derecho, selector de estado en la propia tarjeta.
+5. **Flujos que se adelantan:** al llegar al último episodio se pasa a Completed y se pide nota;
+   al completar una temporada se ofrece añadir la secuela a Plan to Watch con un clic.
+6. **Visual y animado, pero nunca bloqueante.** Las animaciones (transición portada → hero, contador
+   con spring, tematizado por `coverImage.color`) acompañan, nunca retrasan una acción.
+   Se respeta `prefers-reduced-motion`.
+
+## 3. Arquitectura
+
+```
+UI (React) ──► features/* ──► catalog/ (AniList, siempre)
+                         └──► library/ ──► ListProvider (AniList | MAL en el futuro)
+```
+
+- **Catálogo y lista son cosas distintas.** El catálogo (búsqueda, fichas, relaciones, personajes,
+  staff) es **siempre AniList**, sea cual sea la cuenta del usuario. La lista del usuario vive en un
+  `ListProvider` intercambiable.
+- **Identidad de un anime:** la app usa el id de AniList como id canónico (`MediaId`). Las fichas de
+  AniList traen `idMal`, que es lo que usará el proveedor de MAL para traducir ids.
+- **Modelo de dominio propio** (`src/domain`), independiente de AniList y de MAL:
+  - `ListStatus`: `planning | watching | on_hold | dropped | completed`. Re-ver es un flag
+    `rewatching` sobre `watching` (AniList lo tiene como estado `REPEATING`, MAL como
+    `is_rewatching`).
+  - `Score`: entero 0–100 (0 = sin nota). Cada proveedor convierte a su formato:
+    AniList según el `scoreFormat` del usuario (100, 10 con decimal, 10, 5, 3), MAL a 0–10.
+  - `LibraryEntry`: `mediaId, status, progress, score, notes, startedAt, completedAt, rewatches,
+    updatedAt`.
+- **`ListProvider`** (interfaz en `src/providers/types.ts`): `getViewer` (incluye la escala de nota
+  del usuario), `getLibrary`, `saveEntry(media, patch)`, `deleteEntry(media)`. Recibe un `MediaRef`
+  (`id` + `idMal`) para que MAL pueda traducir ids. La UI nunca habla con AniList/MAL directamente
+  para la lista.
+
+## 4. AniList
+
+- GraphQL en `https://graphql.anilist.co`. Schema versionado en `src/graphql/anilist.schema.graphql`
+  y tipos generados con `graphql-codegen` (`pnpm codegen`).
+- **Rate limit: 30 peticiones/min** (degradado; el oficial es 90). Verificado el 2026-11-28 con la
+  cabecera `X-RateLimit-Limit: 30`. Diseño:
+  - Caché persistente de TanStack Query (las fichas cambian poco: `staleTime` largo).
+  - La biblioteca se carga con **una sola** `MediaListCollection`.
+  - El cliente lee `X-RateLimit-Remaining` / `Retry-After` y reintenta con espera ante un 429.
+  - Búsqueda con debounce y resultados cacheados por término.
+- CORS permitido: las peticiones a AniList se hacen desde el webview con `fetch`. Así la UI también
+  funciona en un navegador con `pnpm dev`.
+- **Auth:** implicit grant. El token dura 1 año. Ver §6.
+
+## 5. MyAnimeList (futuro, pero condiciona el diseño)
+
+- API v2 oficial: lista con los mismos 5 estados, nota 0–10, `comments` para notas,
+  `num_times_rewatched`, `is_rewatching`.
+- OAuth2 con PKCE (`code_challenge_method=plain`), token de acceso que caduca y refresh token.
+- **No permite CORS** → sus peticiones irán por Rust (`tauri-plugin-http`).
+- Animes sin `idMal` en AniList (pocos) no se pueden guardar en una lista de MAL: la UI lo indica.
+
+## 6. Autenticación
+
+- Servidor de loopback en Rust en un puerto fijo (`http://localhost:47615/callback`) que recoge el
+  redirect del OAuth. Funciona igual en `tauri dev` y en la app empaquetada (los deep links en macOS
+  solo funcionan con la app instalada). Para el implicit grant de AniList, la página servida lee el
+  `#fragment` con JS y lo reenvía al servidor.
+- El token se guarda en el keychain del sistema, nunca en texto plano ni en `localStorage`.
+- App registrada en https://anilist.co/settings/developer (Client ID en `src/anilist/config.ts`). El Client Secret no se usa ni se guarda.
+
+## 7. Stack
+
+Tauri 2 · React 19 · Vite 8 · TypeScript 7 (estricto) · Tailwind 4 · TanStack Query 5 ·
+TanStack Router · Motion · cmdk · sonner · graphql-codegen · Biome · Vitest. pnpm como gestor.
+Siempre la última versión estable de cada librería.

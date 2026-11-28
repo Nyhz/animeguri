@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@import "@fontsource/zen-kaku-gothic-new/400.css";
+@import "@fontsource/zen-kaku-gothic-new/500.css";
+@import "@fontsource/zen-kaku-gothic-new/700.css";
+@import "@fontsource/zen-kaku-gothic-new/900.css";
+
+/*
+ * Paleta "pase de medianoche": base violeta tinta, el color lo ponen las portadas.
+ * `--accent` se sustituye por `coverImage.color` dentro del contexto de un anime.
+ */
+@theme {
+  --font-sans: "Zen Kaku Gothic New", system-ui, sans-serif;
+
+  --color-ink: #171428;
+  --color-ink-raised: #201c36;
+  --color-ink-line: #332e52;
+  --color-paper: #eeebf8;
+  --color-paper-muted: #9e98bb;
+  --color-sakura: #f4a8c4;
+}
+
+/*
+ * Los estados codifican información: siempre el mismo color para el mismo estado.
+ * `static` para que existan como variables aunque solo se usen desde `style`.
+ */
+@theme static {
+  --color-status-watching: #6fd6a9;
+  --color-status-completed: #b9a2ff;
+  --color-status-on_hold: #f2c66d;
+  --color-status-dropped: #f08a8a;
+  --color-status-planning: #8fb4ff;
+}
+
+:root {
+  color-scheme: dark;
+  --accent: var(--color-sakura);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-feature-settings: "palt";
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.tategaki {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}

@@ -1,0 +1,31 @@
+import "./styles.css";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { RouterProvider } from "@tanstack/react-router";
+import { MotionConfig } from "motion/react";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { Toaster } from "sonner";
+import { PERSIST_MAX_AGE, persister, queryClient } from "./app/query-client";
+import { router } from "./app/router";
+
+const root = document.getElementById("root");
+if (!root) throw new Error("Falta #root en index.html");
+
+createRoot(root).render(
+  <StrictMode>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{
+        persister,
+        maxAge: PERSIST_MAX_AGE,
+        // Solo se persiste el catálogo; la lista del usuario tendrá su propio almacenamiento.
+        dehydrateOptions: { shouldDehydrateQuery: (q) => q.queryKey[0] === "catalog" },
+      }}
+    >
+      <MotionConfig reducedMotion="user">
+        <RouterProvider router={router} />
+        <Toaster theme="dark" position="bottom-right" />
+      </MotionConfig>
+    </PersistQueryClientProvider>
+  </StrictMode>,
+);
