@@ -14,10 +14,14 @@ export function isPlayerApp(app: string): boolean {
 
 export type PlaybackSource = "smtc" | "vlc" | "window" | "stremio";
 
-/** Algo que suena pero no está en tu lista: se ofrece buscarlo. */
+/** Algo que suena pero no está en tu lista: se ofrece buscarlo (y se muestra igual en Discord). */
 export interface UnknownPlaying {
   title: string;
   episode: number | null;
+  season?: number | null;
+  positionMs?: number | null;
+  durationMs?: number | null;
+  playing?: boolean | null;
 }
 
 interface Candidate {
@@ -66,7 +70,14 @@ export function detect(snapshot: PlaybackSnapshot, entries: readonly LibraryEntr
       candidate.source !== "window" &&
       isPlayerApp(candidate.signal.app)
     ) {
-      unknown = { title: parsed.title, episode: parsed.episode };
+      unknown = {
+        title: parsed.title,
+        episode: parsed.episode,
+        season: parsed.season,
+        positionMs: candidate.signal.positionMs,
+        durationMs: candidate.signal.durationMs,
+        playing: candidate.signal.playing,
+      };
     }
   }
   return { best: best?.match ? { match: best.match, candidate: best.candidate } : null, unknown };

@@ -50,7 +50,7 @@ export const Hero = forwardRef<HTMLElement, { detail: MediaDetail }>(function He
           }}
         />
         <span className="screentone absolute inset-0 text-ink opacity-30" />
-        {m.title.native && (
+        {m.title.native && [...m.title.native].length <= 16 && (
           <span className="font-display tategaki absolute top-10 right-8 max-h-[85%] overflow-hidden text-[6.5rem] leading-none text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.16)]">
             {m.title.native}
           </span>
@@ -80,7 +80,7 @@ export const Hero = forwardRef<HTMLElement, { detail: MediaDetail }>(function He
 
             <motion.h1
               variants={rise}
-              className="font-display mt-5 max-w-4xl text-[clamp(2.4rem,4.2vw,4.4rem)] leading-[1.02] text-balance drop-shadow-[0_4px_24px_rgba(0,0,0,0.5)] select-text"
+              className={`font-display mt-5 max-w-4xl leading-[1.05] text-balance drop-shadow-[0_4px_24px_rgba(0,0,0,0.5)] select-text ${titleSize(m.title.display)}`}
             >
               {m.title.display}
             </motion.h1>
@@ -139,6 +139,13 @@ export const Hero = forwardRef<HTMLElement, { detail: MediaDetail }>(function He
     </header>
   );
 });
+
+/** Los títulos largos (muy comunes en anime) bajan de tamaño para no ocupar media pantalla. */
+function titleSize(title: string): string {
+  if (title.length <= 24) return "text-[clamp(2.4rem,4.2vw,4.4rem)]";
+  if (title.length <= 48) return "text-[clamp(2.1rem,3.3vw,3.4rem)]";
+  return "text-[clamp(1.8rem,2.5vw,2.6rem)]";
+}
 
 const rise = {
   hidden: { opacity: 0, y: 14 },

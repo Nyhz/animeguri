@@ -55,19 +55,23 @@ let pending: { key: string; hits: number } | null = null;
 let misses = 0;
 const marked = new Set<string>();
 
-const nowListeners = new Set<(now: NowPlaying | null) => void>();
+const stateListeners = new Set<
+  (state: { now: NowPlaying | null; unknown: UnknownPlaying | null }) => void
+>();
 
 function setState(next: State) {
-  const changed = next.now !== state.now;
+  const changed = next.now !== state.now || next.unknown !== state.unknown;
   state = next;
   for (const l of listeners) l();
-  if (changed) for (const l of nowListeners) l(next.now);
+  if (changed) for (const l of stateListeners) l(next);
 }
 
-/** Avisa cada vez que cambia lo que se está viendo (para Discord). */
-export function subscribeNowPlaying(listener: (now: NowPlaying | null) => void): () => void {
-  nowListeners.add(listener);
-  return () => nowListeners.delete(listener);
+/** Avisa cada vez que cambia lo que se está viendo, esté o no en la lista (para Discord). */
+export function subscribeNowPlaying(
+  listener: (state: { now: NowPlaying | null; unknown: UnknownPlaying | null }) => void,
+): () => void {
+  stateListeners.add(listener);
+  return () => stateListeners.delete(listener);
 }
 
 export function useNowPlaying(): State {
@@ -84,7 +88,8 @@ export function getNowPlaying(): NowPlaying | null {
   return state.now;
 }
 
-function libraryEntries(): LibraryEntry[] {
+/** Lista del usuario cargada (vacía sin sesión). */
+export function libraryEntries(): LibraryEntry[] {
   const session = getSession();
   if (session.status !== "signed-in") return [];
   return queryClient.getQueryData<LibraryEntry[]>(libraryKey(session.viewer.id)) ?? [];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { entryFixture, mediaFixture } from "@/test/fixtures";
-import { toActivity } from "./activity";
+import { toActivity, toUnknownActivity } from "./activity";
 
 const base = {
   entry: entryFixture({
@@ -39,6 +39,23 @@ describe("toActivity", () => {
   it("sin posición: cuenta desde que empezó", () => {
     expect(toActivity({ ...base, positionMs: null, durationMs: null }).timestamps).toEqual({
       start: 1_000,
+    });
+  });
+});
+
+describe("toUnknownActivity", () => {
+  it("muestra el título y episodio del reproductor con el icono de la app", () => {
+    const a = toUnknownActivity(
+      { title: "Dandadan", episode: 3, positionMs: 60_000, durationMs: 1_400_000, playing: true },
+      0,
+      1_000_000,
+    );
+    expect(a).toMatchObject({
+      type: 3,
+      details: "Dandadan",
+      state: "Episodio 3",
+      timestamps: { start: 940_000, end: 2_340_000 },
+      assets: { large_image: "animeguri" },
     });
   });
 });

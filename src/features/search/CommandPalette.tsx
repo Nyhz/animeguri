@@ -9,7 +9,7 @@ import { type ListStatus, STATUS_LABEL } from "@/domain/status";
 import { useDebounced } from "@/lib/use-debounced";
 import { setStatus } from "@/library/actions";
 import { useStatusMap } from "@/library/hooks";
-import { Seal } from "@/ui/Seal";
+import { StatusIcon } from "@/ui/StatusIcon";
 import { mediaDetailLine } from "../media/MediaPage";
 import { IS_MAC, setPaletteOpen, takeInitialTerm, usePaletteOpen } from "./palette-store";
 import { type RecentMedia, recentMedia } from "./recent";
@@ -191,7 +191,7 @@ function ResultItem({ media, status, onSelect }: ResultItemProps) {
       </span>
       {status && (
         <span className="ml-auto flex shrink-0 items-center gap-1.5 text-xs text-paper-muted">
-          <Seal status={status} size="xs" filled />
+          <StatusIcon status={status} size="xs" />
           {STATUS_LABEL[status]}
         </span>
       )}

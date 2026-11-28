@@ -94,7 +94,7 @@ describe("detect", () => {
       [frieren],
     );
     expect(best).toBeNull();
-    expect(unknown).toEqual({ title: "Dandadan", episode: 3 });
+    expect(unknown).toMatchObject({ title: "Dandadan", episode: 3 });
   });
 });
 
@@ -172,7 +172,11 @@ describe("informe real de Windows (Stremio 5 + YouTube en Brave)", () => {
         items: [signal("Dandadan S01E03 Title", { app: "stremio-shell-ng.exe" })],
       },
     });
-    expect(detect(player, library).unknown).toEqual({ title: "Dandadan", episode: 3 });
+    expect(detect(player, library).unknown).toMatchObject({
+      title: "Dandadan",
+      episode: 3,
+      season: 1,
+    });
   });
 });
 

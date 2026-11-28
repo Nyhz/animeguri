@@ -22,12 +22,12 @@ export function DiscordSettingsRows() {
     status.kind === "showing"
       ? `En Discord: ${status.title}`
       : status.kind === "idle"
-        ? "Conectado. Se mostrará cuando veas algo."
+        ? "Conectado a Discord. Se mostrará cuando la app reconozca lo que ves (mira Reproducción → Diagnóstico)."
         : status.kind === "error"
           ? status.message
           : settings.enabled
             ? hasId
-              ? "Esperando a que veas algo."
+              ? "Conectando con Discord…"
               : "El id de la aplicación no es válido."
             : "Desactivado.";
 

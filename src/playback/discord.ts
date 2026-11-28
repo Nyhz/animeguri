@@ -2,7 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { useSyncExternalStore } from "react";
 import { createLocalStore } from "@/lib/local-store";
 import { isDesktop } from "@/platform/desktop";
-import { toActivity } from "./activity";
+import { toActivity, toUnknownActivity } from "./activity";
+import type { UnknownPlaying } from "./detect";
 import { type NowPlaying, subscribeNowPlaying } from "./detector";
 
 /*
@@ -81,32 +82,57 @@ async function send(activity: object | null, key: string) {
   }
 }
 
-function sync(now: NowPlaying | null) {
-  if (!now) {
-    void send(null, "none");
+let unknownSince = 0;
+let unknownKey = "";
+
+function sync(now: NowPlaying | null, unknown: UnknownPlaying | null) {
+  if (now) {
+    // La posición avanza sola en Discord: solo se reenvía si cambia el episodio, la pausa o hay un salto.
+    const bucket =
+      now.positionMs !== null && now.durationMs
+        ? Math.round((Date.now() - now.positionMs) / 15_000)
+        : now.since;
+    void send(toActivity(now), `${now.entry.mediaId}:${now.episode}:${now.playing}:${bucket}`);
     return;
   }
-  // La posición avanza sola en Discord: solo se reenvía si cambia el episodio, la pausa o hay un salto.
-  const bucket =
-    now.positionMs !== null && now.durationMs
-      ? Math.round((Date.now() - now.positionMs) / 15_000)
-      : now.since;
-  const key = `${now.entry.mediaId}:${now.episode}:${now.playing}:${bucket}`;
-  void send(toActivity(now), key);
+  if (unknown) {
+    // Algo que no está en tu lista: se muestra igual, con el título del reproductor.
+    const id = `${unknown.title}:${unknown.episode}`;
+    if (id !== unknownKey) {
+      unknownKey = id;
+      unknownSince = Date.now();
+    }
+    const bucket =
+      unknown.positionMs != null && unknown.durationMs
+        ? Math.round((Date.now() - unknown.positionMs) / 15_000)
+        : 0;
+    void send(
+      toUnknownActivity(unknown, unknownSince),
+      `unknown:${id}:${unknown.playing}:${bucket}`,
+    );
+    return;
+  }
+  unknownKey = "";
+  void send(null, "none");
 }
 
 /** Arranca la sincronización con Discord (sigue a "Viendo ahora" y a los ajustes). */
 export function startDiscordPresence(): () => void {
   if (!isDesktop) return () => undefined;
-  let current: NowPlaying | null = null;
-  const offNow = subscribeNowPlaying((now) => {
-    current = now;
-    sync(now);
+  let current: { now: NowPlaying | null; unknown: UnknownPlaying | null } = {
+    now: null,
+    unknown: null,
+  };
+  const offNow = subscribeNowPlaying((next) => {
+    current = next;
+    sync(next.now, next.unknown);
   });
   const offSettings = discordSettings.subscribe(() => {
     lastKey = "";
-    sync(current);
+    sync(current.now, current.unknown);
   });
+  // Conecta ya (sin actividad) para que el estado confirme que Discord está al otro lado.
+  sync(null, null);
   return () => {
     offNow();
     offSettings();

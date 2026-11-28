@@ -17,8 +17,8 @@ import { useLibrary } from "@/library/hooks";
 import { useSession } from "@/library/session";
 import { unwatchedCount } from "@/library/sort";
 import { SignInPrompt } from "@/library/ui/SignInPrompt";
-import { Seal } from "@/ui/Seal";
 import { SectionTitle } from "@/ui/SectionTitle";
+import { StatusIcon } from "@/ui/StatusIcon";
 import { ErrorState } from "@/ui/states";
 import { Tooltip } from "@/ui/Tooltip";
 
@@ -344,7 +344,7 @@ function EpisodeCard({
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5 text-[0.7rem] text-paper-muted tabular-nums">
           {time}
-          {entry && entry.status !== "watching" && <Seal status={entry.status} size="xs" filled />}
+          {entry && entry.status !== "watching" && <StatusIcon status={entry.status} size="xs" />}
         </span>
         <span className="line-clamp-2 text-xs leading-snug font-bold group-hover:text-[var(--accent)]">
           {media.title.display}

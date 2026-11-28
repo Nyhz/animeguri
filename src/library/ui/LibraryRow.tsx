@@ -101,8 +101,12 @@ export function LibraryRow({ entry, format, now }: LibraryRowProps) {
 
         <div className="relative flex shrink-0 items-center gap-4">
           <ProgressStepper media={media} entry={entry} size="sm" />
-          <span className="font-display w-10 text-center text-lg" title="Tu nota">
-            {formatScore(entry.score, format)}
+          <span className="w-14 text-center" title="Tu nota">
+            {entry.score > 0 ? (
+              <span className="font-display text-lg">{formatScore(entry.score, format)}</span>
+            ) : (
+              <span className="text-xs text-paper-muted">Sin nota</span>
+            )}
           </span>
           <StatusPicker media={media} entry={entry} variant="seal" />
           <span className="w-24 text-right text-xs text-paper-muted">

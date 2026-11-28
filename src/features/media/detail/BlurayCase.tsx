@@ -4,7 +4,7 @@ import type { MediaSummary } from "@/domain/media";
 import { CompletionStamp } from "@/library/ui/CompletionStamp";
 import { coverLayoutId } from "@/ui/MediaCard";
 
-const DEPTH = 34; // grosor del estuche en px
+const DEPTH = 40; // grosor del estuche en px
 const PERSPECTIVE = "perspective(1100px)";
 
 /**
@@ -18,7 +18,8 @@ export function BlurayCase({ media }: { media: MediaSummary }) {
   const [hover, setHover] = useState(false);
   const spineTitle = media.title.native ?? media.title.display;
   const color = media.cover.color ?? "#2f2a4a";
-  const front = hover ? 8 : 24;
+  // Poco girado: se ve el lomo sin que la portada parezca estrecha.
+  const front = hover ? 4 : 14;
   const spring = { type: "spring" as const, stiffness: 160, damping: 20 };
 
   return (
@@ -38,7 +39,7 @@ export function BlurayCase({ media }: { media: MediaSummary }) {
             transformOrigin: "right center",
             background: `linear-gradient(90deg, color-mix(in oklab, ${color} 45%, black), color-mix(in oklab, ${color} 80%, black))`,
           }}
-          initial={{ transform: `${PERSPECTIVE} rotateY(-50deg)` }}
+          initial={{ transform: `${PERSPECTIVE} rotateY(-64deg)` }}
           animate={{ transform: `${PERSPECTIVE} rotateY(${front - 90}deg)` }}
           transition={spring}
         >
@@ -50,9 +51,9 @@ export function BlurayCase({ media }: { media: MediaSummary }) {
 
         {/* Portada. */}
         <motion.div
-          className="relative aspect-[2/3] w-56 overflow-hidden rounded-r-md shadow-[22px_26px_50px_-14px_rgba(0,0,0,0.8)]"
+          className="relative aspect-[2/3] w-60 overflow-hidden rounded-r-md shadow-[22px_26px_50px_-14px_rgba(0,0,0,0.8)]"
           style={{ transformOrigin: "left center", backgroundColor: color }}
-          initial={{ transform: `${PERSPECTIVE} rotateY(40deg) scale(1)` }}
+          initial={{ transform: `${PERSPECTIVE} rotateY(26deg) scale(1)` }}
           animate={{ transform: `${PERSPECTIVE} rotateY(${front}deg) scale(${hover ? 1.03 : 1})` }}
           transition={spring}
         >

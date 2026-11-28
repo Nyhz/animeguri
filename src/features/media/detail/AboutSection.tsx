@@ -10,8 +10,8 @@ import { cn } from "@/lib/cn";
 import { ExternalLink } from "@/lib/external-link";
 import { useEntry } from "@/library/hooks";
 import { RichText } from "@/ui/RichText";
-import { Seal } from "@/ui/Seal";
 import { SectionTitle } from "@/ui/SectionTitle";
+import { StatusIcon } from "@/ui/StatusIcon";
 import { Tooltip } from "@/ui/Tooltip";
 
 /**
@@ -304,7 +304,7 @@ function StatusBlock({ detail }: { detail: MediaDetail }) {
       <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
         {highlights.map(([status, text]) => (
           <span key={status} className="flex items-center gap-2">
-            <Seal status={status} size="xs" filled />
+            <StatusIcon status={status} size="xs" />
             <span>
               <span className="font-bold">{pct(amount(status))}%</span>
               <span className="text-paper-muted"> {text}</span>

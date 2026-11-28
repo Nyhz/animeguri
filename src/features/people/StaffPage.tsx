@@ -6,13 +6,14 @@ import { usePageTitle } from "@/app/history";
 import { CHARACTER_ROLE_LABEL, languageLabel, staffRoleLabel } from "@/catalog/labels";
 import { type ProductionRole, staffQuery, type VoiceRole } from "@/catalog/staff";
 import { formatFuzzyDate } from "@/domain/media";
+import type { ListStatus } from "@/domain/status";
 import { cn } from "@/lib/cn";
 import { readableAccent } from "@/lib/color";
 import { useStatusMap } from "@/library/hooks";
 import { MEDIA_GRID, MediaCard } from "@/ui/MediaCard";
 import { RichText } from "@/ui/RichText";
-import { Seal } from "@/ui/Seal";
 import { SectionTitle } from "@/ui/SectionTitle";
+import { StatusIcon } from "@/ui/StatusIcon";
 import { ErrorState, LoadMore } from "@/ui/states";
 import { genderLabel, occupationLabel } from "./labels";
 import { PersonHero, PersonHeroSkeleton } from "./PersonHero";
@@ -128,7 +129,7 @@ export function StaffPage({ id }: { id: number }) {
       >
         {seen > 0 && (
           <p className="mt-6 inline-flex items-center gap-3 rounded-full bg-ink/60 py-1.5 pr-4 pl-1.5 text-sm backdrop-blur-sm">
-            <Seal status="completed" size="sm" filled />
+            <StatusIcon status="completed" size="sm" />
             Tienes <span className="font-bold">{seen}</span> de sus series en tu lista
           </p>
         )}
@@ -253,7 +254,7 @@ function RoleCard({
 }: {
   role: VoiceRole;
   more: number;
-  status: Parameters<typeof Seal>[0]["status"] | undefined;
+  status: ListStatus | undefined;
 }) {
   const { character, media } = role;
   const style = { "--accent": readableAccent(media.cover.color) ?? undefined } as CSSProperties;
@@ -301,7 +302,7 @@ function RoleCard({
           )}
           {status && (
             <span className="absolute top-1 left-1">
-              <Seal status={status} size="xs" filled />
+              <StatusIcon status={status} size="xs" />
             </span>
           )}
         </Link>

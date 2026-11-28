@@ -8,8 +8,8 @@ import type { ListStatus } from "@/domain/status";
 import { cn } from "@/lib/cn";
 import { readableAccent } from "@/lib/color";
 import { useStatusMap } from "@/library/hooks";
-import { Seal } from "@/ui/Seal";
 import { SectionTitle } from "@/ui/SectionTitle";
+import { StatusIcon } from "@/ui/StatusIcon";
 
 /**
  * Relaciones: precuelas → este anime → secuelas sobre una línea (el orden para verlo), y el resto
@@ -139,7 +139,7 @@ function RouteNode({ media, label, current, status, delay }: RouteNodeProps) {
         )}
         {status && (
           <span className="absolute top-2 left-2 rounded-full bg-ink/80 p-0.5">
-            <Seal status={status} size="xs" filled />
+            <StatusIcon status={status} size="xs" />
           </span>
         )}
       </div>
@@ -191,7 +191,7 @@ function Branch({ relation, status }: { relation: RelatedMedia; status: ListStat
             .join(", ")}
         </span>
       </span>
-      {status && <Seal status={status} size="xs" filled />}
+      {status && <StatusIcon status={status} size="xs" />}
     </motion.div>
   );
   return media.type === "ANIME" ? (

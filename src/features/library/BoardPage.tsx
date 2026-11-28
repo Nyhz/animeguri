@@ -39,7 +39,7 @@ import { CompletionStamp } from "@/library/ui/CompletionStamp";
 import { EntryContextMenu } from "@/library/ui/EntryContextMenu";
 import { SignInPrompt } from "@/library/ui/SignInPrompt";
 import { EpisodeStrip } from "@/ui/EpisodeStrip";
-import { Seal } from "@/ui/Seal";
+import { StatusIcon } from "@/ui/StatusIcon";
 import { ErrorState } from "@/ui/states";
 import { Tooltip } from "@/ui/Tooltip";
 
@@ -154,7 +154,19 @@ export function BoardPage() {
           onDragCancel={() => setActive(null)}
         >
           <SortableContext items={order.map(columnId)} strategy={horizontalListSortingStrategy}>
-            <div className="grid min-h-0 flex-1 auto-cols-[minmax(13rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-10 pb-8">
+            {/* Columnas con anime: ancho cómodo; vacías: más estrechas. Si no caben, se desplaza en horizontal. */}
+            <div
+              className="grid min-h-0 flex-1 grid-flow-col gap-4 overflow-x-auto px-10 pb-6"
+              style={{
+                gridTemplateColumns: order
+                  .map((status) =>
+                    library.isPending || (columns.get(status)?.length ?? 0) > 0
+                      ? "minmax(16rem, 1fr)"
+                      : "minmax(13rem, 0.6fr)",
+                  )
+                  .join(" "),
+              }}
+            >
               {order.map((status) => (
                 <Column
                   key={status}
@@ -239,8 +251,10 @@ function Column({ status, entries, loading, draggingCard }: ColumnProps) {
           {...listeners}
           className="group/header relative flex cursor-grab items-center gap-3 px-3.5 pt-3.5 pb-3 outline-none active:cursor-grabbing"
         >
-          <Seal status={status} size="sm" />
-          <h2 className="font-display text-base">{STATUS_LABEL[status]}</h2>
+          <StatusIcon status={status} size="sm" />
+          <h2 className="font-display truncate text-base whitespace-nowrap">
+            {STATUS_LABEL[status]}
+          </h2>
           <span className="text-sm text-paper-muted tabular-nums">
             {loading ? "" : entries.length}
           </span>
@@ -300,7 +314,7 @@ function ColumnShell({
       style={{ borderTopColor: color }}
     >
       <div className="flex items-center gap-3">
-        <Seal status={status} size="sm" />
+        <StatusIcon status={status} size="sm" />
         <span className="font-display">{STATUS_LABEL[status]}</span>
         <span className="text-sm text-paper-muted">{count}</span>
       </div>

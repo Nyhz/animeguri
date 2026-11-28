@@ -5,7 +5,7 @@ import type { MediaSummary } from "@/domain/media";
 import { STATUS_LABEL } from "@/domain/status";
 import { cn } from "@/lib/cn";
 import { MENU_CONTENT } from "@/ui/menu";
-import { Seal } from "@/ui/Seal";
+import { StatusIcon } from "@/ui/StatusIcon";
 import { Tooltip } from "@/ui/Tooltip";
 import { StatusMenuItems } from "./StatusMenuItems";
 
@@ -31,7 +31,7 @@ export function StatusPicker({ media, entry, variant = "full" }: StatusPickerPro
           )}
           style={{ "--color-status": `var(--color-status-${entry.status})` } as React.CSSProperties}
         >
-          <Seal status={entry.status} size={variant === "full" ? "sm" : "sm"} filled stamp />
+          <StatusIcon status={entry.status} size={variant === "full" ? "sm" : "sm"} pop />
           {variant === "full" && (
             <>
               {label}

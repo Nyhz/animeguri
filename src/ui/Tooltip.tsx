@@ -7,6 +7,8 @@ interface TooltipProps {
   /** Atajo de teclado que se muestra como tecla dentro del bocadillo. */
   shortcut?: string | undefined;
   side?: "top" | "right" | "bottom" | "left";
+  /** Sin tooltip (p. ej. cuando el nombre ya se ve al lado). */
+  disabled?: boolean;
   children: ReactNode;
 }
 
@@ -14,7 +16,8 @@ interface TooltipProps {
  * Tooltip propio con forma de bocadillo de manga: borde de tinta, cola y el atajo dentro.
  * Usa Radix para la accesibilidad (se abre con foco y con hover, y se cierra con Escape).
  */
-export function Tooltip({ label, shortcut, side = "top", children }: TooltipProps) {
+export function Tooltip({ label, shortcut, side = "top", disabled, children }: TooltipProps) {
+  if (disabled) return children;
   return (
     <RadixTooltip.Root>
       <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>

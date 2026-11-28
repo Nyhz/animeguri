@@ -10,6 +10,7 @@ import { closeCompletion, useCompletion } from "@/library/completion";
 import { useEntry, useStatusMap } from "@/library/hooks";
 import { useSession } from "@/library/session";
 import { Seal } from "@/ui/Seal";
+import { StatusIcon } from "@/ui/StatusIcon";
 import { ScorePicker } from "./ScorePicker";
 
 const AUTO_CLOSE_MS = 14_000;
@@ -141,7 +142,7 @@ function Panel({ completion }: { completion: NonNullable<ReturnType<typeof useCo
           )}
           {sequel && sequelStatus && (
             <p className="mt-5 flex items-center gap-2 text-sm text-paper-muted">
-              <Seal status={sequelStatus} size="xs" filled />
+              <StatusIcon status={sequelStatus} size="xs" />
               La secuela, {sequel.title.display}, ya está en tu lista.
             </p>
           )}

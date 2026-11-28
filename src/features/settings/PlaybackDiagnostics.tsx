@@ -5,6 +5,9 @@ import { toast } from "sonner";
 import { cn } from "@/lib/cn";
 import { isDesktop } from "@/platform/desktop";
 import { readPlayback } from "@/playback/client";
+import { detect } from "@/playback/detect";
+import { libraryEntries } from "@/playback/detector";
+import { discordSettings, useDiscordStatus } from "@/playback/discord";
 import {
   type PlaybackSignal,
   type PlaybackSnapshot,
@@ -95,6 +98,7 @@ export function PlaybackDiagnostics() {
           >
             <div className="mt-5 space-y-3">
               {error && <p className="text-sm text-status-dropped">{error}</p>}
+              <Recognized snapshot={snapshot} />
               {(Object.keys(SOURCE_LABEL) as SourceKey[]).map((key) => (
                 <SourceCard key={key} source={key} report={snapshot?.[key]} />
               ))}
@@ -207,5 +211,57 @@ function SignalRow({ signal }: { signal: PlaybackSignal }) {
         </div>
       )}
     </li>
+  );
+}
+
+const SOURCE_NAME = {
+  smtc: "los controles multimedia",
+  vlc: "VLC",
+  window: "el título de la ventana",
+  stremio: "el servidor de Stremio",
+} as const;
+
+/** Lo que la app ha entendido de todo lo anterior, y qué se está enviando a Discord. */
+function Recognized({ snapshot }: { snapshot: PlaybackSnapshot | null }) {
+  const discord = useDiscordStatus();
+  const discordOn = discordSettings.use().enabled;
+  if (!snapshot) return null;
+  const entries = libraryEntries();
+  const { best, unknown } = detect(snapshot, entries);
+
+  const discordText = !discordOn
+    ? "Desactivado: actívalo en Ajustes → Discord."
+    : discord.kind === "showing"
+      ? `Mostrando «${discord.title}».`
+      : discord.kind === "error"
+        ? discord.message
+        : discord.kind === "idle"
+          ? "Conectado, sin nada que mostrar."
+          : "Esperando…";
+
+  return (
+    <section className="rounded-2xl border-2 border-sakura/40 bg-ink-deep/60 p-4">
+      <h4 className="font-bold">Qué ha reconocido</h4>
+      <p className="mt-1 text-sm select-text">
+        {best ? (
+          <>
+            <span className="font-bold text-sakura">{best.match.entry.media.title.display}</span>
+            {best.match.episode !== null && <>, episodio {best.match.episode}</>}. Lo ha sacado de{" "}
+            {SOURCE_NAME[best.candidate.source]} («{best.candidate.text}»), con un parecido del{" "}
+            {Math.round(best.match.score * 100)} %.
+          </>
+        ) : unknown ? (
+          <>
+            <span className="font-bold">{unknown.title}</span>
+            {unknown.episode !== null && <>, episodio {unknown.episode}</>}: no está en tu lista
+            {entries.length === 0 ? " (o tu lista aún no se ha cargado)" : ""}. Se muestra igual en
+            Discord.
+          </>
+        ) : (
+          <span className="text-paper-muted">Nada que parezca un episodio de anime.</span>
+        )}
+      </p>
+      <p className="mt-2 text-xs text-paper-muted">Discord: {discordText}</p>
+    </section>
   );
 }

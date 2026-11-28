@@ -13,7 +13,7 @@ import { useEntry } from "@/library/hooks";
 import { handleEntryShortcut } from "@/library/shortcuts";
 import { CompletionStamp } from "@/library/ui/CompletionStamp";
 import { EntryContextMenu } from "@/library/ui/EntryContextMenu";
-import { Seal } from "./Seal";
+import { StatusPill } from "@/ui/StatusIcon";
 import { TiltCover } from "./TiltCover";
 import { Tooltip } from "./Tooltip";
 
@@ -120,7 +120,7 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
         {entry ? (
           <Tooltip label={`En tu lista: ${STATUS_LABEL[entry.status]}`}>
             <span className="absolute top-2.5 left-2.5 rounded-full bg-ink/80 p-1 backdrop-blur-sm">
-              <Seal status={entry.status} size="sm" filled stamp />
+              <StatusPill status={entry.status} />
             </span>
           </Tooltip>
         ) : (
