@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { entryFixture, mediaFixture } from "@/test/fixtures";
-import { detect } from "./detect";
+import { detect, isFinished, watchedEnough } from "./detect";
 import type { PlaybackSnapshot, SourceReport } from "./types";
 
 const empty: SourceReport = { available: true, note: null, items: [], raw: null };
@@ -173,5 +173,29 @@ describe("informe real de Windows (Stremio 5 + YouTube en Brave)", () => {
       },
     });
     expect(detect(player, library).unknown).toEqual({ title: "Dandadan", episode: 3 });
+  });
+});
+
+describe("cuándo un episodio está visto", () => {
+  const min = 60_000;
+  it("al 85 % o con 4 minutos o menos por delante (ending y avance)", () => {
+    expect(isFinished(19.5 * min, 23 * min)).toBe(true); // 85 %
+    expect(isFinished(19.1 * min, 23 * min)).toBe(true); // quedan 3,9 min
+    expect(isFinished(17 * min, 23 * min)).toBe(false); // quedan 6 min
+  });
+
+  it("en episodios cortos solo cuenta el porcentaje", () => {
+    expect(isFinished(5 * min, 8 * min)).toBe(false); // quedan 3 min de 8
+    expect(isFinished(7 * min, 8 * min)).toBe(true);
+  });
+
+  it("sin posición no se puede saber", () => {
+    expect(isFinished(null, null)).toBe(false);
+  });
+
+  it("pasar al siguiente cuenta el anterior solo si se vio al menos la mitad", () => {
+    expect(watchedEnough(15 * min, 23 * min, 0)).toBe(true);
+    expect(watchedEnough(2 * min, 23 * min, 0)).toBe(false);
+    expect(watchedEnough(null, null, 12 * min)).toBe(true);
   });
 });

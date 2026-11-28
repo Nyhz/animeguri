@@ -5,13 +5,15 @@ import type { LibraryEntry } from "@/domain/library";
 import { changeProgress } from "@/library/actions";
 import { getSession, libraryKey } from "@/library/session";
 import { canReadPlayback, playbackSettings, readPlayback } from "./client";
-import { detect, type PlaybackSource } from "./detect";
+import { detect, isFinished, type PlaybackSource, watchedEnough } from "./detect";
 import type { PlaybackSnapshot } from "./types";
 
 /*
  * "Viendo ahora": cada pocos segundos lee lo que se reproduce, lo empareja con tu lista y, si lo
  * reconoce, lo muestra. Al terminar un episodio (posición ≥ 85 %, o al pasar al siguiente) lo
- * marca como visto si está activado "Marcar al terminar".
+ * marca como visto si está activado "Marcar al terminar". "Terminar" es llegar al 85 % o a los
+ * últimos 4 minutos (ending y avance), o empezar el siguiente episodio aunque se haya salido al
+ * menú entre medias.
  */
 
 export type { PlaybackSource };
@@ -39,9 +41,13 @@ interface State {
 }
 
 const POLL_MS = 5000;
-const FINISHED_RATIO = 0.85;
 /** Sin posición, se da un episodio por visto si se ha reproducido al menos este tiempo. */
 const MIN_WATCH_MS = 15 * 60_000;
+/** Cuánto se recuerda el último episodio de cada anime para marcarlo al poner el siguiente. */
+const RECENT_MS = 60 * 60_000;
+
+/** Último episodio visto de cada anime, aunque ya no se esté reproduciendo. */
+const recent = new Map<number, { now: NowPlaying; at: number }>();
 
 let state: State = { now: null, unknown: null };
 const listeners = new Set<() => void>();
@@ -128,13 +134,10 @@ async function tick() {
     misses++;
     if (previous && misses >= 2) {
       const watched = Date.now() - previous.since;
-      const ratio =
-        previous.positionMs && previous.durationMs
-          ? previous.positionMs / previous.durationMs
-          : null;
+      const known = previous.positionMs !== null && previous.durationMs !== null;
       if (
-        (ratio !== null && ratio >= FINISHED_RATIO) ||
-        (ratio === null && watched >= MIN_WATCH_MS)
+        (known && isFinished(previous.positionMs, previous.durationMs)) ||
+        (!known && watched >= MIN_WATCH_MS)
       )
         maybeMark(previous, "ended");
       setState({ now: null, unknown });
@@ -152,15 +155,18 @@ async function tick() {
     if (pending?.key === key) pending.hits++;
     else pending = { key, hits: 1 };
     if (pending.hits < 2) return;
-    // Cambio de episodio del mismo anime: el anterior se da por visto.
+    // Pasar al siguiente episodio del mismo anime (aunque se saliera al menú entre medias): el
+    // anterior se da por visto si se vio al menos la mitad.
+    const last = recent.get(match.entry.mediaId);
     if (
-      previous &&
-      previous.entry.mediaId === match.entry.mediaId &&
+      last &&
+      Date.now() - last.at < RECENT_MS &&
       match.episode !== null &&
-      previous.episode !== null &&
-      match.episode > previous.episode
+      last.now.episode !== null &&
+      match.episode > last.now.episode &&
+      watchedEnough(last.now.positionMs, last.now.durationMs, last.at - last.now.since)
     ) {
-      maybeMark(previous, "next");
+      maybeMark(last.now, "next");
     }
   }
   pending = null;
@@ -180,9 +186,9 @@ async function tick() {
         : Date.now(),
   };
   setState({ now: next, unknown: null });
+  recent.set(next.entry.mediaId, { now: next, at: Date.now() });
 
-  if (next.positionMs && next.durationMs && next.positionMs / next.durationMs >= FINISHED_RATIO)
-    maybeMark(next, "progress");
+  if (isFinished(next.positionMs, next.durationMs)) maybeMark(next, "progress");
 }
 
 /** Arranca la detección (en la app de escritorio, o simulada en modo demo). */

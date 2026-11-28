@@ -71,3 +71,26 @@ export function detect(snapshot: PlaybackSnapshot, entries: readonly LibraryEntr
   }
   return { best: best?.match ? { match: best.match, candidate: best.candidate } : null, unknown };
 }
+
+/** Duración mínima para aplicar la regla de "quedan pocos minutos" (no a cortos ni OVAs breves). */
+const MIN_EPISODE_MS = 15 * 60_000;
+/** Lo que suelen durar el ending y el avance: si queda esto o menos, el episodio está visto. */
+const CREDITS_MS = 4 * 60_000;
+const FINISHED_RATIO = 0.85;
+
+/** ¿Se puede dar el episodio por visto en esta posición? */
+export function isFinished(positionMs: number | null, durationMs: number | null): boolean {
+  if (positionMs === null || !durationMs) return false;
+  if (positionMs / durationMs >= FINISHED_RATIO) return true;
+  return durationMs >= MIN_EPISODE_MS && durationMs - positionMs <= CREDITS_MS;
+}
+
+/** Se vio lo bastante como para contarlo si luego se pasa al siguiente (no se abrió por error). */
+export function watchedEnough(
+  positionMs: number | null,
+  durationMs: number | null,
+  watchedMs: number,
+): boolean {
+  if (positionMs !== null && durationMs) return positionMs / durationMs >= 0.5;
+  return watchedMs >= 10 * 60_000;
+}
