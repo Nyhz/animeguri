@@ -104,10 +104,16 @@ Lenguaje del manga y de las colecciones físicas de anime.
   anime, el acento es su `coverImage.color` aclarado hasta ser legible (`readableAccent`).
 - **Tipografía:** Dela Gothic One (cartel de anime) para títulos, sellos y números grandes;
   Zen Kaku Gothic New para el resto.
-- **Sellos hanko:** cada estado es un kanji en un sello: 予 Plan to Watch, 視 Watching, 休 On Hold,
-  完 Completed, 断 Dropped. Se estampan al cambiar de estado.
-- **Navegación:** lomos verticales (raíl de estantería) con el sello y el contador de cada lista;
-  búsqueda como píldora flotante arriba.
+- **Sellos hanko:** en lo funcional cada estado es un **icono dentro de un sello** (la forma del
+  logo 巡) con su color: marcador Plan to Watch, play Watching, pausa On Hold, check Completed,
+  X Dropped. Se estampan al cambiar de estado.
+- **Kanji solo como identidad:** el usuario no lee japonés. Los kanji (予 視 休 完 断, temporada,
+  暦, 設…) solo aparecen donde su significado ya está reforzado: junto al título de una página,
+  como marca de agua de fondo, en el logo y en el estampado 完 al completar. Nunca como único
+  indicador de algo.
+- **Navegación:** raíl lateral desplegable (como el de Numo): contraído solo sellos (contador en
+  una pestañita), desplegado con nombre y contador en una fila; se recuerda la preferencia y se
+  contrae solo por debajo de 1240 px. Búsqueda como píldora flotante arriba.
 - **Texturas:** trama de puntos (screentone) en cabeceras y celebraciones.
 - **Microinteracciones:** portadas con inclinación 3D y brillo, contador de episodios tipo
   cuentakilómetros con "+1" que sube, tira de episodios por fotogramas, estampado 完 al completar,

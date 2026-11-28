@@ -2,40 +2,26 @@
 
 ## Dónde estamos
 
-**Fase 5 implementada el 2026-11-28** en la rama `fase-5-reproduccion` (sale de `fase-3-pulido`).
-El usuario usa **Stremio oficial (v5) con Real-Debrid en Windows**; este Mac no tiene Stremio,
-VLC ni Discord, así que nada de eso se ha podido probar de verdad.
+**Publicada la 0.1.5 (2026-11-28)** en `main`. Fases 1, 2, 3 y 5 hechas; falta la Fase 4 (MAL).
+El usuario prueba en **Windows** con Stremio 5 + Real-Debrid y la app instalada (se actualiza sola).
 
-- `src-tauri/playback`: lector de reproducción. Fuentes: SMTC de Windows (la apuesta principal),
-  títulos de ventana (Windows), `127.0.0.1:11470/stats.json` de Stremio (probablemente vacío con
-  Real-Debrid) e interfaz web de VLC. `cargo run --example snapshot -- --watch` para probarlo.
-- `src/playback`: interpretar títulos (`parse.ts`), emparejar con la lista (`match.ts`), detección
-  (`detect.ts` puro + `detector.ts`), "Viendo ahora" (`NowPlayingPill.tsx`) y Discord (`discord.ts`,
-  `activity.ts`).
-- `src-tauri/discord`: cliente IPC de Discord propio, probado contra un servidor falso.
-- Verificado: tests, compilación para Windows, y en WebKit con una reproducción simulada en modo
-  demo (`localStorage["animeguri:fake-playback"]`): detección, "Viendo ahora" y marcado al 85 %.
-
-## Informe real de Windows (2026-11-28)
-
-- **Stremio 5 (`stremio-shell-ng.exe`) publica en SMTC** el título con temporada y episodio
-  ("The Apothecary Diaries S01E01 Maomao") y la posición y duración exactas. Es la fuente buena.
-- El título de su ventana es solo "Stremio"; el servidor local devuelve `{}` (Real-Debrid).
-- Casos añadidos a los tests (`parse.test.ts`, `detect.test.ts`).
+- Confirmado por el usuario: detección de Stremio (SMTC), Discord Rich Presence con portada y barra
+  de tiempo, actualizaciones desde la app.
+- 0.1.3–0.1.5: raíl desplegable (Numo), iconos en sellos hanko en vez de kanji funcionales, Discord
+  para anime fuera de la lista, diagnóstico "Qué ha reconocido", tablero en ventana estrecha,
+  barras de desplazamiento propias sin salto, avisos arriba a la derecha, marcado al salir con el
+  ending por delante, "Sin nota" en las tiras.
 
 ## Siguiente paso
 
-1. (Hecho: informe recibido.) Que el usuario ejecute la app en Windows, abra Ajustes → Reproducción → Diagnóstico mientras ve
-   algo en Stremio y mande el informe ("Copiar informe"). Con eso: ajustar qué fuente se usa y el
-   parser a los títulos reales de Stremio.
-2. Que cree la aplicación de Discord y pruebe "Probar" en Ajustes → Discord.
-3. Publicación lista (`pnpm publicar`, workflows, actualizador). Falta crear el repositorio
-   `Nyhz/animeguri`, el secreto `TAURI_SIGNING_PRIVATE_KEY` y publicar la primera versión
-   (`pnpm publicar actual` → 0.1.0).
+1. Esperar la opinión del usuario sobre los sellos hanko con iconos (0.1.5).
+2. Que confirme el marcado automático al terminar un episodio en Stremio (pasa a Watching desde
+   Plan to Watch).
+3. Fase 4: proveedor de MyAnimeList.
 
 ## Pendiente de confirmar
 
-- Rediseño "estantería de tinta" (SPEC §8): pendiente de la opinión del usuario.
+- Sellos hanko con iconos en el raíl y en la app (0.1.5).
 
 ## Notas técnicas
 

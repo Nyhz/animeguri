@@ -42,3 +42,8 @@
 | 2026-11-28 | Publicación y auto-actualización copiadas de Numo (workflow + `latest.json` firmado) | Probar versiones en Windows sin compilar allí; mismo sistema que ya usa el usuario |
 | 2026-11-28 | En desarrollo, tokens en un fichero 0600 en vez del llavero | El "Permitir siempre" del llavero va ligado a la firma del binario, que cambia en cada recompilación |
 | 2026-11-28 | Repositorio público en GitHub (Nyhz/animeguri) | El actualizador descarga `latest.json` sin autenticación, como Numo |
+| 2026-11-28 | Iconos dentro de sellos hanko en vez de sellos kanji en lo funcional | El usuario no lee japonés; los kanji quedan junto a títulos y como decoración (SPEC §8) |
+| 2026-11-28 | Raíl desplegable con el comportamiento de Numo (`src/app/menu.ts`) | Pedido por el usuario; se contrae solo con la ventana estrecha |
+| 2026-11-28 | Discord muestra también lo que no está en la lista (título del reproductor) | El usuario no veía nada al poner un anime que no tenía en la lista |
+| 2026-11-28 | Zonas con scroll con `overflow-y: scroll` (carril siempre reservado) | WebKit no respeta `scrollbar-gutter` con barras propias; así el contenido no salta |
+| 2026-11-28 | Avisos (sonner) arriba a la derecha bajo la barra superior | Preferencia del usuario |
