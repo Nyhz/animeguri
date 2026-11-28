@@ -1,11 +1,11 @@
 import "./styles.css";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { RouterProvider } from "@tanstack/react-router";
-import { MotionConfig } from "motion/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Toaster } from "sonner";
 import { trackHistory } from "./app/history";
+import { AppMotion } from "./app/motion";
 import { CACHE_VERSION, PERSIST_MAX_AGE, persister, queryClient } from "./app/query-client";
 import { router } from "./app/router";
 import { startOfflineSync } from "./library/actions";
@@ -36,7 +36,7 @@ createRoot(root).render(
         },
       }}
     >
-      <MotionConfig reducedMotion="user">
+      <AppMotion>
         <TooltipProvider delayDuration={350} skipDelayDuration={200}>
           <RouterProvider router={router} />
         </TooltipProvider>
@@ -51,7 +51,7 @@ createRoot(root).render(
             } as React.CSSProperties
           }
         />
-      </MotionConfig>
+      </AppMotion>
     </PersistQueryClientProvider>
   </StrictMode>,
 );

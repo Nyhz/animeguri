@@ -1,3 +1,4 @@
+import { settings } from "@/app/settings";
 import type { FuzzyDate, MediaFormat, MediaStatus, MediaSummary, Season } from "@/domain/media";
 import { graphql } from "@/graphql/generated";
 import type { MediaSummaryFieldsFragment } from "@/graphql/generated/graphql";
@@ -51,6 +52,20 @@ const KNOWN_FORMATS = new Set<string>([
   "ONE_SHOT",
 ]);
 
+/** Título a mostrar según el ajuste de idioma (con respaldo si ese idioma no existe). */
+function displayTitle(title: MediaSummaryFieldsFragment["title"], id: number): string {
+  const language = settings.get().titleLanguage;
+  const preferred =
+    language === "english"
+      ? title?.english
+      : language === "native"
+        ? title?.native
+        : language === "romaji"
+          ? title?.romaji
+          : title?.userPreferred;
+  return preferred ?? title?.userPreferred ?? title?.romaji ?? title?.english ?? `#${id}`;
+}
+
 export function toMediaSummary(m: MediaSummaryFieldsFragment): MediaSummary {
   const title = m.title;
   const format = m.format && KNOWN_FORMATS.has(m.format) ? (m.format as MediaFormat) : null;
@@ -59,7 +74,7 @@ export function toMediaSummary(m: MediaSummaryFieldsFragment): MediaSummary {
     idMal: m.idMal ?? null,
     type: m.type === "MANGA" ? "MANGA" : "ANIME",
     title: {
-      display: title?.userPreferred ?? title?.romaji ?? title?.english ?? `#${m.id}`,
+      display: displayTitle(title, m.id),
       romaji: title?.romaji ?? null,
       english: title?.english ?? null,
       native: title?.native ?? null,

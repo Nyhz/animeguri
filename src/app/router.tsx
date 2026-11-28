@@ -7,6 +7,7 @@ import { MediaPage } from "@/features/media/MediaPage";
 import { MediaCharactersPage, MediaStaffPage } from "@/features/media/MediaPeoplePage";
 import { CharacterPage } from "@/features/people/CharacterPage";
 import { StaffPage } from "@/features/people/StaffPage";
+import { SettingsPage } from "@/features/settings/SettingsPage";
 import { ErrorState } from "@/ui/states";
 import { MAIN_SCROLL_ID } from "./constants";
 import { Layout } from "./Layout";
@@ -47,6 +48,12 @@ const calendarRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/calendar",
   component: CalendarPage,
+});
+
+const settingsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/settings",
+  component: SettingsPage,
 });
 
 const boardRoute = createRoute({
@@ -111,6 +118,7 @@ const routeTree = rootRoute.addChildren([
   statusRoute,
   boardRoute,
   calendarRoute,
+  settingsRoute,
   mediaRoute,
   mediaCharactersRoute,
   mediaStaffRoute,

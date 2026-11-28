@@ -21,7 +21,7 @@ export function SpineRail() {
   return (
     <nav
       aria-label="Principal"
-      className="relative z-30 flex w-[5.5rem] shrink-0 flex-col items-center border-r border-ink-line/60 bg-ink-deep"
+      className="relative z-30 flex w-[5.5rem] shrink-0 flex-col items-center overflow-x-hidden overflow-y-auto border-r border-ink-line/60 bg-ink-deep [scrollbar-width:none]"
     >
       {/* Zona de arrastre de la ventana y hueco para los semáforos de macOS. */}
       <div data-tauri-drag-region className="h-11 w-full shrink-0" />
@@ -75,7 +75,16 @@ export function SpineRail() {
         />
       </div>
 
-      <div className="mt-auto pb-4">
+      <div className="mt-auto flex w-full flex-col items-center gap-3 px-2 pb-4">
+        <div className="w-full">
+          <Spine
+            to="/settings"
+            active={pathname === "/settings"}
+            label="Ajustes"
+            color="var(--color-paper)"
+            glyph="設"
+          />
+        </div>
         <AccountButton />
       </div>
     </nav>
@@ -105,7 +114,7 @@ function StatusSpine({
 }
 
 interface SpineProps {
-  to: "/" | "/board" | "/calendar" | "/list/$status";
+  to: "/" | "/board" | "/calendar" | "/settings" | "/list/$status";
   params?: { status: ListStatus };
   active: boolean;
   label: string;

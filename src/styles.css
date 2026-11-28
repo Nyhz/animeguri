@@ -86,3 +86,17 @@
     letter-spacing: -0.01em;
   }
 }
+
+/* Ajuste "Reducir animaciones" de la app (además de `prefers-reduced-motion`). */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: tiene que ganar a cualquier transición */
+  animation-duration: 0.01ms !important;
+  /* biome-ignore lint/complexity/noImportantStyles: tiene que ganar a cualquier transición */
+  animation-iteration-count: 1 !important;
+  /* biome-ignore lint/complexity/noImportantStyles: tiene que ganar a cualquier transición */
+  transition-duration: 0.01ms !important;
+  /* biome-ignore lint/complexity/noImportantStyles: tiene que ganar a cualquier transición */
+  scroll-behavior: auto !important;
+}

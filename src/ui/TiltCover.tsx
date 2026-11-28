@@ -1,5 +1,6 @@
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "motion/react";
 import type { PointerEvent, ReactNode } from "react";
+import { useReduceMotion } from "@/app/motion";
 import { cn } from "@/lib/cn";
 
 interface TiltCoverProps {
@@ -15,7 +16,14 @@ interface TiltCoverProps {
  * Portada que se inclina en 3D siguiendo el puntero, con un reflejo de luz encima.
  * Con `prefers-reduced-motion` Motion desactiva la animación (MotionConfig en main.tsx).
  */
-export function TiltCover({ children, className, layoutId, style, max = 9 }: TiltCoverProps) {
+export function TiltCover({
+  children,
+  className,
+  layoutId,
+  style,
+  max: maxProp = 9,
+}: TiltCoverProps) {
+  const max = useReduceMotion() ? 0 : maxProp;
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
   const spring = { stiffness: 300, damping: 24 };

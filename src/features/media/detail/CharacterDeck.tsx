@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { motion, useMotionValueEvent, useSpring, useTransform } from "motion/react";
 import { useEffect, useState } from "react";
+import { useReduceMotion } from "@/app/motion";
 import { CHARACTER_ROLE_LABEL, languageLabel } from "@/catalog/labels";
 import type { CharacterInMedia, VoiceActor } from "@/catalog/types";
 import { cn } from "@/lib/cn";
@@ -64,9 +65,12 @@ function FlipCard({ item, actor }: { item: CharacterInMedia; actor: VoiceActor |
   const transform = useTransform(rotate, (r) => `perspective(1000px) rotateY(${r}deg)`);
   const main = item.role === "MAIN";
 
+  const reduce = useReduceMotion();
   useEffect(() => {
-    rotate.set(flipped ? 180 : 0);
-  }, [flipped, rotate]);
+    // Con animaciones reducidas, el cambio de cara es inmediato.
+    if (reduce) rotate.jump(flipped ? 180 : 0);
+    else rotate.set(flipped ? 180 : 0);
+  }, [flipped, rotate, reduce]);
   useMotionValueEvent(rotate, "change", (r) => setShowBack(r > 90));
 
   const face =
