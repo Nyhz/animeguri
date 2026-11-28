@@ -10,14 +10,13 @@ import { useEntry } from "@/library/hooks";
 import { coverLayoutId } from "@/ui/MediaCard";
 import { ErrorState } from "@/ui/states";
 import { rememberMedia } from "../search/recent";
+import { AboutSection } from "./detail/AboutSection";
 import { CharacterDeck } from "./detail/CharacterDeck";
-import { CreditsRoll } from "./detail/CreditsRoll";
 import { EpisodeFilm } from "./detail/EpisodeFilm";
 import { FranchiseRoute } from "./detail/FranchiseRoute";
 import { Hero } from "./detail/Hero";
-import { Koma } from "./detail/Koma";
+import { RecommendationsRow } from "./detail/RecommendationsRow";
 import { SectionTitle } from "./detail/SectionTitle";
-import { SpineShelf } from "./detail/SpineShelf";
 import { StickyBar } from "./detail/StickyBar";
 
 export function mediaDetailLine(m: MediaSummary): string {
@@ -66,7 +65,7 @@ function MediaView({ detail }: { detail: MediaDetail }) {
 
       <div className="space-y-20 px-14">
         <EpisodeFilm media={m} entry={entry} />
-        <Koma detail={detail} />
+        <AboutSection detail={detail} />
         <FranchiseRoute media={m} relations={detail.relations} />
 
         {detail.characters.items.length > 0 && (
@@ -81,26 +80,14 @@ function MediaView({ detail }: { detail: MediaDetail }) {
           </section>
         )}
 
-        {detail.staff.items.length > 0 && (
-          <section>
-            <SectionTitle
-              kanji="制"
-              title="Créditos"
-              hint="Quién está detrás."
-              action={detail.staff.hasMore && <SeeAll to="/anime/$id/staff" id={m.id} />}
-            />
-            <CreditsRoll items={detail.staff.items} />
-          </section>
-        )}
-
         {detail.recommendations.length > 0 && (
           <section>
             <SectionTitle
-              kanji="棚"
-              title="Para tu estantería"
-              hint="Lo que recomienda quien ha visto este anime."
+              kanji="薦"
+              title="Si te ha gustado"
+              hint="Lo que recomienda la gente que ha visto este anime."
             />
-            <SpineShelf items={detail.recommendations} />
+            <RecommendationsRow items={detail.recommendations} />
           </section>
         )}
       </div>

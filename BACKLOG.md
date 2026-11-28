@@ -13,6 +13,8 @@
 - Después, el usuario pidió rehacer la ficha de anime porque parecía la de AniList: rehecha con la
   idea de "sacar el tomo de la estantería" (SPEC §8). Verificada en demo: giro de cartas y clic en
   la tira de episodios.
+- Segunda vuelta de la ficha tras feedback: fuera las viñetas de datos, los créditos de ending y
+  los lomos de recomendaciones (ilegibles en WebKit); "Ramales" → "Del mismo universo".
 - Pendiente de rediseñar con el mismo nivel: fichas de personaje y de staff, y las páginas de
   "Ver todos" (siguen con el diseño anterior).
 
@@ -26,6 +28,13 @@
 - Rediseño "estantería de tinta" (SPEC §8): pendiente de la opinión del usuario.
 
 ## Notas técnicas
+
+- **Verificar siempre en WebKit**, que es el motor del webview de Tauri en macOS: Chromium oculta
+  fallos. Hay un WebKit de Playwright en `~/Library/Caches/ms-playwright/webkit-2359`; se lanza con
+  `playwright-core` y `executablePath` apuntando a su `pw_run.sh`.
+- WebKit: no usar `preserve-3d` + `backface-visibility` (pinta la cara trasera en espejo y aplana
+  el 3D). Transformar cada pieza con su propia `perspective()` y pintar solo la cara visible.
+  `line-clamp` rompe `writing-mode: vertical-rl`.
 
 - Al editar con la app abierta, Vite recarga en caliente ficheros a medio escribir y la ventana
   puede quedarse con errores de importación: `touch index.html` fuerza una recarga completa.

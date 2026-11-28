@@ -12,8 +12,8 @@ import { Seal } from "@/ui/Seal";
 import { SectionTitle } from "./SectionTitle";
 
 /**
- * Relaciones como una ruta (巡り): precuelas → este anime → secuelas sobre una línea, y el resto
- * (historias paralelas, obra original, spin-offs…) como ramales debajo.
+ * Relaciones: precuelas → este anime → secuelas sobre una línea (el orden para verlo), y el resto
+ * (historias paralelas, obra original, spin-offs…) debajo como "del mismo universo".
  */
 export function FranchiseRoute({
   media,
@@ -33,15 +33,21 @@ export function FranchiseRoute({
     ...sequels.map((r) => ({ ...r, current: false })),
   ];
 
+  const hasOrder = prequels.length > 0 || sequels.length > 0;
+
   return (
     <section>
-      <SectionTitle
-        kanji="巡"
-        title="La ruta"
-        hint="Qué va antes, qué va después y todo lo que sale de aquí."
-      />
+      {hasOrder ? (
+        <SectionTitle kanji="巡" title="Orden para verlo" hint="Qué va antes y qué va después." />
+      ) : (
+        <SectionTitle
+          kanji="巡"
+          title="Del mismo universo"
+          hint="Otras historias relacionadas con esta."
+        />
+      )}
 
-      {(prequels.length > 0 || sequels.length > 0) && (
+      {hasOrder && (
         <div className="relative overflow-x-auto pb-2">
           <ol className="relative flex min-w-max items-start gap-0 px-1">
             {line.map((node, i) => (
@@ -61,8 +67,8 @@ export function FranchiseRoute({
       )}
 
       {branches.length > 0 && (
-        <div className="mt-8">
-          <h3 className="mb-3 text-sm text-paper-muted">Ramales</h3>
+        <div className={hasOrder ? "mt-10" : undefined}>
+          {hasOrder && <h3 className="font-display mb-4 text-lg">Del mismo universo</h3>}
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3">
             {branches.map((r) => (
               <li key={`${r.relation}-${r.media.id}`}>

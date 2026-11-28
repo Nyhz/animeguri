@@ -14,7 +14,7 @@ export const RELATION_LABEL: Record<RelationType, string> = {
   CONTAINS: "Contiene",
   CHARACTER: "Mismos personajes",
   SAME_UNIVERSE: "Mismo universo",
-  OTHER: "Otro",
+  OTHER: "Relacionado",
 };
 
 /** Orden en que se muestran las relaciones: lo que más se busca (precuela/secuela) primero. */
@@ -90,3 +90,54 @@ const LANGUAGE_LABEL: Record<string, string> = {
 export function languageLabel(language: string): string {
   return LANGUAGE_LABEL[language] ?? language;
 }
+
+const STAFF_ROLE_LABEL: Record<string, string> = {
+  Director: "Dirección",
+  "Chief Director": "Dirección general",
+  "Assistant Director": "Ayudante de dirección",
+  "Episode Director": "Dirección de episodio",
+  "Original Creator": "Autor original",
+  "Original Story": "Historia original",
+  "Original Character Design": "Diseño original de personajes",
+  "Original Plan": "Idea original",
+  "Series Composition": "Guion",
+  Script: "Guion",
+  Screenplay: "Guion",
+  "Character Design": "Diseño de personajes",
+  "Chief Animation Director": "Jefe de animación",
+  "Animation Director": "Dirección de animación",
+  "Art Director": "Dirección de arte",
+  "Art Design": "Diseño de arte",
+  "Design Works": "Diseños",
+  Music: "Música",
+  "Sound Director": "Dirección de sonido",
+  "Director of Photography": "Dirección de fotografía",
+  "Color Design": "Diseño de color",
+  "CG Director": "Dirección CG",
+  Editing: "Montaje",
+  Storyboard: "Storyboard",
+  "Theme Song Performance": "Canción",
+  Producer: "Producción",
+};
+
+/** Cargo de staff en español; conserva la nota entre paréntesis ("(ep 3)" → "(ep. 3)"). */
+export function staffRoleLabel(role: string): string {
+  const match = /^(.*?)\s*(\(.*\))?$/.exec(role.trim());
+  const base = match?.[1] ?? role;
+  const note = match?.[2]?.replace(/\bep(s?)\s/i, "ep$1. ") ?? "";
+  const label = STAFF_ROLE_LABEL[base] ?? base;
+  return note ? `${label} ${note}` : label;
+}
+
+/** Cargos que definen un anime, por orden de importancia, para el bloque de equipo clave. */
+export const KEY_STAFF_ROLES = [
+  "Director",
+  "Chief Director",
+  "Original Creator",
+  "Original Story",
+  "Series Composition",
+  "Character Design",
+  "Music",
+  "Animation Director",
+  "Art Director",
+];

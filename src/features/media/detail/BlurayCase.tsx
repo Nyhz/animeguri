@@ -1,51 +1,60 @@
 import { motion } from "motion/react";
+import { useState } from "react";
 import type { MediaSummary } from "@/domain/media";
 import { CompletionStamp } from "@/library/ui/CompletionStamp";
 import { coverLayoutId } from "@/ui/MediaCard";
 
-const DEPTH = 30; // grosor del estuche en px
+const DEPTH = 34; // grosor del estuche en px
+const PERSPECTIVE = "perspective(1100px)";
 
 /**
  * La portada como un estuche físico sacado de la estantería: ladeado, con el lomo visible y el
  * título en vertical. Al pasar el ratón se endereza hacia ti.
+ *
+ * Portada y lomo se transforman cada uno con su propia perspectiva y comparten el borde de giro
+ * (que queda en z = 0), así encajan sin `preserve-3d`, que WebKit aplana con facilidad.
  */
 export function BlurayCase({ media }: { media: MediaSummary }) {
+  const [hover, setHover] = useState(false);
   const spineTitle = media.title.native ?? media.title.display;
   const color = media.cover.color ?? "#2f2a4a";
+  const front = hover ? 8 : 24;
+  const spring = { type: "spring" as const, stiffness: 160, damping: 20 };
 
   return (
     <motion.div
       layoutId={coverLayoutId(media.id)}
-      className="group relative w-60 shrink-0 [perspective:1400px]"
+      className="relative shrink-0"
+      onHoverStart={() => setHover(true)}
+      onHoverEnd={() => setHover(false)}
     >
-      <motion.div
-        className="relative aspect-[2/3] [transform-style:preserve-3d]"
-        initial={{ rotateY: 34, rotateX: 4 }}
-        animate={{ rotateY: 24, rotateX: 2 }}
-        whileHover={{ rotateY: 6, rotateX: 0, scale: 1.03 }}
-        transition={{ type: "spring", stiffness: 140, damping: 18 }}
-      >
-        {/* Lomo: perpendicular a la portada, por su borde izquierdo. */}
-        <div
+      <div className="flex">
+        {/* Lomo. */}
+        <motion.div
           aria-hidden
-          className="absolute top-0 left-0 flex h-full items-center justify-center overflow-hidden"
+          className="relative flex items-center justify-center overflow-hidden"
           style={{
             width: DEPTH,
-            transformOrigin: "left center",
-            transform: "rotateY(90deg)",
-            background: `linear-gradient(90deg, color-mix(in oklab, ${color} 55%, black), color-mix(in oklab, ${color} 85%, black))`,
+            transformOrigin: "right center",
+            background: `linear-gradient(90deg, color-mix(in oklab, ${color} 45%, black), color-mix(in oklab, ${color} 80%, black))`,
           }}
+          initial={{ transform: `${PERSPECTIVE} rotateY(-50deg)` }}
+          animate={{ transform: `${PERSPECTIVE} rotateY(${front - 90}deg)` }}
+          transition={spring}
         >
-          <span className="font-display tategaki max-h-[85%] overflow-hidden text-sm text-white/90 [text-orientation:mixed]">
+          <span className="font-display absolute top-3 text-[0.65rem] text-white/70">巡</span>
+          <span className="tategaki max-h-[78%] overflow-hidden text-sm font-bold whitespace-nowrap text-white/90 [text-orientation:mixed]">
             {spineTitle}
           </span>
-          <span className="font-display absolute bottom-3 text-[0.6rem] text-white/70">巡</span>
-        </div>
+        </motion.div>
 
         {/* Portada. */}
-        <div
-          className="absolute inset-0 overflow-hidden rounded-r-md shadow-[18px_24px_50px_-12px_rgba(0,0,0,0.75)]"
-          style={{ backgroundColor: color }}
+        <motion.div
+          className="relative aspect-[2/3] w-56 overflow-hidden rounded-r-md shadow-[22px_26px_50px_-14px_rgba(0,0,0,0.8)]"
+          style={{ transformOrigin: "left center", backgroundColor: color }}
+          initial={{ transform: `${PERSPECTIVE} rotateY(40deg) scale(1)` }}
+          animate={{ transform: `${PERSPECTIVE} rotateY(${front}deg) scale(${hover ? 1.03 : 1})` }}
+          transition={spring}
         >
           {media.cover.url && (
             <img
@@ -56,15 +65,16 @@ export function BlurayCase({ media }: { media: MediaSummary }) {
             />
           )}
           {/* Brillo del plástico y bisagra del estuche. */}
-          <span className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-black/25" />
-          <span className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/45 to-transparent" />
+          <span className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-black/30" />
+          <span className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/50 to-transparent" />
           <CompletionStamp mediaId={media.id} size="lg" />
-        </div>
-      </motion.div>
-      {/* Reflejo en el "estante". */}
+        </motion.div>
+      </div>
+      {/* Sombra en el "estante". */}
       <div
         aria-hidden
-        className="mx-auto mt-4 h-3 w-4/5 rounded-[50%] bg-black/50 blur-md transition-all duration-500 group-hover:w-11/12"
+        className="mx-auto mt-4 h-3 rounded-[50%] bg-black/50 blur-md transition-all duration-500"
+        style={{ width: hover ? "92%" : "78%" }}
       />
     </motion.div>
   );

@@ -1,4 +1,5 @@
 import type { FuzzyDate, MediaSummary } from "@/domain/media";
+import type { ListStatus } from "@/domain/status";
 
 export type RelationType =
   | "ADAPTATION"
@@ -79,5 +80,12 @@ export interface MediaDetail {
   relations: RelatedMedia[];
   characters: Paged<CharacterInMedia>;
   staff: Paged<StaffInMedia>;
-  recommendations: MediaSummary[];
+  /** `rating`: cuántos usuarios de AniList respaldan la recomendación. */
+  recommendations: { media: MediaSummary; rating: number }[];
+  stats: {
+    /** Votos por nota (10, 20… 100). */
+    scores: { score: number; amount: number }[];
+    /** Usuarios de AniList con el anime en cada estado. */
+    statuses: { status: ListStatus; amount: number }[];
+  };
 }

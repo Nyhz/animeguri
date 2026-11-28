@@ -1,8 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 import { anilist } from "@/anilist/instance";
 import type { MediaId } from "@/domain/media";
+import { LIST_STATUSES, type ListStatus } from "@/domain/status";
 import { graphql } from "@/graphql/generated";
 import type { MediaDetailQuery } from "@/graphql/generated/graphql";
+import { fromAniListStatus } from "@/providers/anilist/mappers";
 import { RELATION_ORDER } from "./labels";
 import { toFuzzyDate, toMediaSummary } from "./media-summary";
 import { compact, toCharacterRef, toCharacterRole, toStaffRef, toVoiceActor } from "./people";
@@ -95,8 +97,19 @@ const MediaDetailDocument = graphql(`
           }
         }
       }
+      stats {
+        scoreDistribution {
+          score
+          amount
+        }
+        statusDistribution {
+          status
+          amount
+        }
+      }
       recommendations(perPage: 12, sort: [RATING_DESC, ID]) {
         nodes {
+          rating
           mediaRecommendation {
             ...MediaSummaryFields
           }
@@ -175,8 +188,28 @@ export function toMediaDetail(m: MediaNode): MediaDetail {
       ),
     },
     recommendations: compact(m.recommendations?.nodes).flatMap((r) =>
-      r.mediaRecommendation ? [toMediaSummary(r.mediaRecommendation)] : [],
+      r.mediaRecommendation
+        ? [{ media: toMediaSummary(r.mediaRecommendation), rating: r.rating ?? 0 }]
+        : [],
     ),
+    stats: toStats(m.stats),
+  };
+}
+
+function toStats(stats: MediaNode["stats"]): MediaDetail["stats"] {
+  const scores = compact(stats?.scoreDistribution)
+    .flatMap((d) => (d.score ? [{ score: d.score, amount: d.amount ?? 0 }] : []))
+    .sort((a, b) => a.score - b.score);
+  // REPEATING (re-viendo) cuenta como Watching, igual que en el resto de la app.
+  const statuses = new Map<ListStatus, number>();
+  for (const d of compact(stats?.statusDistribution)) {
+    if (!d.status) continue;
+    const { status } = fromAniListStatus(d.status);
+    statuses.set(status, (statuses.get(status) ?? 0) + (d.amount ?? 0));
+  }
+  return {
+    scores,
+    statuses: LIST_STATUSES.map((status) => ({ status, amount: statuses.get(status) ?? 0 })),
   };
 }
 

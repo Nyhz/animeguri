@@ -119,9 +119,12 @@ Lenguaje del manga y de las colecciones físicas de anime.
     título nativo vertical.
   - **Tira de episodios** como rollo de película: un fotograma por episodio (visto, emitido sin
     ver, por emitir); un clic marca hasta ese episodio.
-  - Datos en **viñetas de manga** (koma) de tamaños distintos: nota media en aguja circular, cuenta
-    atrás en directo, sinopsis en recuadro de narración.
-  - **La ruta**: precuela → este anime → secuela sobre una línea; el resto como ramales.
-  - **Personajes en cartas** que se giran y muestran al actor de voz; **staff como créditos de
-    ending**; **recomendaciones como lomos** que se abren al pasar el ratón.
+  - **De qué va**: sinopsis legible, etiquetas y equipo clave (cargos en español). Al lado, una
+    **ficha fija** con la nota media y su reparto de votos, qué hace la gente con el anime
+    (terminan/abandonan, o ven/pendiente si está en emisión) y los datos técnicos en filas.
+  - **Orden para verlo**: precuela → este anime → secuela; el resto como "Del mismo universo".
+  - **Personajes en cartas** que giran al actor de voz; **recomendaciones** en una fila de
+    portadas con cuánta gente las recomienda.
   - Barra compacta fija al hacer scroll con el título y el +1.
+- **Lección aprendida:** la legibilidad manda sobre la metáfora. Nada de textos cortados ni de
+  módulos grandes con poca información.
