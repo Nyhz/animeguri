@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { MediaSummary } from "@/domain/media";
 import { CompletionStamp } from "@/library/ui/CompletionStamp";
 import { coverLayoutId } from "@/ui/MediaCard";
@@ -7,10 +7,6 @@ import { coverLayoutId } from "@/ui/MediaCard";
 const DEPTH = 40; // grosor del estuche en px
 const PERSPECTIVE = "perspective(1100px)";
 const SPINE_FADE = "linear-gradient(to bottom, black 85%, transparent)";
-
-// Estuches pintados ya por el esqueleto de la ficha: el de la cabecera, al sustituirlo, no repite
-// la entrada (girar desde más ladeado), que se vería como un salto.
-const introduced = new Set<number>();
 
 /**
  * La portada como un estuche físico sacado de la estantería: ladeado, con el lomo visible y el
@@ -21,19 +17,13 @@ const introduced = new Set<number>();
  */
 export function BlurayCase({
   media,
-  placeholder = false,
+  onSettled,
 }: {
   media: MediaSummary;
-  /** Lo pinta el esqueleto mientras carga la ficha; el de la cabecera lo sustituirá. */
-  placeholder?: boolean;
+  /** Cuando termina de llegar desde la tarjeta (la transición compartida). */
+  onSettled?: () => void;
 }) {
   const [hover, setHover] = useState(false);
-  // Se lee al montar (sin modificar nada: en modo estricto el inicializador corre dos veces).
-  const [intro] = useState(() => placeholder || !introduced.has(media.id));
-  useEffect(() => {
-    if (placeholder) introduced.add(media.id);
-    else introduced.delete(media.id);
-  }, [placeholder, media.id]);
   const spineTitle = media.title.native ?? media.title.display;
   const color = media.cover.color ?? "#2f2a4a";
   // Poco girado: se ve el lomo sin que la portada parezca estrecha.
@@ -43,6 +33,7 @@ export function BlurayCase({
   return (
     <motion.div
       layoutId={coverLayoutId(media.id)}
+      onLayoutAnimationComplete={onSettled}
       className="relative shrink-0"
       onHoverStart={() => setHover(true)}
       onHoverEnd={() => setHover(false)}
@@ -57,7 +48,7 @@ export function BlurayCase({
             transformOrigin: "right center",
             background: `linear-gradient(90deg, color-mix(in oklab, ${color} 45%, black), color-mix(in oklab, ${color} 80%, black))`,
           }}
-          initial={intro ? { transform: `${PERSPECTIVE} rotateY(-64deg)` } : false}
+          initial={{ transform: `${PERSPECTIVE} rotateY(-64deg)` }}
           animate={{ transform: `${PERSPECTIVE} rotateY(${front - 90}deg)` }}
           transition={spring}
         >
@@ -78,7 +69,7 @@ export function BlurayCase({
         <motion.div
           className="relative aspect-[2/3] w-60 self-start overflow-hidden rounded-r-md shadow-[22px_26px_50px_-14px_rgba(0,0,0,0.8)]"
           style={{ transformOrigin: "left center", backgroundColor: color }}
-          initial={intro ? { transform: `${PERSPECTIVE} rotateY(26deg) scale(1)` } : false}
+          initial={{ transform: `${PERSPECTIVE} rotateY(26deg) scale(1)` }}
           animate={{ transform: `${PERSPECTIVE} rotateY(${front}deg) scale(${hover ? 1.03 : 1})` }}
           transition={spring}
         >

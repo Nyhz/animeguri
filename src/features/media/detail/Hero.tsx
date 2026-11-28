@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 import { forwardRef, useState } from "react";
 import { BackLink } from "@/app/BackButton";
 import type { MediaDetail } from "@/catalog/types";
-import { FORMAT_LABEL, MEDIA_STATUS_LABEL, SEASON_LABEL } from "@/domain/media";
+import { FORMAT_LABEL, MEDIA_STATUS_LABEL, type MediaSummary, SEASON_LABEL } from "@/domain/media";
 import { ExternalLink } from "@/lib/external-link";
 import { ListActions } from "@/library/ui/ListActions";
 import { Tooltip } from "@/ui/Tooltip";
@@ -12,11 +12,15 @@ import { BlurayCase } from "./BlurayCase";
  * Cabecera inmersiva: el banner teñido con el color del anime de fondo, el estuche a la
  * izquierda y, a la derecha, el título como un cartel con tu seguimiento debajo.
  */
-export const Hero = forwardRef<HTMLElement, { detail: MediaDetail }>(function Hero(
-  { detail },
-  ref,
-) {
-  const m = detail.summary;
+/**
+ * Se pinta en cuanto hay un resumen del anime (el de la tarjeta pulsada); géneros y "Dónde verlo"
+ * aparecen al llegar la ficha completa (`detail`).
+ */
+export const Hero = forwardRef<
+  HTMLElement,
+  { media: MediaSummary; detail: MediaDetail | undefined; onCoverSettled?: () => void }
+>(function Hero({ media, detail, onCoverSettled }, ref) {
+  const m = media;
   const [bannerLoaded, setBannerLoaded] = useState(false);
   const backdrop = m.bannerUrl ?? m.cover.url;
   const color = m.cover.color ?? "#2f2a4a";
@@ -59,7 +63,7 @@ export const Hero = forwardRef<HTMLElement, { detail: MediaDetail }>(function He
 
       <BackLink />
       <div className="flex items-center gap-14 px-14 pt-32 pb-14">
-        <BlurayCase media={m} />
+        <BlurayCase media={m} onSettled={onCoverSettled} />
 
         <div className="min-w-0 flex-1">
           <motion.div
@@ -90,7 +94,7 @@ export const Hero = forwardRef<HTMLElement, { detail: MediaDetail }>(function He
               </motion.p>
             )}
 
-            {detail.genres.length > 0 && (
+            {detail && detail.genres.length > 0 && (
               <motion.p variants={rise} className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 {detail.genres.map((g) => (
                   <span key={g} className="text-[var(--accent)]">
@@ -104,7 +108,7 @@ export const Hero = forwardRef<HTMLElement, { detail: MediaDetail }>(function He
               <ListActions media={m} />
             </motion.div>
 
-            {detail.streaming.length > 0 && (
+            {detail && detail.streaming.length > 0 && (
               <motion.div variants={rise} className="mt-6 flex items-center gap-3">
                 <span className="text-xs text-paper-muted">Dónde verlo</span>
                 <div className="flex gap-2">
