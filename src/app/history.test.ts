@@ -22,9 +22,15 @@ describe("findOrigin", () => {
     expect(findOrigin(trail("/anime/1", "/anime/1/characters", "/character/5"), 2)).toBe(0);
   });
 
-  it("sin anime antes en la cadena (o fuera de una ficha) no hay botón", () => {
-    expect(findOrigin(trail("/list/watching", "/character/5"), 1)).toBeNull();
+  it("si la cadena empezó en otra pantalla, vuelve a esa pantalla", () => {
+    expect(findOrigin(trail("/", "/anime/1"), 1)).toBe(0);
+    expect(findOrigin(trail("/list/watching", "/character/5"), 1)).toBe(0);
+    expect(findOrigin(trail("/anime/1", "/list/watching", "/anime/2"), 2)).toBe(1);
+  });
+
+  it("fuera de una ficha, o sin nada antes, no hay botón", () => {
     expect(findOrigin(trail("/anime/1", "/board"), 1)).toBeNull();
-    expect(findOrigin(trail("/anime/1", "/list/watching", "/anime/2"), 2)).toBeNull();
+    expect(findOrigin(trail("/anime/1"), 0)).toBeNull();
+    expect(findOrigin(new Map([[3, "/character/5"]]), 3)).toBeNull();
   });
 });

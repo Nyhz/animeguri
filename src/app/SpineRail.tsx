@@ -123,14 +123,22 @@ export function SpineRail() {
             onClick={toggle}
             aria-expanded={open}
             aria-label={open ? "Contraer el menú" : "Desplegar el menú"}
-            className="group flex h-10 w-full items-center rounded-xl text-paper-muted outline-none transition-colors hover:bg-ink-raised hover:text-paper focus-visible:ring-2 focus-visible:ring-sakura"
+            className="group block w-full rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--spine)]"
+            style={{ "--spine": "var(--color-paper)" } as CSSProperties}
           >
-            <span className="grid w-[4.5rem] shrink-0 place-items-center">
-              {open ? <PanelLeftClose className="size-5" /> : <PanelLeftOpen className="size-5" />}
-            </span>
-            <Label open={open} className="text-sm">
-              Contraer menú
-            </Label>
+            <motion.span
+              className="flex h-11 items-center rounded-xl transition-colors group-hover:bg-ink-raised"
+              whileHover={{ x: 3 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 500, damping: 28 }}
+            >
+              <span className="grid w-[4.5rem] shrink-0 place-items-center">
+                <Hanko active={false}>{open ? <PanelLeftClose /> : <PanelLeftOpen />}</Hanko>
+              </span>
+              <Label open={open} className="text-sm font-bold text-paper/80 group-hover:text-paper">
+                Contraer menú
+              </Label>
+            </motion.span>
           </button>
         </Tooltip>
         <div className="mt-2">

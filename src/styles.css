@@ -65,6 +65,14 @@
     outline-offset: 3px;
   }
 
+  /* Tailwind 4 deja los botones con el cursor por defecto; aquí todo lo pulsable lleva la mano. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
   /*
    * Barras de desplazamiento propias: finas, redondeadas y sin carril; al pasar el ratón se
    * ensanchan y toman el color de acento. `::-webkit-scrollbar` funciona en WebView2 (Windows)
