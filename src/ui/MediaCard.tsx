@@ -136,9 +136,9 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
         </Link>
 
         {entry ? (
-          // El sello de tu lista también sirve para cambiarla, sin entrar en la ficha.
-          <span className="absolute top-2.5 left-2.5 rounded-full bg-ink/80 p-1 backdrop-blur-sm">
-            <StatusPicker media={media} entry={entry} variant="seal" />
+          // La etiqueta de tu lista también sirve para cambiarla, sin entrar en la ficha.
+          <span className="absolute top-2.5 left-2.5">
+            <StatusPicker media={media} entry={entry} variant="pill" />
           </span>
         ) : (
           <Tooltip label="Añadir a Plan to Watch">
