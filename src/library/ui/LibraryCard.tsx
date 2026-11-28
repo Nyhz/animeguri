@@ -8,6 +8,7 @@ import { formatCountdown } from "@/lib/time";
 import { EpisodeStrip } from "@/ui/EpisodeStrip";
 import { coverLayoutId } from "@/ui/MediaCard";
 import { TiltCover } from "@/ui/TiltCover";
+import { Tooltip } from "@/ui/Tooltip";
 import { CompletionStamp } from "./CompletionStamp";
 import { EntryContextMenu } from "./EntryContextMenu";
 import { ProgressStepper } from "./ProgressStepper";
@@ -83,14 +84,16 @@ export function LibraryCard({ entry, format, now }: LibraryCardProps) {
           </div>
         </div>
 
-        <Link
-          to="/anime/$id"
-          params={{ id: media.id }}
-          tabIndex={-1}
-          className="mt-3 line-clamp-2 text-sm leading-snug font-bold hover:text-[var(--accent)]"
-        >
-          {media.title.display}
-        </Link>
+        <Tooltip label={media.title.display} whenTruncated>
+          <Link
+            to="/anime/$id"
+            params={{ id: media.id }}
+            tabIndex={-1}
+            className="mt-3 line-clamp-2 text-sm leading-snug font-bold hover:text-[var(--accent)]"
+          >
+            {media.title.display}
+          </Link>
+        </Tooltip>
         <p className="mt-0.5 text-xs text-paper-muted">
           {airing
             ? `Ep ${airing.episode} en ${formatCountdown(airing.airingAt - now)}`

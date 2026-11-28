@@ -4,7 +4,6 @@ import { motion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
 import { useState } from "react";
 import { FORMAT_LABEL, type MediaSummary } from "@/domain/media";
-import { STATUS_LABEL } from "@/domain/status";
 import { cn } from "@/lib/cn";
 import { readableAccent } from "@/lib/color";
 import { formatCountdown } from "@/lib/time";
@@ -12,7 +11,7 @@ import { setStatus } from "@/library/actions";
 import { useEntry } from "@/library/hooks";
 import { CompletionStamp } from "@/library/ui/CompletionStamp";
 import { EntryContextMenu } from "@/library/ui/EntryContextMenu";
-import { StatusPill } from "@/ui/StatusIcon";
+import { StatusPicker } from "@/library/ui/StatusPicker";
 import { TiltCover } from "./TiltCover";
 import { Tooltip } from "./Tooltip";
 
@@ -83,9 +82,13 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
   const text = (
     <>
       {label && <p className="mt-3 text-xs font-bold text-[var(--accent)]">{label}</p>}
-      <h3 className={cn("line-clamp-2 text-sm leading-snug font-bold", label ? "mt-0.5" : "mt-3")}>
-        {media.title.display}
-      </h3>
+      <Tooltip label={media.title.display} whenTruncated>
+        <h3
+          className={cn("line-clamp-2 text-sm leading-snug font-bold", label ? "mt-0.5" : "mt-3")}
+        >
+          {media.title.display}
+        </h3>
+      </Tooltip>
       {(subtitle ?? defaultSubtitle) && (
         <p className="mt-0.5 truncate text-xs text-paper-muted">{subtitle ?? defaultSubtitle}</p>
       )}
@@ -113,11 +116,10 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
         </Link>
 
         {entry ? (
-          <Tooltip label={`En tu lista: ${STATUS_LABEL[entry.status]}`}>
-            <span className="absolute top-2.5 left-2.5 rounded-full bg-ink/80 p-1 backdrop-blur-sm">
-              <StatusPill status={entry.status} />
-            </span>
-          </Tooltip>
+          // El sello de tu lista también sirve para cambiarla, sin entrar en la ficha.
+          <span className="absolute top-2.5 left-2.5 rounded-full bg-ink/80 p-1 backdrop-blur-sm">
+            <StatusPicker media={media} entry={entry} variant="seal" />
+          </span>
         ) : (
           <Tooltip label="Añadir a Plan to Watch">
             <motion.button

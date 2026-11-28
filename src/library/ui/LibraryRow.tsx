@@ -7,6 +7,7 @@ import { formatScore, type ScoreFormat } from "@/domain/score";
 import { readableAccent } from "@/lib/color";
 import { formatCountdown } from "@/lib/time";
 import { EpisodeStrip } from "@/ui/EpisodeStrip";
+import { Tooltip } from "@/ui/Tooltip";
 import { CompletionStamp } from "./CompletionStamp";
 import { EntryContextMenu } from "./EntryContextMenu";
 import { ProgressStepper } from "./ProgressStepper";
@@ -72,14 +73,16 @@ export function LibraryRow({ entry, format, now }: LibraryRowProps) {
         </Link>
 
         <div className="relative min-w-0 flex-1">
-          <Link
-            to="/anime/$id"
-            params={{ id: media.id }}
-            tabIndex={-1}
-            className="line-clamp-1 font-bold group-hover:text-[var(--accent)]"
-          >
-            {media.title.display}
-          </Link>
+          <Tooltip label={media.title.display} whenTruncated>
+            <Link
+              to="/anime/$id"
+              params={{ id: media.id }}
+              tabIndex={-1}
+              className="line-clamp-1 font-bold group-hover:text-[var(--accent)]"
+            >
+              {media.title.display}
+            </Link>
+          </Tooltip>
           <p className="mt-0.5 truncate text-xs text-paper-muted">
             {[media.format && FORMAT_LABEL[media.format], media.seasonYear, media.studio]
               .filter(Boolean)

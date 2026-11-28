@@ -22,6 +22,37 @@ const idParam = {
   stringify: ({ id }: { id: number }) => ({ id: String(id) }),
 };
 
+/*
+ * Estado de pantalla que debe sobrevivir a entrar en una ficha y volver (la semana del
+ * calendario, los filtros de una lista) va en la URL: el historial lo recupera solo.
+ */
+export interface StatusSearch {
+  q?: string;
+  airing?: true;
+  unwatched?: true;
+  format?: "tv" | "movie" | "other";
+}
+
+function validateStatusSearch(search: Record<string, unknown>): StatusSearch {
+  const out: StatusSearch = {};
+  if (typeof search.q === "string" && search.q) out.q = search.q;
+  if (search.airing === true) out.airing = true;
+  if (search.unwatched === true) out.unwatched = true;
+  if (search.format === "tv" || search.format === "movie" || search.format === "other")
+    out.format = search.format;
+  return out;
+}
+
+export interface CalendarSearch {
+  /** Semanas desde la actual (negativo, hacia atrás). */
+  semana?: number;
+}
+
+function validateCalendarSearch(search: Record<string, unknown>): CalendarSearch {
+  const week = Number(search.semana);
+  return Number.isInteger(week) && week !== 0 ? { semana: week } : {};
+}
+
 const rootRoute = createRootRoute({
   component: Layout,
   notFoundComponent: () => <p className="px-10 pt-16 text-paper-muted">Esta página no existe.</p>,
@@ -41,12 +72,14 @@ const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", comp
 const statusRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/list/$status",
+  validateSearch: validateStatusSearch,
   component: StatusPage,
 });
 
 const calendarRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/calendar",
+  validateSearch: validateCalendarSearch,
   component: CalendarPage,
 });
 

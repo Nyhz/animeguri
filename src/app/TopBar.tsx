@@ -24,7 +24,7 @@ export function TopBar() {
         className="pointer-events-auto flex h-10 w-[min(32rem,55%)] items-center gap-3 rounded-full border border-ink-line bg-ink-raised/80 pr-2 pl-4 text-sm text-paper-muted shadow-lg shadow-black/30 backdrop-blur-md transition-colors hover:border-paper-muted/60 hover:text-paper"
       >
         <Search className="size-4" aria-hidden />
-        Busca un anime, un personaje…
+        Busca un anime…
         <kbd className="ml-auto rounded-full bg-ink px-2.5 py-1 font-sans text-[0.7rem] text-paper-muted">
           {PALETTE_SHORTCUT}
         </kbd>

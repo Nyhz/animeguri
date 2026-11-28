@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Check, ChevronLeft, ChevronRight, FastForward, Plus } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { type CSSProperties, useMemo, useState } from "react";
+import { type CSSProperties, useMemo } from "react";
 import { usePageTitle } from "@/app/history";
 import { type AiringEpisode, airingWeekQuery } from "@/catalog/airing";
 import type { LibraryEntry } from "@/domain/library";
@@ -34,14 +34,19 @@ export function CalendarPage() {
   usePageTitle("Calendario");
   const session = useSession();
   const library = useLibrary();
-  const [offset, setOffset] = useState(0);
+  // La semana va en la URL: al volver de una ficha sigue en la que estabas.
+  const offset = useSearch({ from: "/calendar" }).semana ?? 0;
+  const navigate = useNavigate({ from: "/calendar" });
+  const setOffset = (week: number) =>
+    void navigate({ search: week ? { semana: week } : {}, replace: true });
   const mode = scope.use();
   const now = useNow(30_000);
 
   const monday = startOfWeek(new Date(now), offset);
   const days = weekDays(monday);
   const start = monday.getTime();
-  const end = start + 7 * 24 * 60 * 60 * 1000;
+  // El lunes siguiente a las 00:00 (no +7×24 h: la semana del cambio de hora tiene 167 o 169 h).
+  const end = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7).getTime();
 
   // Tu lista: lo que estás viendo, tienes pendiente o en pausa y aún se emite.
   const entries = library.data ?? [];
@@ -112,14 +117,15 @@ export function CalendarPage() {
           </section>
         )}
 
-        <section>
+        {/* `@container`: la semana pasa a filas por día cuando no caben siete columnas legibles. */}
+        <section className="@container">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <Tooltip label="Semana anterior">
                 <button
                   type="button"
                   aria-label="Semana anterior"
-                  onClick={() => setOffset((o) => o - 1)}
+                  onClick={() => setOffset(offset - 1)}
                   className="grid size-10 place-items-center rounded-full border border-ink-line hover:border-paper-muted"
                 >
                   <ChevronLeft className="size-5" />
@@ -132,7 +138,7 @@ export function CalendarPage() {
                 <button
                   type="button"
                   aria-label="Semana siguiente"
-                  onClick={() => setOffset((o) => o + 1)}
+                  onClick={() => setOffset(offset + 1)}
                   className="grid size-10 place-items-center rounded-full border border-ink-line hover:border-paper-muted"
                 >
                   <ChevronRight className="size-5" />
@@ -230,7 +236,7 @@ function Week({ days, episodes, loading, byMedia, now }: WeekProps) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="grid grid-cols-7 gap-2.5"
+      className="grid grid-cols-1 gap-2.5 @5xl:grid-cols-7"
     >
       {days.map((day, i) => {
         const isToday = sameDay(day, today);
@@ -241,12 +247,12 @@ function Week({ days, episodes, loading, byMedia, now }: WeekProps) {
             key={day.getTime()}
             aria-label={day.toLocaleDateString("es", { weekday: "long", day: "numeric" })}
             className={cn(
-              "flex min-h-72 flex-col rounded-2xl border p-2",
+              "flex gap-3 rounded-2xl border p-2 @5xl:min-h-72 @5xl:flex-col @5xl:gap-0",
               isToday ? "border-sakura/60 bg-sakura/5" : "border-ink-line/60 bg-ink-raised/30",
               day.getTime() + 86_400_000 < now && "opacity-75",
             )}
           >
-            <h3 className="mb-2 flex items-baseline justify-between px-1.5 pt-1">
+            <h3 className="flex w-12 shrink-0 flex-col items-center px-1.5 pt-1 @5xl:mb-2 @5xl:w-auto @5xl:flex-row @5xl:items-baseline @5xl:justify-between">
               <span
                 className={cn(
                   "text-sm font-bold capitalize",
@@ -260,12 +266,12 @@ function Week({ days, episodes, loading, byMedia, now }: WeekProps) {
               </span>
             </h3>
             {loading && (
-              <div className="space-y-2">
+              <div className="flex-1 space-y-2 @5xl:flex-none">
                 <div className="h-16 animate-pulse rounded-xl bg-ink-raised motion-reduce:animate-none" />
                 <div className="h-16 animate-pulse rounded-xl bg-ink-raised/60 motion-reduce:animate-none" />
               </div>
             )}
-            <ol className="space-y-1.5">
+            <ol className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] content-start gap-1.5 @5xl:flex-none @5xl:grid-cols-1">
               {list.map((ep, index) => (
                 <li key={ep.id}>
                   {index === nowIndex && <NowMarker />}
@@ -273,13 +279,15 @@ function Week({ days, episodes, loading, byMedia, now }: WeekProps) {
                 </li>
               ))}
               {isToday && nowIndex === -1 && list.length > 0 && (
-                <li>
+                <li className="col-span-full">
                   <NowMarker />
                 </li>
               )}
             </ol>
             {!loading && list.length === 0 && (
-              <p className="mt-6 text-center text-xs text-paper-muted/60">Nada este día</p>
+              <p className="self-center text-xs text-paper-muted/60 @5xl:mt-6 @5xl:self-auto @5xl:text-center">
+                Nada este día
+              </p>
             )}
           </section>
         );
@@ -317,58 +325,75 @@ function EpisodeCard({
     minute: "2-digit",
   });
   const style = { "--accent": readableAccent(media.cover.color) ?? undefined } as CSSProperties;
+  // +1 directo solo si es justo el siguiente que te toca ver y ya ha salido.
+  const canMark = aired && entry !== undefined && entry.progress === episode.episode - 1;
+  const unwatched = aired && !watched && entry !== undefined;
 
   return (
-    <Link
-      to="/anime/$id"
-      params={{ id: media.id }}
-      style={style}
-      className={cn(
-        "group flex gap-2 rounded-xl p-1.5 outline-none transition-colors hover:bg-ink-line/50 focus-visible:bg-ink-line/50",
-        watched && "opacity-55",
-      )}
-    >
-      <span
-        className="relative block h-14 w-10 shrink-0 overflow-hidden rounded-md"
-        style={{ backgroundColor: media.cover.color ?? "var(--color-ink-line)" }}
+    <div className="group relative" style={style}>
+      <Link
+        to="/anime/$id"
+        params={{ id: media.id }}
+        className={cn(
+          "flex gap-2 rounded-xl p-1.5 outline-none transition-colors hover:bg-ink-line/50 focus-visible:bg-ink-line/50",
+          watched && "opacity-55",
+          canMark && "pr-10",
+        )}
       >
-        {media.cover.url && (
-          <img src={media.cover.url} alt="" loading="lazy" className="size-full object-cover" />
-        )}
-        {watched && (
-          <span className="absolute inset-0 grid place-items-center bg-ink/60">
-            <Check className="size-5 text-status-completed" strokeWidth={3} />
-          </span>
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-[0.7rem] text-paper-muted tabular-nums">
-          {time}
-          {entry && entry.status !== "watching" && <StatusIcon status={entry.status} size="xs" />}
-        </span>
-        <span className="line-clamp-2 text-xs leading-snug font-bold group-hover:text-[var(--accent)]">
-          {media.title.display}
-        </span>
         <span
-          className={cn(
-            "mt-0.5 block text-[0.7rem] font-bold",
-            aired && !watched && entry
-              ? "text-hanko"
-              : soon
-                ? "text-[var(--accent)]"
-                : "text-paper-muted",
-          )}
+          className="relative block h-14 w-10 shrink-0 overflow-hidden rounded-md"
+          style={{ backgroundColor: media.cover.color ?? "var(--color-ink-line)" }}
         >
-          Ep {episode.episode}
-          {aired && !watched && entry?.status === "watching" && (
-            <span className="ml-1.5">sin ver</span>
+          {media.cover.url && (
+            <img src={media.cover.url} alt="" loading="lazy" className="size-full object-cover" />
           )}
-          {soon && (
-            <span className="ml-1.5 font-normal">en {formatCountdown(episode.airingAt - now)}</span>
+          {watched && (
+            <span className="absolute inset-0 grid place-items-center bg-ink/60">
+              <Check className="size-5 text-status-completed" strokeWidth={3} />
+            </span>
           )}
         </span>
-      </span>
-    </Link>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5 text-[0.7rem] text-paper-muted tabular-nums">
+            {time}
+            {entry && entry.status !== "watching" && <StatusIcon status={entry.status} size="xs" />}
+          </span>
+          <Tooltip label={media.title.display} whenTruncated>
+            <span className="line-clamp-2 text-xs leading-snug font-bold group-hover:text-[var(--accent)]">
+              {media.title.display}
+            </span>
+          </Tooltip>
+          <span
+            className={cn(
+              "mt-0.5 block text-[0.7rem] font-bold",
+              unwatched ? "text-hanko" : soon ? "text-[var(--accent)]" : "text-paper-muted",
+            )}
+          >
+            Ep {episode.episode}
+            {unwatched && <span className="ml-1.5">sin ver</span>}
+            {soon && (
+              <span className="ml-1.5 font-normal">
+                en {formatCountdown(episode.airingAt - now)}
+              </span>
+            )}
+          </span>
+        </span>
+      </Link>
+      {canMark && entry && (
+        <Tooltip label={`Visto el episodio ${episode.episode}`}>
+          <motion.button
+            type="button"
+            aria-label={`Marcar como visto el episodio ${episode.episode} de ${media.title.display}`}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.85 }}
+            onClick={() => changeProgress(media, 1, entry)}
+            className="absolute top-1/2 right-1.5 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-[var(--accent)] text-ink opacity-70 shadow-md shadow-black/40 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+          >
+            <Plus className="size-3.5" strokeWidth={3} />
+          </motion.button>
+        </Tooltip>
+      )}
+    </div>
   );
 }
 
@@ -404,13 +429,15 @@ function FreshCard({ entry, now }: { entry: LibraryEntry; now: number }) {
         <p className="text-xs font-bold text-hanko">
           {pending === 1 ? "1 episodio nuevo" : `${pending} episodios nuevos`}
         </p>
-        <Link
-          to="/anime/$id"
-          params={{ id: media.id }}
-          className="line-clamp-1 text-sm font-bold hover:text-[var(--accent)]"
-        >
-          {media.title.display}
-        </Link>
+        <Tooltip label={media.title.display} whenTruncated>
+          <Link
+            to="/anime/$id"
+            params={{ id: media.id }}
+            className="line-clamp-1 text-sm font-bold hover:text-[var(--accent)]"
+          >
+            {media.title.display}
+          </Link>
+        </Tooltip>
         <p className="text-xs text-paper-muted">
           Vas por el {entry.progress}. Salió el {latest}
           {lastAired && lastAired < now ? `, ${formatAgo(now - lastAired)}` : ""}.

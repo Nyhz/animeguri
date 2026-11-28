@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { LibraryEntry } from "@/domain/library";
 import type { MediaSummary } from "@/domain/media";
 import { cn } from "@/lib/cn";
@@ -21,7 +21,8 @@ export function airedEpisodes(media: MediaSummary): number {
 /**
  * La serie como un rollo de película: un fotograma por episodio. Pulsar un fotograma marca como
  * vistos todos hasta él (pulsar el último visto lo desmarca). Al pasar el ratón se previsualiza
- * hasta dónde quedaría marcado.
+ * hasta dónde quedaría marcado. Los episodios aún no emitidos no se pueden marcar, y el rollo
+ * arranca desplazado hasta el siguiente episodio por ver.
  */
 export function EpisodeFilm({
   media,
@@ -32,7 +33,18 @@ export function EpisodeFilm({
 }) {
   const now = useNow(30_000);
   const [hover, setHover] = useState<number | null>(null);
+  const reel = useRef<HTMLDivElement>(null);
   const progress = entry?.progress ?? 0;
+  const startAt = useRef(progress + 1);
+
+  // Al abrir la ficha, el rollo se centra en el siguiente episodio por ver (en series largas
+  // quedaría fuera de la vista). Solo al montar: marcar episodios no debe mover el rollo.
+  useEffect(() => {
+    const container = reel.current;
+    const frame = container?.querySelector<HTMLElement>(`[data-episode="${startAt.current}"]`);
+    if (!container || !frame) return;
+    container.scrollLeft = frame.offsetLeft - container.clientWidth / 2 + frame.offsetWidth / 2;
+  }, []);
   const aired = airedEpisodes(media);
   const total = media.episodes ?? Math.max(aired + (media.nextAiring ? 1 : 0), progress);
   if (total <= 0) return null;
@@ -48,6 +60,7 @@ export function EpisodeFilm({
           : "Pulsa un episodio para marcar hasta ahí.";
 
   function setTo(episode: number) {
+    if (episode > aired && episode > progress) return;
     const target = episode === progress ? episode - 1 : episode;
     changeProgress(media, target - progress, entry);
   }
@@ -66,7 +79,7 @@ export function EpisodeFilm({
           />
         </div>
         <p className="mt-2 text-sm text-paper-muted">
-          {progress} de {total} vistos. Usa el contador de arriba o las teclas + y −.
+          {progress} de {total} vistos. Usa el contador de arriba.
         </p>
       </section>
     );
@@ -78,6 +91,7 @@ export function EpisodeFilm({
       <SectionTitle kanji="話" title="Episodios" hint={hint} />
       {/* biome-ignore lint/a11y/noStaticElementInteractions: solo limpia la previsualización del hover */}
       <div
+        ref={reel}
         className="relative overflow-x-auto rounded-2xl bg-ink-deep px-4 py-5 shadow-inner shadow-black/60"
         onMouseLeave={() => setHover(null)}
       >
@@ -91,6 +105,7 @@ export function EpisodeFilm({
             const inPreview = hover !== null && episode <= preview;
             const isAired = episode <= aired;
             const isNext = media.nextAiring?.episode === episode;
+            const locked = !isAired && !watched;
             const label = watched
               ? episode === progress
                 ? `Episodio ${episode}. Pulsa para desmarcarlo`
@@ -105,17 +120,19 @@ export function EpisodeFilm({
                 <Tooltip label={label}>
                   <motion.button
                     type="button"
+                    data-episode={episode}
                     aria-label={label}
                     aria-pressed={watched}
-                    onMouseEnter={() => setHover(episode)}
-                    onFocus={() => setHover(episode)}
+                    aria-disabled={locked || undefined}
+                    onMouseEnter={() => setHover(locked ? null : episode)}
+                    onFocus={() => setHover(locked ? null : episode)}
                     onClick={() => setTo(episode)}
-                    whileHover={{ y: -3 }}
-                    whileTap={{ scale: 0.88 }}
+                    whileHover={locked ? undefined : { y: -3 }}
+                    whileTap={locked ? undefined : { scale: 0.88 }}
                     animate={watched ? { scale: [1, 1.12, 1] } : { scale: 1 }}
                     transition={{ type: "spring", stiffness: 500, damping: 22 }}
                     className={cn(
-                      "relative grid h-14 w-11 place-items-center rounded-md text-xs font-bold transition-colors",
+                      "relative grid h-14 w-11 place-items-center rounded-md text-xs font-bold transition-colors aria-disabled:cursor-default",
                       watched && !hover
                         ? "bg-[var(--accent)] text-ink"
                         : inPreview

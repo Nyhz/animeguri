@@ -21,10 +21,10 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { GripHorizontal, Plus, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { type CSSProperties, useMemo, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { usePageTitle } from "@/app/history";
 import type { LibraryEntry } from "@/domain/library";
 import { type ListStatus, STATUS_LABEL, STATUS_SEAL } from "@/domain/status";
@@ -160,8 +160,8 @@ export function BoardPage() {
                 gridTemplateColumns: order
                   .map((status) =>
                     library.isPending || (columns.get(status)?.length ?? 0) > 0
-                      ? "minmax(16rem, 1fr)"
-                      : "minmax(13rem, 0.6fr)",
+                      ? "minmax(13rem, 1fr)"
+                      : "minmax(10rem, 0.6fr)",
                   )
                   .join(" "),
               }}
@@ -248,7 +248,7 @@ function Column({ status, entries, loading, draggingCard }: ColumnProps) {
           ref={setActivatorNodeRef}
           {...attributes}
           {...listeners}
-          className="group/header relative flex cursor-grab items-center gap-3 px-3.5 pt-3.5 pb-3 outline-none active:cursor-grabbing"
+          className="group/header relative flex cursor-grab items-center gap-2.5 rounded-t-xl px-3.5 pt-3.5 pb-3 outline-none focus-visible:ring-2 focus-visible:ring-[var(--col)] focus-visible:ring-inset active:cursor-grabbing"
         >
           <StatusIcon status={status} size="sm" />
           <h2 className="font-display truncate text-base whitespace-nowrap">
@@ -257,7 +257,8 @@ function Column({ status, entries, loading, draggingCard }: ColumnProps) {
           <span className="text-sm text-paper-muted tabular-nums">
             {loading ? "" : entries.length}
           </span>
-          <GripHorizontal className="ml-auto size-4 text-paper-muted opacity-0 transition-opacity group-hover/header:opacity-100" />
+          {/* El asa no ocupa sitio: así el nombre de la columna no se recorta. */}
+          <GripHorizontal className="absolute right-3.5 size-4 text-paper-muted opacity-0 transition-opacity group-hover/header:opacity-100" />
         </header>
       </Tooltip>
 
@@ -321,18 +322,39 @@ function ColumnShell({
   );
 }
 
+/** Tarjeta arrastrable. Un clic (sin arrastrar) en cualquier parte abre la ficha. */
 function DraggableCard({ entry }: { entry: LibraryEntry }) {
+  const navigate = useNavigate();
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({
     id: `card-${entry.mediaId}`,
     data: { type: "card", entry } satisfies DragData,
   });
+  // Si el gesto acabó en arrastre, el clic que lo cierra no abre la ficha.
+  const dragged = useRef(false);
+  useEffect(() => {
+    if (isDragging) dragged.current = true;
+  }, [isDragging]);
+
   return (
     <EntryContextMenu media={entry.media} entry={entry}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: `attributes` de dnd-kit aporta role="button" y tabIndex */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: con teclado se abre desde el enlace del título; Enter/Espacio arrastran */}
       <div
         ref={setNodeRef}
         {...listeners}
         {...attributes}
-        className={cn("touch-none rounded-xl outline-none", isDragging && "opacity-25")}
+        onPointerDown={(e) => {
+          dragged.current = false;
+          listeners?.onPointerDown?.(e);
+        }}
+        onClick={(e) => {
+          if (dragged.current || (e.target as HTMLElement).closest("a, button")) return;
+          void navigate({ to: "/anime/$id", params: { id: entry.mediaId } });
+        }}
+        className={cn(
+          "cursor-pointer touch-none rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-paper focus-visible:ring-offset-2 focus-visible:ring-offset-ink",
+          isDragging && "opacity-25",
+        )}
       >
         <BoardCard entry={entry} />
       </div>
@@ -352,7 +374,7 @@ function BoardCard({ entry, overlay }: { entry: LibraryEntry; overlay?: boolean 
         "group relative flex gap-3 overflow-hidden rounded-xl bg-ink-raised p-2 ring-1 ring-white/5",
         overlay
           ? "w-64 rotate-3 scale-105 shadow-2xl shadow-black/70 ring-2 ring-[var(--accent)]"
-          : "hover:ring-[var(--accent)]/60 group-focus-visible:ring-2",
+          : "hover:ring-[var(--accent)]/60",
       )}
       style={{ "--accent": accent ?? undefined } as CSSProperties}
     >
@@ -373,14 +395,16 @@ function BoardCard({ entry, overlay }: { entry: LibraryEntry; overlay?: boolean 
         <CompletionStamp mediaId={media.id} size="sm" />
       </span>
       <span className="relative flex min-w-0 flex-1 flex-col justify-between py-0.5">
-        <Link
-          to="/anime/$id"
-          params={{ id: media.id }}
-          className="line-clamp-2 text-[0.8rem] leading-snug font-bold hover:text-[var(--accent)]"
-          onClick={(e) => overlay && e.preventDefault()}
-        >
-          {media.title.display}
-        </Link>
+        <Tooltip label={media.title.display} whenTruncated>
+          <Link
+            to="/anime/$id"
+            params={{ id: media.id }}
+            className="line-clamp-2 text-[0.8rem] leading-snug font-bold hover:text-[var(--accent)]"
+            onClick={(e) => overlay && e.preventDefault()}
+          >
+            {media.title.display}
+          </Link>
+        </Tooltip>
         <span>
           <span className="mb-1.5 flex items-center justify-between text-[0.7rem] text-paper-muted tabular-nums">
             Ep {entry.progress} de {media.episodes ?? "?"}

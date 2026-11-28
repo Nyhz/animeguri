@@ -1,7 +1,7 @@
-import { useParams } from "@tanstack/react-router";
+import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { LayoutGrid, Rows3, Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { type CSSProperties, useMemo, useState } from "react";
+import { type CSSProperties, useMemo } from "react";
 import { usePageTitle } from "@/app/history";
 import { isListStatus, type ListStatus, STATUS_LABEL, STATUS_SEAL } from "@/domain/status";
 import { PALETTE_SHORTCUT, setPaletteOpen } from "@/features/search/palette-store";
@@ -45,8 +45,31 @@ function StatusView({ status }: { status: ListStatus }) {
   const session = useSession();
   const library = useLibrary();
   const view = libraryViewMode.use();
-  const [filter, setFilter] = useState("");
   const now = useNow();
+  // Texto y filtros en la URL: al volver de una ficha siguen como estaban.
+  const search = useSearch({ from: "/list/$status" });
+  const navigate = useNavigate({ from: "/list/$status" });
+  const filter = search.q ?? "";
+  const filters = useMemo<LibraryFilters>(
+    () => ({
+      airing: search.airing === true,
+      unwatched: search.unwatched === true,
+      format: search.format ?? "all",
+    }),
+    [search.airing, search.unwatched, search.format],
+  );
+  const setFilter = (q: string) =>
+    void navigate({ search: (prev) => ({ ...prev, q: q || undefined }), replace: true });
+  const setFilters = (f: LibraryFilters) =>
+    void navigate({
+      search: (prev) => ({
+        ...prev,
+        airing: f.airing || undefined,
+        unwatched: f.unwatched || undefined,
+        format: f.format === "all" ? undefined : f.format,
+      }),
+      replace: true,
+    });
 
   const all = useMemo(
     () =>
@@ -56,7 +79,6 @@ function StatusView({ status }: { status: ListStatus }) {
     [library.data, status],
   );
   const sortKey = librarySort.use()[status];
-  const [filters, setFilters] = useState<LibraryFilters>(NO_FILTERS);
   const entries = useMemo(() => {
     const term = filter.trim().toLowerCase();
     const matching = term
@@ -68,7 +90,11 @@ function StatusView({ status }: { status: ListStatus }) {
       : all;
     return sortEntries(filterEntries(matching, filters), sortKey);
   }, [all, filter, filters, sortKey]);
-  const filtered = filter.trim() !== "" || filters !== NO_FILTERS;
+  const filtered =
+    filter.trim() !== "" ||
+    filters.airing !== NO_FILTERS.airing ||
+    filters.unwatched !== NO_FILTERS.unwatched ||
+    filters.format !== NO_FILTERS.format;
 
   const format = session.status === "signed-in" ? session.viewer.scoreFormat : "POINT_10";
   const color = `var(--color-status-${status})`;
@@ -194,10 +220,7 @@ function StatusView({ status }: { status: ListStatus }) {
             {filtered && (
               <button
                 type="button"
-                onClick={() => {
-                  setFilter("");
-                  setFilters(NO_FILTERS);
-                }}
+                onClick={() => void navigate({ search: {}, replace: true })}
                 className="rounded-full border border-ink-line px-3 py-1 text-sm text-paper hover:border-[var(--accent)]"
               >
                 Quitar filtros

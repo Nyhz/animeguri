@@ -5,6 +5,7 @@ import type { MediaSummary } from "@/domain/media";
 import { useEntry } from "@/library/hooks";
 import { ProgressStepper } from "@/library/ui/ProgressStepper";
 import { StatusPicker } from "@/library/ui/StatusPicker";
+import { Tooltip } from "@/ui/Tooltip";
 
 /** Barra compacta que aparece al dejar atrás la cabecera: título y +1 siempre a mano. */
 export function StickyBar({
@@ -47,7 +48,9 @@ export function StickyBar({
                 <img src={media.cover.url} alt="" className="size-full object-cover" />
               )}
             </span>
-            <p className="font-display line-clamp-1 flex-1 text-lg">{media.title.display}</p>
+            <Tooltip label={media.title.display} whenTruncated>
+              <p className="font-display line-clamp-1 flex-1 text-lg">{media.title.display}</p>
+            </Tooltip>
             {entry && <StatusPicker media={media} entry={entry} variant="seal" />}
             <ProgressStepper media={media} entry={entry} size="sm" />
           </motion.div>

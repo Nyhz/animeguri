@@ -1,5 +1,5 @@
 import { Tooltip as RadixTooltip } from "radix-ui";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 interface TooltipProps {
   /** Texto del bocadillo. */
@@ -9,6 +9,8 @@ interface TooltipProps {
   side?: "top" | "right" | "bottom" | "left";
   /** Sin tooltip (p. ej. cuando el nombre ya se ve al lado). */
   disabled?: boolean;
+  /** Solo si el texto del elemento no cabe (recortado con `truncate` o `line-clamp`). */
+  whenTruncated?: boolean;
   children: ReactNode;
 }
 
@@ -16,11 +18,37 @@ interface TooltipProps {
  * Tooltip propio con forma de bocadillo de manga: borde de tinta, cola y el atajo dentro.
  * Usa Radix para la accesibilidad (se abre con foco y con hover, y se cierra con Escape).
  */
-export function Tooltip({ label, shortcut, side = "top", disabled, children }: TooltipProps) {
+export function Tooltip({
+  label,
+  shortcut,
+  side = "top",
+  disabled,
+  whenTruncated,
+  children,
+}: TooltipProps) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
   if (disabled) return children;
+  // Con `whenTruncated`, se mide al ir a abrirse: si el texto cabe, no se abre. (El tipo del ref
+  // es el de Radix; en la práctica es el elemento hijo, sea cual sea.)
+  const controlled = whenTruncated
+    ? {
+        open,
+        onOpenChange: (next: boolean) => {
+          const el = trigger.current;
+          setOpen(
+            next &&
+              el !== null &&
+              (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight),
+          );
+        },
+      }
+    : {};
   return (
-    <RadixTooltip.Root>
-      <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
+    <RadixTooltip.Root {...controlled}>
+      <RadixTooltip.Trigger asChild ref={trigger}>
+        {children}
+      </RadixTooltip.Trigger>
       <RadixTooltip.Portal>
         <RadixTooltip.Content
           side={side}
