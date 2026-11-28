@@ -262,7 +262,7 @@ function Column({ status, entries, loading, draggingCard }: ColumnProps) {
         </header>
       </Tooltip>
 
-      <ul className="relative min-h-24 flex-1 space-y-2 overflow-y-auto px-2.5 pb-3">
+      <ul className="relative min-h-24 flex-1 space-y-2 overflow-y-scroll px-2.5 pb-3 [scrollbar-gutter:stable]">
         {entries.map((entry) => (
           <motion.li
             key={entry.mediaId}

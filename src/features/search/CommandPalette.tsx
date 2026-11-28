@@ -102,7 +102,7 @@ export function CommandPalette() {
         </kbd>
       </div>
 
-      <Command.List className="max-h-[min(60vh,32rem)] overflow-y-auto p-2">
+      <Command.List className="max-h-[min(60vh,32rem)] overflow-y-scroll p-2 [scrollbar-gutter:stable]">
         {searching && search.isError && (
           <p className="px-3 py-6 text-center text-sm text-paper-muted">
             No se ha podido buscar en AniList: {search.error.message}

@@ -70,6 +70,10 @@
    * ensanchan y toman el color de acento. `::-webkit-scrollbar` funciona en WebView2 (Windows)
    * y WebKit (macOS/Linux). Ojo: en Chromium, un elemento con `scrollbar-width` o
    * `scrollbar-color` ignora estas reglas (se usa a propósito para ocultar barras).
+   * Las zonas con scroll usan `overflow-y: scroll` (y `scrollbar-gutter: stable`): el carril de la
+   * barra está siempre reservado, así el contenido no se desplaza cuando la barra aparece o
+   * desaparece. WebKit aún no respeta `scrollbar-gutter` con barras propias; el carril es
+   * transparente, así que sin nada que desplazar no se ve nada.
    */
   ::-webkit-scrollbar {
     width: 12px;

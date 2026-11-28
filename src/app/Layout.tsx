@@ -19,7 +19,7 @@ export function Layout() {
         id={MAIN_SCROLL_ID}
         data-scroll-restoration-id={MAIN_SCROLL_ID}
         layoutScroll
-        className="relative min-w-0 flex-1 overflow-y-auto"
+        className="relative min-w-0 flex-1 overflow-y-scroll [scrollbar-gutter:stable]"
       >
         <TopBar />
         <Outlet />
