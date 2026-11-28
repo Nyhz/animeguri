@@ -173,6 +173,16 @@ export type ScoreFormat =
   /** An integer from 0-100 */
   | 'POINT_100';
 
+export type AiringWeekQueryVariables = Exact<{
+  start: number;
+  end: number;
+  ids?: Array<number | null | undefined> | number | null | undefined;
+  page: number;
+}>;
+
+
+export type AiringWeekQuery = { Page: { pageInfo: { hasNextPage: boolean | null } | null, airingSchedules: Array<{ id: number, episode: number, airingAt: number, media: { isAdult: boolean | null, id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null };
+
 export type CharacterPageQueryVariables = Exact<{
   id: number;
   page: number;
@@ -414,6 +424,60 @@ export const LibraryEntryFieldsFragmentDoc = new TypedDocumentString(`
     airingAt
   }
 }`, {"fragmentName":"LibraryEntryFields"}) as unknown as TypedDocumentString<LibraryEntryFieldsFragment, unknown>;
+export const AiringWeekDocument = new TypedDocumentString(`
+    query AiringWeek($start: Int!, $end: Int!, $ids: [Int], $page: Int!) {
+  Page(page: $page, perPage: 50) {
+    pageInfo {
+      hasNextPage
+    }
+    airingSchedules(
+      airingAt_greater: $start
+      airingAt_lesser: $end
+      mediaId_in: $ids
+      sort: [TIME]
+    ) {
+      id
+      episode
+      airingAt
+      media {
+        isAdult
+        ...MediaSummaryFields
+      }
+    }
+  }
+}
+    fragment MediaSummaryFields on Media {
+  id
+  idMal
+  type
+  title {
+    userPreferred
+    romaji
+    english
+    native
+  }
+  coverImage {
+    extraLarge
+    large
+    color
+  }
+  bannerImage
+  format
+  status
+  episodes
+  season
+  seasonYear
+  averageScore
+  studios(isMain: true) {
+    nodes {
+      name
+    }
+  }
+  nextAiringEpisode {
+    episode
+    airingAt
+  }
+}`) as unknown as TypedDocumentString<AiringWeekQuery, AiringWeekQueryVariables>;
 export const CharacterPageDocument = new TypedDocumentString(`
     query CharacterPage($id: Int!, $page: Int!) {
   Character(id: $id) {

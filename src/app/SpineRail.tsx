@@ -1,10 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
 import { SEASON_KANJI, SEASON_LABEL, seasonOf } from "@/domain/media";
 import { LIST_STATUSES, type ListStatus, STATUS_LABEL, STATUS_SEAL } from "@/domain/status";
 import { cn } from "@/lib/cn";
-import { useStatusCounts } from "@/library/hooks";
+import { useFreshCount, useStatusCounts } from "@/library/hooks";
 import { Tooltip } from "@/ui/Tooltip";
 import { AccountButton } from "./AccountButton";
 
@@ -15,6 +15,7 @@ import { AccountButton } from "./AccountButton";
 export function SpineRail() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const counts = useStatusCounts();
+  const fresh = useFreshCount();
   const { season, year } = seasonOf(new Date());
 
   return (
@@ -38,6 +39,14 @@ export function SpineRail() {
           label={`Temporada: ${SEASON_LABEL[season]} ${year}`}
           color="var(--color-sakura)"
           glyph={SEASON_KANJI[season]}
+        />
+        <Spine
+          to="/calendar"
+          active={pathname === "/calendar"}
+          label={fresh ? `Calendario: ${fresh} con episodios nuevos` : "Calendario"}
+          color="var(--color-sakura)"
+          glyph="暦"
+          badge={fresh}
         />
       </div>
 
@@ -96,16 +105,18 @@ function StatusSpine({
 }
 
 interface SpineProps {
-  to: "/" | "/board" | "/list/$status";
+  to: "/" | "/board" | "/calendar" | "/list/$status";
   params?: { status: ListStatus };
   active: boolean;
   label: string;
   color: string;
   glyph: ReactNode;
   count?: number | undefined;
+  /** Aviso rojo (p. ej. anime con episodios nuevos). */
+  badge?: number | undefined;
 }
 
-function Spine({ to, params, active, label, color, glyph, count }: SpineProps) {
+function Spine({ to, params, active, label, color, glyph, count, badge }: SpineProps) {
   return (
     <Tooltip label={count !== undefined ? `${label}: ${count}` : label} side="right">
       <Link
@@ -141,6 +152,20 @@ function Spine({ to, params, active, label, color, glyph, count }: SpineProps) {
           >
             {glyph}
           </span>
+          <AnimatePresence>
+            {badge ? (
+              <motion.span
+                key="badge"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                exit={{ scale: 0 }}
+                transition={{ type: "spring", stiffness: 600, damping: 20 }}
+                className="absolute top-1.5 right-2 grid min-w-5 place-items-center rounded-full bg-hanko px-1 text-[0.65rem] font-bold text-white"
+              >
+                {badge}
+              </motion.span>
+            ) : null}
+          </AnimatePresence>
           {count !== undefined && (
             <span
               className={cn(

@@ -4,6 +4,7 @@ import type { LibraryEntry } from "@/domain/library";
 import { LIST_STATUSES, type ListStatus } from "@/domain/status";
 import type { ListProvider } from "@/providers/types";
 import { libraryKey, useSession } from "./session";
+import { unwatchedCount } from "./sort";
 
 export function libraryQuery(provider: ListProvider, viewerId: number) {
   return queryOptions({
@@ -59,4 +60,13 @@ function statusMap(entries: LibraryEntry[]): Map<number, ListStatus> {
 
 export function useStatusMap(): Map<number, ListStatus> | undefined {
   return useLibrarySelect(statusMap).data;
+}
+
+/** Cuántos anime que estás viendo tienen episodios emitidos sin ver (aviso del calendario). */
+function freshCount(entries: LibraryEntry[]): number {
+  return entries.filter((e) => e.status === "watching" && unwatchedCount(e) > 0).length;
+}
+
+export function useFreshCount(): number {
+  return useLibrarySelect(freshCount).data ?? 0;
 }

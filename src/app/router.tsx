@@ -1,4 +1,5 @@
 import { createRootRoute, createRoute, createRouter, notFound } from "@tanstack/react-router";
+import { CalendarPage } from "@/features/calendar/CalendarPage";
 import { HomePage } from "@/features/home/HomePage";
 import { BoardPage } from "@/features/library/BoardPage";
 import { StatusPage } from "@/features/library/StatusPage";
@@ -40,6 +41,12 @@ const statusRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/list/$status",
   component: StatusPage,
+});
+
+const calendarRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/calendar",
+  component: CalendarPage,
 });
 
 const boardRoute = createRoute({
@@ -103,6 +110,7 @@ const routeTree = rootRoute.addChildren([
   homeRoute,
   statusRoute,
   boardRoute,
+  calendarRoute,
   mediaRoute,
   mediaCharactersRoute,
   mediaStaffRoute,
