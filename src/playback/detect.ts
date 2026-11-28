@@ -5,6 +5,13 @@ import type { PlaybackSignal, PlaybackSnapshot } from "./types";
 
 /** Parte pura de la detección (sin estado ni efectos), para poder probarla. */
 
+const PLAYER_APPS = /stremio|vlc|mpv|mpc-hc|mpc-be|potplayer|kodi|jellyfin|plex/i;
+
+/** Apps que son reproductores (en los controles multimedia, el navegador sale como "Brave", "Chrome"…). */
+export function isPlayerApp(app: string): boolean {
+  return PLAYER_APPS.test(app);
+}
+
 export type PlaybackSource = "smtc" | "vlc" | "window" | "stremio";
 
 /** Algo que suena pero no está en tu lista: se ofrece buscarlo. */
@@ -50,8 +57,15 @@ export function detect(snapshot: PlaybackSnapshot, entries: readonly LibraryEntr
     // A igual parecido, gana la lectura que trae número de episodio.
     const rank = (m: NonNullable<typeof match>) => m.score + (m.episode !== null ? 0.01 : 0);
     if (match && (!best?.match || rank(match) > rank(best.match))) best = { match, candidate };
-    // Algo con pinta de episodio que no está en la lista (solo de fuentes de reproducción).
-    if (!match && !unknown && parsed.episode !== null && candidate.source !== "window") {
+    // Algo con pinta de episodio que no está en la lista: solo si viene de un reproductor (no de
+    // un vídeo cualquiera del navegador, como YouTube).
+    if (
+      !match &&
+      !unknown &&
+      parsed.episode !== null &&
+      candidate.source !== "window" &&
+      isPlayerApp(candidate.signal.app)
+    ) {
       unknown = { title: parsed.title, episode: parsed.episode };
     }
   }

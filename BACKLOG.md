@@ -16,9 +16,16 @@ VLC ni Discord, así que nada de eso se ha podido probar de verdad.
 - Verificado: tests, compilación para Windows, y en WebKit con una reproducción simulada en modo
   demo (`localStorage["animeguri:fake-playback"]`): detección, "Viendo ahora" y marcado al 85 %.
 
+## Informe real de Windows (2026-11-28)
+
+- **Stremio 5 (`stremio-shell-ng.exe`) publica en SMTC** el título con temporada y episodio
+  ("The Apothecary Diaries S01E01 Maomao") y la posición y duración exactas. Es la fuente buena.
+- El título de su ventana es solo "Stremio"; el servidor local devuelve `{}` (Real-Debrid).
+- Casos añadidos a los tests (`parse.test.ts`, `detect.test.ts`).
+
 ## Siguiente paso
 
-1. Que el usuario ejecute la app en Windows, abra Ajustes → Reproducción → Diagnóstico mientras ve
+1. (Hecho: informe recibido.) Que el usuario ejecute la app en Windows, abra Ajustes → Reproducción → Diagnóstico mientras ve
    algo en Stremio y mande el informe ("Copiar informe"). Con eso: ajustar qué fuente se usa y el
    parser a los títulos reales de Stremio.
 2. Que cree la aplicación de Discord y pruebe "Probar" en Ajustes → Discord.

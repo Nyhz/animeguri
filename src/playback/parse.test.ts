@@ -20,6 +20,9 @@ describe("parseEpisodeTitle", () => {
     ["Dandadan 12", "Dandadan", 12, null],
     ["C:\\Anime\\Bocchi the Rock! - 03.mp4", "Bocchi the Rock!", 3, null],
     ["Frieren - S2E3 - El viaje sigue", "Frieren", 3, 2],
+    // Formato real de Stremio 5 en los controles multimedia de Windows (informe del 2026-11-28).
+    ["The Apothecary Diaries S01E01 Maomao", "The Apothecary Diaries", 1, 1],
+    ["The Apothecary Diaries S02E05 The Jade Pavilion", "The Apothecary Diaries", 5, 2],
   ])("%s", (raw, title, episode, season) => {
     expect(parseEpisodeTitle(raw)).toEqual({ title, episode, season });
   });

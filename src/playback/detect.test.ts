@@ -97,3 +97,81 @@ describe("detect", () => {
     expect(unknown).toEqual({ title: "Dandadan", episode: 3 });
   });
 });
+
+describe("informe real de Windows (Stremio 5 + YouTube en Brave)", () => {
+  const apothecary = (id: number, display: string, english: string, episodes: number) =>
+    entryFixture({
+      mediaId: id,
+      media: mediaFixture({
+        id,
+        title: { display, romaji: display, english, native: null },
+        episodes,
+      }),
+    });
+  const library = [
+    apothecary(1, "Kusuriya no Hitorigoto", "The Apothecary Diaries", 24),
+    apothecary(2, "Kusuriya no Hitorigoto 2nd Season", "The Apothecary Diaries Season 2", 24),
+    apothecary(3, "Kusuriya no Hitorigoto 3rd Season", "The Apothecary Diaries Season 3", 12),
+  ];
+  const report = snapshot({
+    mediaSessions: {
+      ...empty,
+      items: [
+        signal("¡INSPECCIONAMOS LA CASA DE JONATAN ARMENGOL!", {
+          app: "Brave",
+          subtitle: "Hausum",
+          positionMs: 716_203,
+          durationMs: 2_214_601,
+        }),
+        signal("The Apothecary Diaries S01E01 Maomao", {
+          app: "stremio-shell-ng.exe",
+          positionMs: 15_015,
+          durationMs: 1_372_000,
+        }),
+      ],
+    },
+    windows: {
+      ...empty,
+      items: [signal("Stremio", { app: "stremio-shell-ng.exe", playing: null })],
+    },
+  });
+
+  it("reconoce el episodio de Stremio e ignora el vídeo de YouTube", () => {
+    const { best, unknown } = detect(report, library);
+    expect(best?.match.entry.mediaId).toBe(1);
+    expect(best?.match.episode).toBe(1);
+    expect(best?.candidate.signal.durationMs).toBe(1_372_000);
+    expect(unknown).toBeNull();
+  });
+
+  it("la temporada de Stremio elige la entrada de AniList correcta", () => {
+    const s2 = snapshot({
+      mediaSessions: {
+        ...empty,
+        items: [
+          signal("The Apothecary Diaries S02E05 The Jade Pavilion", {
+            app: "stremio-shell-ng.exe",
+          }),
+        ],
+      },
+    });
+    expect(detect(s2, library).best?.match.entry.mediaId).toBe(2);
+  });
+
+  it("lo desconocido solo se ofrece si viene de un reproductor, no del navegador", () => {
+    const yt = snapshot({
+      mediaSessions: {
+        ...empty,
+        items: [signal("Some Show - Episode 4 reaction", { app: "Brave" })],
+      },
+    });
+    expect(detect(yt, library).unknown).toBeNull();
+    const player = snapshot({
+      mediaSessions: {
+        ...empty,
+        items: [signal("Dandadan S01E03 Title", { app: "stremio-shell-ng.exe" })],
+      },
+    });
+    expect(detect(player, library).unknown).toEqual({ title: "Dandadan", episode: 3 });
+  });
+});
