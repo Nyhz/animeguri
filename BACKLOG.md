@@ -2,15 +2,21 @@
 
 ## Dónde estamos
 
-**Fase 0 (Cimientos) terminada el 2026-11-28**, pendiente de confirmación para empezar la fase 1.
+**Fase 1 (Catálogo) terminada el 2026-11-28** en la rama `fase-1-catalogo`, pendiente de
+confirmación para empezar la fase 2. La fase 0 está en la misma rama (sin fusionar a `main`).
 
-- `pnpm check` pasa (typecheck, Biome y 29 tests).
-- `pnpm app` abre la ventana. La pantalla de temporada carga datos reales de AniList y las páginas
-  de cada lista muestran un estado vacío hasta que haya login (fase 2).
+- Paleta `⌘K` / `Ctrl+K` (y `/`) con búsqueda en vivo, navegación con teclado y "vistos hace poco".
+- Ficha de anime: hero con banner y color de portada, datos, etiquetas (spoilers ocultos), relaciones,
+  personajes con actor de voz por idioma, staff, recomendaciones, dónde verlo y cuenta atrás.
+- Reparto y staff completos paginados; fichas de personaje y de actor/staff.
+- Peticiones: 1 por ficha, 1 por búsqueda (con debounce de 250 ms) y 1 por página de personaje/staff.
+- Verificado con capturas en Chromium headless (incluida la paleta, con teclado simulado). La
+  transición portada → ficha (Motion `layoutId`) **no se ha podido ver en movimiento**: revisarla
+  a mano en la app.
 
 ## Siguiente paso
 
-Fase 1 (Catálogo): empezar por la paleta `⌘K` y la ficha de anime.
+Fase 2 (Cuenta y biblioteca): servidor de loopback OAuth en Rust y login con AniList.
 
 ## Pendiente de confirmar
 

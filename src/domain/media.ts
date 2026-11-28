@@ -8,7 +8,20 @@ export interface MediaRef {
   idMal: number | null;
 }
 
-export type MediaFormat = "TV" | "TV_SHORT" | "MOVIE" | "SPECIAL" | "OVA" | "ONA" | "MUSIC";
+export type MediaType = "ANIME" | "MANGA";
+
+/** Formatos de anime, más los de manga para mostrar relaciones (obra original, adaptaciones). */
+export type MediaFormat =
+  | "TV"
+  | "TV_SHORT"
+  | "MOVIE"
+  | "SPECIAL"
+  | "OVA"
+  | "ONA"
+  | "MUSIC"
+  | "MANGA"
+  | "NOVEL"
+  | "ONE_SHOT";
 
 export type MediaStatus = "FINISHED" | "RELEASING" | "NOT_YET_RELEASED" | "CANCELLED" | "HIATUS";
 
@@ -24,6 +37,8 @@ export interface MediaTitle {
 
 /** Datos de un anime suficientes para pintar una tarjeta. */
 export interface MediaSummary extends MediaRef {
+  /** Solo los anime tienen ficha propia y pueden ir a la lista; los manga aparecen en relaciones. */
+  type: MediaType;
   title: MediaTitle;
   cover: { url: string | null; color: string | null };
   bannerUrl: string | null;
@@ -75,4 +90,33 @@ export const FORMAT_LABEL: Record<MediaFormat, string> = {
   OVA: "OVA",
   ONA: "ONA",
   MUSIC: "Música",
+  MANGA: "Manga",
+  NOVEL: "Novela ligera",
+  ONE_SHOT: "One shot",
 };
+
+export const MEDIA_STATUS_LABEL: Record<MediaStatus, string> = {
+  FINISHED: "Finalizado",
+  RELEASING: "En emisión",
+  NOT_YET_RELEASED: "Próximamente",
+  CANCELLED: "Cancelado",
+  HIATUS: "En pausa",
+};
+
+const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+/** Cumpleaños sin año: "3 oct", o solo "oct" si no se sabe el día. */
+export function formatBirthday(month: number | null, day: number | null): string | null {
+  const name = month ? MONTHS[month - 1] : undefined;
+  if (!name) return null;
+  return day ? `${day} ${name}` : name;
+}
+
+/** "3 oct 2026", "oct 2026" o "2026", según lo que se sepa de la fecha. */
+export function formatFuzzyDate(date: FuzzyDate | null): string | null {
+  if (!date) return null;
+  const month = date.month ? MONTHS[date.month - 1] : undefined;
+  if (month && date.day) return `${date.day} ${month} ${date.year}`;
+  if (month) return `${month} ${date.year}`;
+  return String(date.year);
+}

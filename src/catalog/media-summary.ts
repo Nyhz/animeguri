@@ -1,4 +1,4 @@
-import type { MediaFormat, MediaStatus, MediaSummary, Season } from "@/domain/media";
+import type { FuzzyDate, MediaFormat, MediaStatus, MediaSummary, Season } from "@/domain/media";
 import { graphql } from "@/graphql/generated";
 import type { MediaSummaryFieldsFragment } from "@/graphql/generated/graphql";
 
@@ -7,6 +7,7 @@ export const MediaSummaryFields = graphql(`
   fragment MediaSummaryFields on Media {
     id
     idMal
+    type
     title {
       userPreferred
       romaji
@@ -37,7 +38,7 @@ export const MediaSummaryFields = graphql(`
   }
 `);
 
-const ANIME_FORMATS = new Set<string>([
+const KNOWN_FORMATS = new Set<string>([
   "TV",
   "TV_SHORT",
   "MOVIE",
@@ -45,14 +46,18 @@ const ANIME_FORMATS = new Set<string>([
   "OVA",
   "ONA",
   "MUSIC",
+  "MANGA",
+  "NOVEL",
+  "ONE_SHOT",
 ]);
 
 export function toMediaSummary(m: MediaSummaryFieldsFragment): MediaSummary {
   const title = m.title;
-  const format = m.format && ANIME_FORMATS.has(m.format) ? (m.format as MediaFormat) : null;
+  const format = m.format && KNOWN_FORMATS.has(m.format) ? (m.format as MediaFormat) : null;
   return {
     id: m.id,
     idMal: m.idMal ?? null,
+    type: m.type === "MANGA" ? "MANGA" : "ANIME",
     title: {
       display: title?.userPreferred ?? title?.romaji ?? title?.english ?? `#${m.id}`,
       romaji: title?.romaji ?? null,
@@ -78,4 +83,12 @@ export function toMediaSummary(m: MediaSummaryFieldsFragment): MediaSummary {
         }
       : null,
   };
+}
+
+/** Convierte un `FuzzyDate` de AniList (todo opcional) en el del dominio, o `null` sin año. */
+export function toFuzzyDate(
+  d: { year?: number | null; month?: number | null; day?: number | null } | null | undefined,
+): FuzzyDate | null {
+  if (!d?.year) return null;
+  return { year: d.year, month: d.month ?? null, day: d.day ?? null };
 }

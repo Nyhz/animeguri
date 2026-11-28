@@ -13,3 +13,8 @@
 | 2026-11-28 | Proyecto de un solo paquete (no monorepo)                                         | Solo hay una app; se puede partir más adelante si hace falta                                          |
 | 2026-11-28 | La app se llama Animeguri (`dev.nyhz.animeguri`) | Elegido por el usuario |
 | 2026-11-28 | El Client Secret de AniList no se guarda en el repo ni en la app | El implicit grant solo necesita el Client ID; un secreto embebido en una app de escritorio no es secreto |
+| 2026-11-28 | Sin precarga al pasar el ratón por los enlaces | Con 30 peticiones/min, precargar fichas al pasar por encima agotaría el cupo |
+| 2026-11-28 | Actores de voz de todos los idiomas en la misma petición y filtro en cliente | Cambiar de idioma no cuesta peticiones; el idioma elegido se recuerda |
+| 2026-11-28 | Papeles de un actor por popularidad y agrupados por personaje | Lo que se busca es "qué más ha hecho" y un personaje con 3 temporadas no debe salir 3 veces |
+| 2026-11-28 | Descripciones de AniList con un parser propio, sin `innerHTML` | Mezclan HTML, markdown y spoilers `~!…!~`; así no hay riesgo de inyección y los spoilers se revelan al pulsar |
+| 2026-11-28 | Manga y novelas solo aparecen como relación, sin ficha propia | La app es de anime; se muestran para que se vea la obra original |

@@ -18,13 +18,13 @@ inicio muestra datos reales de AniList (anime en emisión esta temporada).
 
 ## Fase 1 — Catálogo
 
-- [ ] Paleta `⌘K` con búsqueda en vivo (debounce, caché, navegación con teclado)
-- [ ] Ficha de anime: hero con banner y color, datos, géneros, estudios, emisión con cuenta atrás
-- [ ] Relaciones (precuela, secuela, spin-off…) navegables
-- [ ] Personajes con actores de voz (idioma seleccionable) y staff
-- [ ] Recomendaciones
-- [ ] Transición compartida portada → hero
-- [ ] Páginas de personaje y de actor/staff
+- [x] Paleta `⌘K` con búsqueda en vivo (debounce, caché, navegación con teclado)
+- [x] Ficha de anime: hero con banner y color, datos, géneros, estudios, emisión con cuenta atrás
+- [x] Relaciones (precuela, secuela, spin-off…) navegables
+- [x] Personajes con actores de voz (idioma seleccionable) y staff
+- [x] Recomendaciones
+- [x] Transición compartida portada → hero
+- [x] Páginas de personaje y de actor/staff
 
 **Hecho cuando:** se puede buscar cualquier anime y navegar ficha → secuela → personaje → actor
 sin recargas visibles y sin superar el rate limit en un uso normal.

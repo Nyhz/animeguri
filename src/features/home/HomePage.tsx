@@ -2,9 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { seasonQuery } from "@/catalog/season";
 import { SEASON_KANJI, SEASON_LABEL, seasonOf } from "@/domain/media";
 import { useNow } from "@/lib/use-now";
-import { MediaCard, MediaCardSkeleton } from "@/ui/MediaCard";
-
-const GRID = "grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-x-5 gap-y-8";
+import { MEDIA_GRID as GRID, MediaCard, MediaCardSkeleton } from "@/ui/MediaCard";
 
 export function HomePage() {
   const { season, year } = seasonOf(new Date());

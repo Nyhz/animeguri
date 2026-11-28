@@ -19,7 +19,9 @@ createRoot(root).render(
         persister,
         maxAge: PERSIST_MAX_AGE,
         // Solo se persiste el catálogo; la lista del usuario tendrá su propio almacenamiento.
-        dehydrateOptions: { shouldDehydrateQuery: (q) => q.queryKey[0] === "catalog" },
+        dehydrateOptions: {
+          shouldDehydrateQuery: (q) => q.queryKey[0] === "catalog" && q.state.status === "success",
+        },
       }}
     >
       <MotionConfig reducedMotion="user">

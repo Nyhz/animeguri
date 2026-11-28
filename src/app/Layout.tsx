@@ -1,12 +1,17 @@
 import { Link, Outlet } from "@tanstack/react-router";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Search } from "lucide-react";
+import { motion } from "motion/react";
 import { LIST_STATUSES, STATUS_LABEL } from "@/domain/status";
+import { CommandPalette, usePaletteShortcut } from "@/features/search/CommandPalette";
+import { PALETTE_SHORTCUT, setPaletteOpen } from "@/features/search/palette-store";
+import { MAIN_SCROLL_ID } from "./constants";
 
 const NAV_ITEM =
   "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-paper-muted transition-colors hover:bg-ink-raised hover:text-paper";
 const NAV_ACTIVE = "bg-ink-raised text-paper";
 
 export function Layout() {
+  usePaletteShortcut();
   return (
     <div className="flex h-full">
       <aside className="flex w-60 shrink-0 flex-col border-r border-ink-line bg-ink">
@@ -15,6 +20,13 @@ export function Layout() {
         <p className="px-6 pb-6 text-lg font-black tracking-tight">Animeguri</p>
 
         <nav className="flex flex-col gap-0.5 px-3">
+          <button type="button" onClick={() => setPaletteOpen(true)} className={NAV_ITEM}>
+            <Search className="size-4" aria-hidden />
+            Buscar
+            <kbd className="ml-auto rounded border border-ink-line px-1.5 text-[0.7rem]">
+              {PALETTE_SHORTCUT}
+            </kbd>
+          </button>
           <Link
             to="/"
             className={NAV_ITEM}
@@ -51,10 +63,17 @@ export function Layout() {
         </div>
       </aside>
 
-      <main className="relative min-w-0 flex-1 overflow-y-auto">
-        <div data-tauri-drag-region className="absolute inset-x-0 top-0 h-11" />
+      {/* `layoutScroll` para que la transición portada → ficha mida bien dentro del scroll. */}
+      <motion.main
+        id={MAIN_SCROLL_ID}
+        data-scroll-restoration-id={MAIN_SCROLL_ID}
+        layoutScroll
+        className="relative min-w-0 flex-1 overflow-y-auto"
+      >
+        <div data-tauri-drag-region className="absolute inset-x-0 top-0 z-20 h-11" />
         <Outlet />
-      </main>
+      </motion.main>
+      <CommandPalette />
     </div>
   );
 }
