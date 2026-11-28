@@ -10,12 +10,27 @@ const hrefByIndex = new Map<number, string>();
 const titleByHref = new Map<string, string>();
 let currentIndex = 0;
 const listeners = new Set<() => void>();
-let snapshot: { title: string | null; canGoBack: boolean } = { title: null, canGoBack: false };
+interface PreviousPage {
+  /** Hay una página anterior dentro de la app. */
+  canGoBack: boolean;
+  /** Se ha llegado aquí desde una ficha a otra ficha: es cuando se muestra "Volver". */
+  showBackLink: boolean;
+  title: string | null;
+}
+
+let snapshot: PreviousPage = { title: null, canGoBack: false, showBackLink: false };
+
+/** Fichas: anime (y sus subpáginas), personaje y staff. */
+function isDetail(href: string | undefined): boolean {
+  return href !== undefined && /^\/(anime|character|staff)\//.test(href);
+}
 
 function emit() {
   const previousHref = hrefByIndex.get(currentIndex - 1);
+  const currentHref = hrefByIndex.get(currentIndex);
   snapshot = {
     canGoBack: previousHref !== undefined,
+    showBackLink: isDetail(previousHref) && isDetail(currentHref),
     title: previousHref ? (titleByHref.get(previousHref) ?? null) : null,
   };
   for (const l of listeners) l();

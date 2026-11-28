@@ -1,12 +1,14 @@
 import { Outlet } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { CommandPalette, usePaletteShortcut } from "@/features/search/CommandPalette";
+import { useBackShortcuts } from "./BackButton";
 import { MAIN_SCROLL_ID } from "./constants";
 import { SpineRail } from "./SpineRail";
 import { TopBar } from "./TopBar";
 
 export function Layout() {
   usePaletteShortcut();
+  useBackShortcuts();
   return (
     <div className="flex h-full">
       <SpineRail />

@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { type ReactNode, useState } from "react";
+import { BackLink } from "@/app/BackButton";
 import { cn } from "@/lib/cn";
 import { TiltCover } from "@/ui/TiltCover";
 
@@ -78,7 +79,8 @@ export function PersonHero({
         )}
       </div>
 
-      <div className="flex items-center gap-14 px-14 pt-28 pb-14">
+      <BackLink />
+      <div className="flex items-center gap-14 px-14 pt-32 pb-14">
         <motion.div
           initial={{ opacity: 0, rotate: -8, y: 20 }}
           animate={{ opacity: 1, rotate: -3, y: 0 }}

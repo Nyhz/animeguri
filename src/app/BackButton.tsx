@@ -6,13 +6,8 @@ import { isTypingTarget } from "@/library/shortcuts";
 import { Tooltip } from "@/ui/Tooltip";
 import { goBack, usePreviousPage } from "./history";
 
-/**
- * "← Página anterior" con su nombre. También vuelve con ⌘[ (Alt+← fuera de macOS) y con el
- * botón "atrás" del ratón.
- */
-export function BackButton() {
-  const previous = usePreviousPage();
-
+/** Atajos globales para volver: ⌘[ (Alt+← fuera de macOS) y el botón "atrás" del ratón. */
+export function useBackShortcuts(): void {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (isTypingTarget(event.target)) return;
@@ -36,41 +31,38 @@ export function BackButton() {
       window.removeEventListener("mouseup", onMouseUp);
     };
   }, []);
+}
 
+/**
+ * "← Ficha anterior", en la esquina superior izquierda de la cabecera de una ficha. Solo aparece
+ * cuando se llega a esta ficha desde otra (anime → personaje → actor → secuela…). Va en posición
+ * absoluta, así que aparecer o desaparecer no mueve nada.
+ */
+export function BackLink() {
+  const previous = usePreviousPage();
   return (
-    // El hueco del botón crece y se cierra con él (ancho y margen animados), así la búsqueda se
-    // desliza en vez de saltar.
-    <AnimatePresence initial={false}>
-      {previous.canGoBack && (
+    <AnimatePresence>
+      {previous.showBackLink && (
         <motion.div
-          key="back"
-          className="pointer-events-auto shrink-0 overflow-hidden py-2"
-          initial={{ width: 0, opacity: 0, marginRight: 0 }}
-          animate={{ width: "auto", opacity: 1, marginRight: 12 }}
-          exit={{ width: 0, opacity: 0, marginRight: 0 }}
-          transition={SPRING}
+          className="absolute top-[4.6rem] left-14 z-10"
+          initial={{ opacity: 0, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -10 }}
+          transition={{ type: "spring", stiffness: 380, damping: 30 }}
         >
-          <Tooltip label="Volver" shortcut={IS_MAC ? "⌘[" : "Alt ←"} side="bottom">
+          <Tooltip label="Volver" shortcut={IS_MAC ? "⌘[" : "Alt ←"} side="right">
             <motion.button
               type="button"
               onClick={goBack}
-              whileHover={{ x: -2 }}
+              whileHover={{ x: -3 }}
               whileTap={{ scale: 0.95 }}
-              className="flex h-10 max-w-72 items-center gap-2 rounded-full border border-ink-line bg-ink-raised/80 pr-4 pl-3 text-sm font-bold whitespace-nowrap backdrop-blur-md transition-colors hover:border-[var(--accent)]"
+              className="group flex h-9 max-w-80 items-center gap-2 rounded-full border border-white/15 bg-ink/60 pr-4 pl-3 text-sm font-bold whitespace-nowrap backdrop-blur-md transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
-              <ArrowLeft className="size-4 shrink-0" aria-hidden />
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
-                  key={previous.title ?? "volver"}
-                  className="truncate"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.18 }}
-                >
-                  {previous.title ?? "Volver"}
-                </motion.span>
-              </AnimatePresence>
+              <ArrowLeft
+                className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5"
+                aria-hidden
+              />
+              <span className="truncate">{previous.title ?? "Volver"}</span>
             </motion.button>
           </Tooltip>
         </motion.div>
@@ -78,5 +70,3 @@ export function BackButton() {
     </AnimatePresence>
   );
 }
-
-const SPRING = { type: "spring" as const, stiffness: 380, damping: 34 };

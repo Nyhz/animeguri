@@ -127,7 +127,8 @@ Lenguaje del manga y de las colecciones físicas de anime.
     esquina (y en "Voz: …") y la carta solo gira al pasar por ese círculo; **recomendaciones** en una fila de
     portadas con cuánta gente las recomienda.
   - Barra compacta fija al hacer scroll con el título y el +1.
-- **Volver:** botón "← página anterior" con su nombre en la barra superior, `⌘[` / `Alt+←` y el
-  botón "atrás" del ratón.
+- **Volver:** solo al ir de una ficha a otra (anime → personaje → actor → secuela…), un botón
+  "← ficha anterior" con su nombre en la esquina superior izquierda de la cabecera. `⌘[` / `Alt+←`
+  y el botón "atrás" del ratón funcionan siempre. La búsqueda va centrada en la barra superior.
 - **Lección aprendida:** la legibilidad manda sobre la metáfora. Nada de textos cortados ni de
   módulos grandes con poca información.

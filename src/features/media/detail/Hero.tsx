@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { forwardRef, useState } from "react";
+import { BackLink } from "@/app/BackButton";
 import type { MediaDetail } from "@/catalog/types";
 import { FORMAT_LABEL, MEDIA_STATUS_LABEL, SEASON_LABEL } from "@/domain/media";
 import { ExternalLink } from "@/lib/external-link";
@@ -56,7 +57,8 @@ export const Hero = forwardRef<HTMLElement, { detail: MediaDetail }>(function He
         )}
       </div>
 
-      <div className="flex items-center gap-14 px-14 pt-28 pb-14">
+      <BackLink />
+      <div className="flex items-center gap-14 px-14 pt-32 pb-14">
         <BlurayCase media={m} />
 
         <div className="min-w-0 flex-1">

@@ -33,3 +33,4 @@
 | 2026-11-28 | Orden de columnas del tablero en `localStorage` | Es una preferencia de esta app, no de la cuenta de AniList |
 | 2026-11-28 | El giro de las cartas solo se dispara desde el círculo del actor | Girar con el hover de toda la carta impedía abrir al personaje |
 | 2026-11-28 | Historial con nombre basado en `__TSR_index` del router | Permite que "Volver" diga a dónde vuelve sin pasar estado en cada enlace |
+| 2026-11-28 | "Volver" solo entre fichas y dentro de la cabecera, no en la barra superior | Petición del usuario: no lo quiere siempre ni compartiendo espacio con la búsqueda |
