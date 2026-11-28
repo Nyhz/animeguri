@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { MediaSummary } from "@/domain/media";
 import { MediaCard } from "@/ui/MediaCard";
 import { Tooltip } from "@/ui/Tooltip";
@@ -17,16 +17,24 @@ export function RecommendationsRow({ items }: RecommendationsRowProps) {
   const scroller = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
 
-  function updateEdges() {
+  const updateEdges = useCallback(() => {
     const el = scroller.current;
     if (!el) return;
     setEdges({
       start: el.scrollLeft < 8,
       end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8,
     });
-  }
+  }, []);
 
-  useEffect(updateEdges, []);
+  // Al montar y cada vez que cambia el ancho (ventana, raíl), por si ahora cabe todo o ya no.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    updateEdges();
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [updateEdges]);
 
   function scrollBy(direction: 1 | -1) {
     const el = scroller.current;
@@ -44,8 +52,11 @@ export function RecommendationsRow({ items }: RecommendationsRowProps) {
           <motion.li
             key={media.id}
             className="w-44 shrink-0 snap-start"
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            // Entran desde abajo, no desde un lado: un desplazamiento horizontal hace que el
+            // scroll-snap recoloque la fila durante la animación (aparecía la flecha izquierda y
+            // al acabar la fila saltaba).
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{
               type: "spring",
@@ -63,8 +74,10 @@ export function RecommendationsRow({ items }: RecommendationsRowProps) {
       </ul>
 
       {/* Desvanecidos y flechas en los bordes con más contenido. */}
-      {!edges.start && <Edge side="left" onClick={() => scrollBy(-1)} />}
-      {!edges.end && <Edge side="right" onClick={() => scrollBy(1)} />}
+      <AnimatePresence>
+        {!edges.start && <Edge key="left" side="left" onClick={() => scrollBy(-1)} />}
+        {!edges.end && <Edge key="right" side="right" onClick={() => scrollBy(1)} />}
+      </AnimatePresence>
     </div>
   );
 }
@@ -72,7 +85,11 @@ export function RecommendationsRow({ items }: RecommendationsRowProps) {
 function Edge({ side, onClick }: { side: "left" | "right"; onClick: () => void }) {
   const left = side === "left";
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
       className={`pointer-events-none absolute top-0 bottom-4 flex w-24 items-start pt-28 ${left ? "-left-2 justify-start bg-gradient-to-r" : "-right-2 justify-end bg-gradient-to-l"} from-ink to-transparent`}
     >
       <Tooltip label={left ? "Anteriores" : "Más recomendaciones"}>
@@ -87,6 +104,6 @@ function Edge({ side, onClick }: { side: "left" | "right"; onClick: () => void }
           {left ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}
         </motion.button>
       </Tooltip>
-    </div>
+    </motion.div>
   );
 }
