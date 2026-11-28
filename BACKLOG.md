@@ -15,7 +15,8 @@ El usuario prueba en **Windows** con Stremio 5 + Real-Debrid y la app instalada 
 **Revisión completa (2026-11-28, sin publicar aún):** carátula, botón Volver desde cualquier
 pantalla, cursor de mano, fallos de datos (token revocado, lista sin cargar, cola de pendientes,
 progreso que retrocedía, clics rápidos, notas), atajos de lista eliminados y usabilidad de
-calendario, tablero, listas y fichas. Ver commits `01c813c`..`f8bfe9c`.
+calendario, tablero, listas y fichas; después detector, Discord, actualizador, caché, estados
+de error, raíl sin sesión, nota en las Tiras y subpáginas. Ver commits `01c813c`..`117a714`.
 
 ## Siguiente paso
 
@@ -58,25 +59,11 @@ calendario, tablero, listas y fichas. Ver commits `01c813c`..`f8bfe9c`.
 
 ## Pendiente de la revisión (2026-11-28)
 
-Datos:
-- El detector cuenta minutos de reloj sin posición: una pausa larga o el Mac dormido marcan el
-  episodio (`src/playback/detector.ts`). Acumular tiempo por lectura, solo con `playing`.
-- `unwatchedCount` no cuenta el episodio cuyo `airingAt` ya pasó hasta que se refresca la lista.
-- Un refetch de la lista (tras un fallo) puede pisar un guardado en vuelo: reaplicar en `queryFn`.
-- Cuota de `localStorage` (caché persistida + cola): sin `retry` en el persister; mover la cola
-  a un store de Tauri.
-- Discord: los `invoke` en paralelo pueden aplicar una actividad vieja; serializarlos.
-- Actualizador: un fallo al comprobar dice "No se ha podido actualizar"; el buster de caché
-  podría incluir la versión de la app.
-
-Usabilidad (baja):
-- Confirmar al cerrar sesión si hay cambios pendientes.
-- Chips de departamento en Equipo (`MediaPeoplePage`) cambian el hash y llenan el historial.
-- `ErrorState`/`LoadMore` (`src/ui/states.tsx`) son genéricos; `HomePage` duplica el error.
-- Botón de iniciar sesión del raíl sin texto con el raíl desplegado.
-- Volver de las subpáginas (personajes/equipo) con enlace de texto en vez de la píldora.
-- "Ver todos" en personajes es píldora y en equipo texto suelto.
-- Nota de las Tiras no editable desde la fila; panel 完 no pausa su cierre con el foco.
+Hecho casi todo (commits hasta `117a714`). Queda, a propósito:
+- La cola de cambios pendientes sigue en `localStorage` (es pequeña; la caché grande ya descarta
+  lo más antiguo si no cabe). Moverla a un store de Tauri si alguna vez da problemas.
+- El detector sin posición no tiene test propio (`detector.ts` importa `query-client`, que no
+  carga en Vitest); la lógica nueva es solo `watchedMs`/`seenAt`.
 
 ## Ideas pendientes
 
