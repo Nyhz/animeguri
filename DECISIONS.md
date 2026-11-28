@@ -38,7 +38,7 @@
 | 2026-11-28 | Lector de reproducción y Discord en crates propios (`playback`, `discord`) | Se pueden compilar para Windows desde macOS sin arrastrar Tauri |
 | 2026-11-28 | SMTC (controles multimedia de Windows) como fuente principal para Stremio | Stremio 5 reproduce con mpv, que publica en SMTC; con Real-Debrid el servidor local no ve el fichero |
 | 2026-11-28 | Cliente IPC de Discord propio en vez de un crate | El protocolo es pequeño; evita depender de crates poco mantenidos y controla la reconexión |
-| 2026-11-28 | El usuario crea su propia aplicación de Discord (id en Ajustes) | Rich Presence necesita un "Application ID"; no se puede incrustar uno ajeno |
+| 2026-11-28 | Una sola aplicación de Discord ("Animeguri") para todos, sin opción de cambiarla | El id es público y cada usuario la conecta a su propio Discord; repartir la app entre amigos sin pasar por el portal de desarrolladores |
 | 2026-11-28 | Marcado automático al 85 % del episodio o al pasar al siguiente (desactivable) | Evita marcar episodios abandonados al principio; siempre con "Deshacer" |
 | 2026-11-28 | Publicación y auto-actualización copiadas de Numo (workflow + `latest.json` firmado) | Probar versiones en Windows sin compilar allí; mismo sistema que ya usa el usuario |
 | 2026-11-28 | En desarrollo, tokens en un fichero 0600 en vez del llavero | El "Permitir siempre" del llavero va ligado a la firma del binario, que cambia en cada recompilación |

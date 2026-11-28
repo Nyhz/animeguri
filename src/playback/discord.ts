@@ -8,29 +8,22 @@ import { type NowPlaying, subscribeNowPlaying } from "./detector";
 
 /*
  * Discord Rich Presence: lo que se está viendo ("Viendo Frieren, episodio 7 de 28") con la
- * portada y el tiempo del episodio. Necesita una aplicación de Discord del usuario (su id).
+ * portada y el tiempo del episodio. Usa la aplicación "Animeguri" de Discord para todos: cada
+ * usuario la conecta a su propio Discord (IPC local), así que cada uno muestra lo suyo.
  */
 
-/** Aplicación "Animeguri" de Discord (su id es público). Se puede cambiar por otra en Ajustes. */
-export const DEFAULT_DISCORD_APP_ID = "1576312829022310532";
-
-/** El id que se usa: el escrito en Ajustes o, si está vacío, el de Animeguri. */
-export function discordAppId(settings: DiscordSettings = discordSettings.get()): string {
-  return settings.appId.trim() || DEFAULT_DISCORD_APP_ID;
-}
+/** Aplicación "Animeguri" de Discord. Su id es público; las imágenes están subidas a ella. */
+export const DISCORD_APP_ID = "1576312829022310532";
 
 export interface DiscordSettings {
   enabled: boolean;
-  /** "Application ID" propio; vacío usa el de Animeguri. */
-  appId: string;
 }
 
 export const discordSettings = createLocalStore<DiscordSettings>(
   "animeguri:discord",
-  { enabled: false, appId: "" },
-  (v): v is DiscordSettings =>
-    typeof (v as DiscordSettings)?.enabled === "boolean" &&
-    typeof (v as DiscordSettings)?.appId === "string",
+  { enabled: false },
+  // Las versiones anteriores guardaban también un `appId` propio: se ignora.
+  (v): v is DiscordSettings => typeof (v as DiscordSettings)?.enabled === "boolean",
 );
 
 export type DiscordStatus =
@@ -85,7 +78,6 @@ async function drain() {
 
 async function apply(activity: object | null, key: string) {
   const { enabled } = discordSettings.get();
-  const appId = discordAppId();
   if (!isDesktop || !enabled) {
     if (lastKey) await invoke("discord_disconnect").catch(() => undefined);
     lastKey = "";
@@ -95,7 +87,7 @@ async function apply(activity: object | null, key: string) {
   if (key === lastKey) return;
   lastKey = key;
   try {
-    await invoke("discord_set_activity", { clientId: appId, activity });
+    await invoke("discord_set_activity", { clientId: DISCORD_APP_ID, activity });
     setStatus(
       activity
         ? { kind: "showing", title: (activity as { details: string }).details }
@@ -165,7 +157,7 @@ export function startDiscordPresence(): () => void {
 export async function testDiscord(): Promise<void> {
   lastKey = "";
   await invoke("discord_set_activity", {
-    clientId: discordAppId(),
+    clientId: DISCORD_APP_ID,
     activity: {
       type: 3,
       details: "Probando Animeguri",
