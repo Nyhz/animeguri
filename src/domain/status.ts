@@ -20,15 +20,6 @@ export const STATUS_SEAL: Record<ListStatus, string> = {
   dropped: "断",
 };
 
-/** Tecla para mover la entrada enfocada a cada estado (SPEC §2.3). */
-export const STATUS_SHORTCUT: Record<ListStatus, string> = {
-  planning: "p",
-  watching: "w",
-  on_hold: "h",
-  completed: "c",
-  dropped: "d",
-};
-
 export function isListStatus(value: string): value is ListStatus {
   return (LIST_STATUSES as readonly string[]).includes(value);
 }

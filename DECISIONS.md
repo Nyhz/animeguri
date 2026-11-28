@@ -33,7 +33,8 @@
 | 2026-11-28 | Orden de columnas del tablero en `localStorage` | Es una preferencia de esta app, no de la cuenta de AniList |
 | 2026-11-28 | El giro de las cartas solo se dispara desde el círculo del actor | Girar con el hover de toda la carta impedía abrir al personaje |
 | 2026-11-28 | Historial con nombre basado en `__TSR_index` del router | Permite que "Volver" diga a dónde vuelve sin pasar estado en cada enlace |
-| 2026-11-28 | "Volver" solo entre fichas y dentro de la cabecera, no en la barra superior | Petición del usuario: no lo quiere siempre ni compartiendo espacio con la búsqueda |
+| 2026-11-28 | "Volver" solo en las fichas y dentro de la cabecera, no en la barra superior | Petición del usuario: no lo quiere siempre ni compartiendo espacio con la búsqueda |
+| 2026-11-28 | "Volver" de una ficha también lleva a la pantalla desde la que se entró (Temporada, listas…) | El usuario se quedaba sin salida al abrir un anime desde Temporada |
 | 2026-11-28 | Lector de reproducción y Discord en crates propios (`playback`, `discord`) | Se pueden compilar para Windows desde macOS sin arrastrar Tauri |
 | 2026-11-28 | SMTC (controles multimedia de Windows) como fuente principal para Stremio | Stremio 5 reproduce con mpv, que publica en SMTC; con Real-Debrid el servidor local no ve el fichero |
 | 2026-11-28 | Cliente IPC de Discord propio en vez de un crate | El protocolo es pequeño; evita depender de crates poco mantenidos y controla la reconexión |
@@ -47,3 +48,6 @@
 | 2026-11-28 | Discord muestra también lo que no está en la lista (título del reproductor) | El usuario no veía nada al poner un anime que no tenía en la lista |
 | 2026-11-28 | Zonas con scroll con `overflow-y: scroll` (carril siempre reservado) | WebKit no respeta `scrollbar-gutter` con barras propias; así el contenido no salta |
 | 2026-11-28 | Avisos (sonner) arriba a la derecha bajo la barra superior | Preferencia del usuario |
+| 2026-11-28 | Sin atajos de lista (P/W/H/C/D, +/−, 1–9, N); quedan ⌘K, ⌘[/Alt+← y el botón atrás del ratón | Petición del usuario: añadían complejidad y la app no los necesita |
+| 2026-11-28 | Las acciones de lista esperan a que la lista haya cargado | Sin la lista, un "+1" creaba la entrada de cero y pisaba el progreso real |
+| 2026-11-28 | Cambios pendientes ligados a la cuenta que los hizo | No deben enviarse a otra cuenta que se conecte después |

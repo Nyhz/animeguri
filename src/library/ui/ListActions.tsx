@@ -1,13 +1,11 @@
 import { ChevronDown, Play, Plus } from "lucide-react";
 import { motion } from "motion/react";
 import { DropdownMenu } from "radix-ui";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { MediaSummary } from "@/domain/media";
-import { usePaletteOpen } from "@/features/search/palette-store";
 import { changeProgress, setStatus } from "@/library/actions";
 import { useEntry } from "@/library/hooks";
 import { useSession } from "@/library/session";
-import { handleEntryShortcut } from "@/library/shortcuts";
 import { MENU_CONTENT } from "@/ui/menu";
 import { Tooltip } from "@/ui/Tooltip";
 import { NotesEditor } from "./NotesEditor";
@@ -16,31 +14,19 @@ import { ScorePicker } from "./ScorePicker";
 import { StatusMenuItems } from "./StatusMenuItems";
 import { StatusPicker } from "./StatusPicker";
 
-/** Acciones de lista en la ficha de un anime. Los atajos funcionan en toda la página. */
+/** Acciones de lista en la ficha de un anime. */
 export function ListActions({ media }: { media: MediaSummary }) {
   const session = useSession();
   const entry = useEntry(media.id);
   const [notesOpen, setNotesOpen] = useState(false);
-  const paletteOpen = usePaletteOpen();
   const signedIn = session.status === "signed-in";
   const format = signedIn ? session.viewer.scoreFormat : "POINT_10";
-
-  useEffect(() => {
-    if (!signedIn || paletteOpen || notesOpen) return;
-    function onKeyDown(event: KeyboardEvent) {
-      // Con un menú de Radix abierto, las teclas son suyas.
-      if (document.querySelector("[data-radix-popper-content-wrapper]")) return;
-      handleEntryShortcut(event, media, entry, { openNotes: () => setNotesOpen(true) });
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [signedIn, paletteOpen, notesOpen, media, entry]);
 
   if (!entry) {
     return (
       <div className="mt-6 flex items-center gap-3">
         <div className="flex items-center">
-          <Tooltip label="Añadir a Plan to Watch" shortcut="P">
+          <Tooltip label="Añadir a Plan to Watch">
             <motion.button
               type="button"
               onClick={() => setStatus(media, "planning")}
@@ -68,7 +54,7 @@ export function ListActions({ media }: { media: MediaSummary }) {
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
         </div>
-        <Tooltip label="Empezar a verlo: episodio 1" shortcut="+">
+        <Tooltip label="Empezar a verlo: episodio 1">
           <motion.button
             type="button"
             onClick={() => changeProgress(media, 1, entry)}

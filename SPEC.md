@@ -21,10 +21,9 @@ cuentas a la vez, autodetección de lo que se reproduce, Discord Rich Presence, 
 1. **Nada espera a la red.** Toda acción sobre la lista se aplica en local al momento (optimistic
    update) y se envía en segundo plano. Si falla, se revierte con un aviso claro.
 2. **Todo se puede deshacer.** Cada cambio de la lista muestra un toast con "Deshacer".
-3. **Teclado primero, ratón también.** Paleta `⌘K` / `Ctrl+K` (o `/`) para buscar desde cualquier
-   sitio; `⌘↵` / `Ctrl+↵` añade el resultado a Plan to Watch sin salir de la búsqueda. Atajos sobre la tarjeta enfocada o la ficha abierta:
-   - `P` Plan to Watch · `W` Watching · `H` On Hold · `C` Completed · `D` Dropped
-   - `+` / `-` episodio · `1`–`9` nota sobre 10 (`0` = 10, `Retroceso` la borra) · `N` notas
+3. **Búsqueda siempre a mano.** Paleta `⌘K` / `Ctrl+K` (o `/`) para buscar desde cualquier
+   sitio; `⌘↵` / `Ctrl+↵` añade el resultado a Plan to Watch sin salir de la búsqueda. Sin más
+   atajos de lista (ver `DECISIONS.md`): todo se hace con un clic visible.
 4. **Mover entre listas sin abrir menús:** arrastrar y soltar (vista kanban), menú contextual con
    clic derecho, selector de estado en la propia tarjeta.
 5. **Flujos que se adelantan:** al llegar al último episodio se pasa a Completed y se pide nota;
@@ -117,7 +116,7 @@ Lenguaje del manga y de las colecciones físicas de anime.
 - **Texturas:** trama de puntos (screentone) en cabeceras y celebraciones.
 - **Microinteracciones:** portadas con inclinación 3D y brillo, contador de episodios tipo
   cuentakilómetros con "+1" que sube, tira de episodios por fotogramas, estampado 完 al completar,
-  tooltips propios en forma de bocadillo con el atajo dentro.
+  tooltips propios en forma de bocadillo.
 - **Tablero:** orden por defecto Plan to Watch, Watching, On Hold, Completed, Dropped; las columnas
   se reordenan arrastrando su cabecera y el orden se recuerda.
 - **Ficha de anime** ("sacar el tomo de la estantería"):

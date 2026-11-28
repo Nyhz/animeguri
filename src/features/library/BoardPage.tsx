@@ -34,7 +34,6 @@ import { changeProgress, setStatus } from "@/library/actions";
 import { boardOrder, DEFAULT_BOARD_ORDER, isDefaultOrder } from "@/library/board-order";
 import { useLibrary } from "@/library/hooks";
 import { useSession } from "@/library/session";
-import { handleEntryShortcut } from "@/library/shortcuts";
 import { CompletionStamp } from "@/library/ui/CompletionStamp";
 import { EntryContextMenu } from "@/library/ui/EntryContextMenu";
 import { SignInPrompt } from "@/library/ui/SignInPrompt";
@@ -329,16 +328,11 @@ function DraggableCard({ entry }: { entry: LibraryEntry }) {
   });
   return (
     <EntryContextMenu media={entry.media} entry={entry}>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: `attributes` de dnd-kit aporta role="button" y tabIndex */}
       <div
         ref={setNodeRef}
         {...listeners}
         {...attributes}
         className={cn("touch-none rounded-xl outline-none", isDragging && "opacity-25")}
-        onKeyDown={(e) => {
-          // Los atajos de lista primero; si no son suyos, los del arrastre por teclado.
-          if (!handleEntryShortcut(e, entry.media, entry)) listeners?.onKeyDown?.(e);
-        }}
       >
         <BoardCard entry={entry} />
       </div>
@@ -391,7 +385,7 @@ function BoardCard({ entry, overlay }: { entry: LibraryEntry; overlay?: boolean 
           <span className="mb-1.5 flex items-center justify-between text-[0.7rem] text-paper-muted tabular-nums">
             Ep {entry.progress} de {media.episodes ?? "?"}
             {canAdd && !overlay && (
-              <Tooltip label="Sumar un episodio" shortcut="+">
+              <Tooltip label="Sumar un episodio">
                 <motion.button
                   type="button"
                   aria-label="Sumar un episodio"

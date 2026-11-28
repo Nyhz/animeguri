@@ -5,7 +5,6 @@ import type { LibraryEntry } from "@/domain/library";
 import { formatScore, type ScoreFormat } from "@/domain/score";
 import { readableAccent } from "@/lib/color";
 import { formatCountdown } from "@/lib/time";
-import { handleEntryShortcut } from "@/library/shortcuts";
 import { EpisodeStrip } from "@/ui/EpisodeStrip";
 import { coverLayoutId } from "@/ui/MediaCard";
 import { TiltCover } from "@/ui/TiltCover";
@@ -35,7 +34,6 @@ export function LibraryCard({ entry, format, now }: LibraryCardProps) {
         layout="position"
         className="group relative"
         style={{ "--accent": readableAccent(media.cover.color) ?? undefined } as CSSProperties}
-        onKeyDown={(e) => handleEntryShortcut(e, media, entry)}
       >
         <div className="relative">
           <Link to="/anime/$id" params={{ id: media.id }} className="block rounded-xl outline-none">

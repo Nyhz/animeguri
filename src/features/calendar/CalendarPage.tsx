@@ -417,7 +417,7 @@ function FreshCard({ entry, now }: { entry: LibraryEntry; now: number }) {
         </p>
       </div>
       <div className="flex shrink-0 gap-1.5">
-        <Tooltip label={`Visto el episodio ${entry.progress + 1}`} shortcut="+">
+        <Tooltip label={`Visto el episodio ${entry.progress + 1}`}>
           <motion.button
             type="button"
             aria-label="Sumar un episodio"

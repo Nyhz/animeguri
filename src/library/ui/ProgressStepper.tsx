@@ -41,7 +41,7 @@ export function ProgressStepper({ media, entry, size = "md" }: ProgressStepperPr
         sm ? "gap-0.5 p-0.5" : "gap-1 p-1",
       )}
     >
-      <Tooltip label="Restar un episodio" shortcut="-">
+      <Tooltip label="Restar un episodio">
         <motion.button
           type="button"
           aria-label="Restar un episodio"
@@ -68,7 +68,6 @@ export function ProgressStepper({ media, entry, size = "md" }: ProgressStepperPr
 
       <Tooltip
         label={max !== null && progress + 1 === max ? "Último episodio" : "Sumar un episodio"}
-        shortcut="+"
       >
         <motion.button
           type="button"

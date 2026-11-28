@@ -10,7 +10,6 @@ import { readableAccent } from "@/lib/color";
 import { formatCountdown } from "@/lib/time";
 import { setStatus } from "@/library/actions";
 import { useEntry } from "@/library/hooks";
-import { handleEntryShortcut } from "@/library/shortcuts";
 import { CompletionStamp } from "@/library/ui/CompletionStamp";
 import { EntryContextMenu } from "@/library/ui/EntryContextMenu";
 import { StatusPill } from "@/ui/StatusIcon";
@@ -107,11 +106,7 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
 
   return (
     <EntryContextMenu media={media} entry={entry}>
-      <article
-        className="group relative"
-        style={style}
-        onKeyDown={(e) => handleEntryShortcut(e, media, entry)}
-      >
+      <article className="group relative" style={style}>
         <Link to="/anime/$id" params={{ id: media.id }} className="block rounded-xl outline-none">
           {cover}
           {text}
@@ -124,7 +119,7 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
             </span>
           </Tooltip>
         ) : (
-          <Tooltip label="Añadir a Plan to Watch" shortcut="P">
+          <Tooltip label="Añadir a Plan to Watch">
             <motion.button
               type="button"
               aria-label={`Añadir ${media.title.display} a Plan to Watch`}

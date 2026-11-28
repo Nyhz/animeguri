@@ -27,7 +27,7 @@ function stepFormat(format: ScoreFormat): ScoreFormat {
   return format === "POINT_3" || format === "POINT_5" ? format : "POINT_10";
 }
 
-/** Nota con un clic. Pulsar la nota actual la borra. Con teclado: 1–9, 0 = 10, Retroceso borra. */
+/** Nota con un clic. Pulsar la nota actual la borra. */
 export function ScorePicker({ media, entry, format, silent }: ScorePickerProps) {
   const [hover, setHover] = useState<number | null>(null);
   const score = entry?.score ?? 0;

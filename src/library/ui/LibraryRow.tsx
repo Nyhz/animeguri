@@ -6,7 +6,6 @@ import { FORMAT_LABEL } from "@/domain/media";
 import { formatScore, type ScoreFormat } from "@/domain/score";
 import { readableAccent } from "@/lib/color";
 import { formatCountdown } from "@/lib/time";
-import { handleEntryShortcut } from "@/library/shortcuts";
 import { EpisodeStrip } from "@/ui/EpisodeStrip";
 import { CompletionStamp } from "./CompletionStamp";
 import { EntryContextMenu } from "./EntryContextMenu";
@@ -44,7 +43,6 @@ export function LibraryRow({ entry, format, now }: LibraryRowProps) {
         layout="position"
         className="group relative flex items-center gap-5 overflow-hidden rounded-2xl border border-ink-line/60 bg-ink-raised/50 p-2.5 pr-5 transition-colors hover:border-[var(--accent)]/50 focus-within:border-[var(--accent)]/70"
         style={{ "--accent": accent ?? undefined } as CSSProperties}
-        onKeyDown={(e) => handleEntryShortcut(e, media, entry)}
       >
         {/* Tinte con el color de la portada, que se intensifica al pasar por encima. */}
         <span

@@ -11,7 +11,6 @@ import {
 } from "@/app/settings";
 import { languageLabel } from "@/catalog/labels";
 import { formatScore, type ScoreFormat } from "@/domain/score";
-import { IS_MAC } from "@/features/search/palette-store";
 import { cn } from "@/lib/cn";
 import { ExternalLink } from "@/lib/external-link";
 import { flushPending } from "@/library/actions";
@@ -325,10 +324,6 @@ export function SettingsPage() {
           <VersionRows />
         </Card>
 
-        <Card title="Atajos de teclado">
-          <Shortcuts />
-        </Card>
-
         <p className="pt-4 text-center text-xs text-paper-muted">
           Animeguri {__APP_VERSION__}. Datos de{" "}
           <ExternalLink href="https://anilist.co" className="underline hover:text-paper">
@@ -446,55 +441,5 @@ function Switch({
         transition={{ type: "spring", stiffness: 600, damping: 30 }}
       />
     </button>
-  );
-}
-
-function Shortcuts() {
-  const mod = IS_MAC ? "⌘" : "Ctrl";
-  const groups: [string, [string, string][]][] = [
-    [
-      "En cualquier sitio",
-      [
-        [`${mod} K  o  /`, "Buscar"],
-        [IS_MAC ? "⌘ [" : "Alt ←", "Atrás"],
-        [`${mod} ↵`, "En la búsqueda: añadir a Plan to Watch"],
-      ],
-    ],
-    [
-      "Sobre un anime (ficha o tarjeta enfocada)",
-      [
-        ["P W H C D", "Plan to Watch, Watching, On Hold, Completed, Dropped"],
-        ["+  −", "Sumar o restar un episodio"],
-        ["1 … 9, 0", "Nota sobre 10 (0 es un 10)"],
-        ["Retroceso", "Borrar la nota"],
-        ["N", "Notas"],
-      ],
-    ],
-  ];
-  return (
-    <div className="space-y-5 py-3">
-      {groups.map(([title, rows]) => (
-        <div key={title}>
-          <h3 className="mb-2 text-xs text-paper-muted">{title}</h3>
-          <dl className="space-y-2">
-            {rows.map(([keys, action]) => (
-              <div key={keys} className="flex items-center justify-between gap-6 text-sm">
-                <dd>{action}</dd>
-                <dt>
-                  {keys.split(/\s{2}|(?<=\S) (?=\S)/).map((k) => (
-                    <kbd
-                      key={k}
-                      className="ml-1 inline-block min-w-7 rounded-md border border-ink-line bg-ink-deep px-2 py-0.5 text-center text-xs font-bold"
-                    >
-                      {k}
-                    </kbd>
-                  ))}
-                </dt>
-              </div>
-            ))}
-          </dl>
-        </div>
-      ))}
-    </div>
   );
 }

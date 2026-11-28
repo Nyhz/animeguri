@@ -2,9 +2,15 @@ import { ArrowLeft } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect } from "react";
 import { IS_MAC } from "@/features/search/palette-store";
-import { isTypingTarget } from "@/library/shortcuts";
 import { Tooltip } from "@/ui/Tooltip";
 import { goBack, goBackToOrigin, usePreviousPage } from "./history";
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    Boolean(target.closest("input, textarea, select, [contenteditable=true]"))
+  );
+}
 
 /** Atajos globales para volver: ⌘[ (Alt+← fuera de macOS) y el botón "atrás" del ratón. */
 export function useBackShortcuts(): void {
@@ -51,7 +57,7 @@ export function BackLink() {
           exit={{ opacity: 0, x: -10 }}
           transition={{ type: "spring", stiffness: 380, damping: 30 }}
         >
-          <Tooltip label={IS_MAC ? "Volver (⌘[)" : "Volver (Alt+←)"} side="right">
+          <Tooltip label="Volver" shortcut={IS_MAC ? "⌘[" : "Alt ←"} side="right">
             <motion.button
               type="button"
               onClick={goBackToOrigin}
