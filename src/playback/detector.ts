@@ -49,9 +49,19 @@ let pending: { key: string; hits: number } | null = null;
 let misses = 0;
 const marked = new Set<string>();
 
+const nowListeners = new Set<(now: NowPlaying | null) => void>();
+
 function setState(next: State) {
+  const changed = next.now !== state.now;
   state = next;
   for (const l of listeners) l();
+  if (changed) for (const l of nowListeners) l(next.now);
+}
+
+/** Avisa cada vez que cambia lo que se está viendo (para Discord). */
+export function subscribeNowPlaying(listener: (now: NowPlaying | null) => void): () => void {
+  nowListeners.add(listener);
+  return () => nowListeners.delete(listener);
 }
 
 export function useNowPlaying(): State {

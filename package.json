@@ -19,7 +19,7 @@
     "codegen": "graphql-codegen --config codegen.ts",
     "schema:pull": "graphql-codegen --config codegen.schema.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "test:rust": "cd src-tauri && cargo test --lib -- --test-threads=1"
+    "test:rust": "cd src-tauri && cargo test --lib -- --test-threads=1 && cargo test --manifest-path playback/Cargo.toml && cargo test --manifest-path discord/Cargo.toml"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

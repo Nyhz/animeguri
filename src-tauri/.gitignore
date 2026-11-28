@@ -8,3 +8,4 @@
 
 # Compilación del crate playback cuando se usa por separado
 /playback/target/
+/discord/target/

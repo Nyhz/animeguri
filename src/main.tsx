@@ -11,12 +11,14 @@ import { router } from "./app/router";
 import { startOfflineSync } from "./library/actions";
 import { restoreSession } from "./library/session";
 import { startPlaybackDetection } from "./playback/detector";
+import { startDiscordPresence } from "./playback/discord";
 import { TooltipProvider } from "./ui/Tooltip";
 
 void restoreSession();
 trackHistory(router);
 startOfflineSync();
 startPlaybackDetection();
+startDiscordPresence();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Falta #root en index.html");

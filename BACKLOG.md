@@ -2,25 +2,39 @@
 
 ## Dónde estamos
 
-**Fase 3 terminada el 2026-11-28** en la rama `fase-3-pulido` (`main` tiene hasta la fase 2.5 y
-las fichas). Pendiente de que el usuario la revise.
+**Fase 5 implementada el 2026-11-28** en la rama `fase-5-reproduccion` (sale de `fase-3-pulido`).
+El usuario usa **Stremio oficial (v5) con Real-Debrid en Windows**; este Mac no tiene Stremio,
+VLC ni Discord, así que nada de eso se ha podido probar de verdad.
 
-- Panel al completar (nota, secuela, deshacer), filtros y orden en la biblioteca, cola de cambios
-  sin conexión, calendario de emisiones ("Nuevos para ti" + semana), página de ajustes (títulos,
-  doblaje, animaciones, datos, atajos) e icono de la app (`design/icon`).
-- Todo verificado en WebKit en modo demo (incluido cortar la red para la cola offline).
+- `src-tauri/playback`: lector de reproducción. Fuentes: SMTC de Windows (la apuesta principal),
+  títulos de ventana (Windows), `127.0.0.1:11470/stats.json` de Stremio (probablemente vacío con
+  Real-Debrid) e interfaz web de VLC. `cargo run --example snapshot -- --watch` para probarlo.
+- `src/playback`: interpretar títulos (`parse.ts`), emparejar con la lista (`match.ts`), detección
+  (`detect.ts` puro + `detector.ts`), "Viendo ahora" (`NowPlayingPill.tsx`) y Discord (`discord.ts`,
+  `activity.ts`).
+- `src-tauri/discord`: cliente IPC de Discord propio, probado contra un servidor falso.
+- Verificado: tests, compilación para Windows, y en WebKit con una reproducción simulada en modo
+  demo (`localStorage["animeguri:fake-playback"]`): detección, "Viendo ahora" y marcado al 85 %.
 
 ## Siguiente paso
 
-Fase 5: detección de lo que se reproduce (Stremio prioritario, VLC) y Discord Rich Presence.
-Hay que investigar cómo exponer lo que reproduce Stremio (título de ventana, servidor local en
-127.0.0.1:11470…) antes de diseñar.
+1. Que el usuario ejecute la app en Windows, abra Ajustes → Reproducción → Diagnóstico mientras ve
+   algo en Stremio y mande el informe ("Copiar informe"). Con eso: ajustar qué fuente se usa y el
+   parser a los títulos reales de Stremio.
+2. Que cree la aplicación de Discord y pruebe "Probar" en Ajustes → Discord.
+3. Para usarla en Windows hace falta el código allí (no hay remoto git): decidir con el usuario
+   (repo privado en GitHub, o copiar la carpeta) y quizá un instalador con GitHub Actions.
 
 ## Pendiente de confirmar
 
 - Rediseño "estantería de tinta" (SPEC §8): pendiente de la opinión del usuario.
 
 ## Notas técnicas
+
+- Al filtrar la salida de `pnpm check`, incluir siempre `Test Files` y `FAIL`: un fichero de test
+  que no llega a importarse no cuenta en "Tests" y pasaba desapercibido.
+- Los módulos que importan `app/query-client` no se pueden importar en tests (usan
+  `window.localStorage` al cargar): la lógica testeable va en módulos puros (`detect.ts`, `activity.ts`).
 
 - **Verificar siempre en WebKit**, que es el motor del webview de Tauri en macOS: Chromium oculta
   fallos. Hay un WebKit de Playwright en `~/Library/Caches/ms-playwright/webkit-2359`; se lanza con

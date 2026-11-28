@@ -21,6 +21,7 @@ import { signInWithAniList, signOut, useSession } from "@/library/session";
 import { libraryViewMode, type ViewMode } from "@/library/view-mode";
 import { playbackSettings } from "@/playback/client";
 import { voiceLanguage } from "../media/voice-language";
+import { DiscordSettingsRows } from "./DiscordSettings";
 import { PlaybackDiagnostics } from "./PlaybackDiagnostics";
 
 const SCORE_FORMAT_LABEL: Record<ScoreFormat, string> = {
@@ -279,6 +280,10 @@ export function SettingsPage() {
               className="h-9 w-44 rounded-full border border-ink-line bg-ink-deep/70 px-4 text-sm outline-none placeholder:text-paper-muted focus:border-sakura focus-visible:outline-none"
             />
           </Row>
+        </Card>
+
+        <Card title="Discord">
+          <DiscordSettingsRows />
         </Card>
 
         <Card title="Datos">

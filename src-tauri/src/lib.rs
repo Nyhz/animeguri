@@ -1,3 +1,4 @@
+mod discord_cmd;
 mod oauth;
 mod playback_cmd;
 mod secrets;
@@ -7,6 +8,8 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
+            discord_cmd::discord_set_activity,
+            discord_cmd::discord_disconnect,
             oauth::oauth_wait_callback,
             oauth::oauth_cancel,
             playback_cmd::playback_snapshot,

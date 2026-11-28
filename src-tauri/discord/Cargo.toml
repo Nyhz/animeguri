@@ -1,0 +1,8 @@
+[package]
+name = "discord"
+version = "0.1.0"
+edition = "2024"
+description = "Cliente mínimo de Discord Rich Presence por IPC local (named pipe en Windows, socket Unix en macOS/Linux)"
+
+[dependencies]
+serde_json = "1"

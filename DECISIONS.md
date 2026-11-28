@@ -34,3 +34,8 @@
 | 2026-11-28 | El giro de las cartas solo se dispara desde el círculo del actor | Girar con el hover de toda la carta impedía abrir al personaje |
 | 2026-11-28 | Historial con nombre basado en `__TSR_index` del router | Permite que "Volver" diga a dónde vuelve sin pasar estado en cada enlace |
 | 2026-11-28 | "Volver" solo entre fichas y dentro de la cabecera, no en la barra superior | Petición del usuario: no lo quiere siempre ni compartiendo espacio con la búsqueda |
+| 2026-11-28 | Lector de reproducción y Discord en crates propios (`playback`, `discord`) | Se pueden compilar para Windows desde macOS sin arrastrar Tauri |
+| 2026-11-28 | SMTC (controles multimedia de Windows) como fuente principal para Stremio | Stremio 5 reproduce con mpv, que publica en SMTC; con Real-Debrid el servidor local no ve el fichero |
+| 2026-11-28 | Cliente IPC de Discord propio en vez de un crate | El protocolo es pequeño; evita depender de crates poco mantenidos y controla la reconexión |
+| 2026-11-28 | El usuario crea su propia aplicación de Discord (id en Ajustes) | Rich Presence necesita un "Application ID"; no se puede incrustar uno ajeno |
+| 2026-11-28 | Marcado automático al 85 % del episodio o al pasar al siguiente (desactivable) | Evita marcar episodios abandonados al principio; siempre con "Deshacer" |

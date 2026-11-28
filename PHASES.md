@@ -79,7 +79,13 @@ y en anilist.co, y se pueden deshacer.
 
 ## Fase 5 — Detección de reproducción y Discord Rich Presence
 
-- [ ] Detectar lo que se reproduce en Stremio (prioritario) y VLC
-- [ ] Emparejar con la lista (título + episodio) y ofrecer marcar el episodio como visto
-- [ ] Discord Rich Presence con el anime y el episodio que se está viendo
+- [x] Lector de reproducción (crate `playback`): controles multimedia de Windows, ventanas,
+  servidor de Stremio, interfaz web de VLC; diagnóstico en Ajustes
+- [x] Interpretar títulos (fichero, ventana, Stremio) y emparejarlos con la lista
+- [x] "Viendo ahora" en la barra superior y marcado automático al terminar
+- [x] Discord Rich Presence (crate `discord`, IPC propio)
+- [ ] **Validar en Windows con Stremio + Real-Debrid** (diagnóstico del usuario) y ajustar
+
+Todo lo de Windows compila (`cargo clippy --target x86_64-pc-windows-msvc`) pero no se ha podido
+ejecutar en Windows: falta el informe de diagnóstico del usuario.
 
