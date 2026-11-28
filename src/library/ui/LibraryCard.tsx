@@ -6,7 +6,7 @@ import { formatScore, type ScoreFormat } from "@/domain/score";
 import { readableAccent } from "@/lib/color";
 import { formatCountdown } from "@/lib/time";
 import { EpisodeStrip } from "@/ui/EpisodeStrip";
-import { coverLayoutId } from "@/ui/MediaCard";
+import { coverLayoutId, handOffCover } from "@/ui/MediaCard";
 import { TiltCover } from "@/ui/TiltCover";
 import { Tooltip } from "@/ui/Tooltip";
 import { CompletionStamp } from "./CompletionStamp";
@@ -37,7 +37,12 @@ export function LibraryCard({ entry, format, now }: LibraryCardProps) {
         style={{ "--accent": readableAccent(media.cover.color) ?? undefined } as CSSProperties}
       >
         <div className="relative">
-          <Link to="/anime/$id" params={{ id: media.id }} className="block rounded-xl outline-none">
+          <Link
+            to="/anime/$id"
+            params={{ id: media.id }}
+            onClick={() => handOffCover(media)}
+            className="block rounded-xl outline-none"
+          >
             <TiltCover
               layoutId={coverLayoutId(media.id)}
               className="aspect-[2/3] rounded-xl shadow-lg shadow-black/40 ring-1 ring-white/5 transition-shadow group-focus-within:ring-2 group-focus-within:ring-[var(--accent)] group-hover:shadow-2xl group-hover:shadow-black/60"
@@ -88,6 +93,7 @@ export function LibraryCard({ entry, format, now }: LibraryCardProps) {
           <Link
             to="/anime/$id"
             params={{ id: media.id }}
+            onClick={() => handOffCover(media)}
             tabIndex={-1}
             className="mt-3 line-clamp-2 text-sm leading-snug font-bold hover:text-[var(--accent)]"
           >

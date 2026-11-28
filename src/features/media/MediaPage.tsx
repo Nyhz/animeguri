@@ -5,9 +5,10 @@ import { usePageTitle } from "@/app/history";
 import { mediaDetailQuery } from "@/catalog/media-detail";
 import type { MediaDetail } from "@/catalog/types";
 import { FORMAT_LABEL, type MediaSummary } from "@/domain/media";
+import { cn } from "@/lib/cn";
 import { readableAccent } from "@/lib/color";
 import { useEntry } from "@/library/hooks";
-import { coverLayoutId } from "@/ui/MediaCard";
+import { coverLayoutId, handedOffCover } from "@/ui/MediaCard";
 import { SectionTitle } from "@/ui/SectionTitle";
 import { ErrorState } from "@/ui/states";
 import { rememberMedia } from "../search/recent";
@@ -98,12 +99,23 @@ function MediaView({ detail }: { detail: MediaDetail }) {
 }
 
 function MediaPageSkeleton({ id }: { id: number }) {
+  // La portada de la tarjeta pulsada (o de tu lista): la transición la lleva ya pintada.
+  const libraryCover = useEntry(id)?.media.cover;
+  const cover = handedOffCover(id) ?? libraryCover;
   return (
     <div aria-busy className="flex items-center gap-14 px-14 pt-28 pb-14">
       <motion.div
         layoutId={coverLayoutId(id)}
-        className="aspect-[2/3] w-60 shrink-0 animate-pulse rounded-md bg-ink-raised motion-reduce:animate-none"
-      />
+        className={cn(
+          "aspect-[2/3] w-60 shrink-0 overflow-hidden rounded-md bg-ink-raised",
+          !cover?.url && "animate-pulse motion-reduce:animate-none",
+        )}
+        style={cover?.color ? { backgroundColor: cover.color } : undefined}
+      >
+        {cover?.url && (
+          <img src={cover.url} alt="" draggable={false} className="size-full object-cover" />
+        )}
+      </motion.div>
       <div className="flex-1 space-y-4">
         <div className="h-6 w-1/3 rounded-full bg-ink-raised" />
         <div className="h-14 w-3/4 rounded-xl bg-ink-raised" />

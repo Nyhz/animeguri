@@ -30,6 +30,21 @@ export function coverLayoutId(id: number): string {
   return `cover-${id}`;
 }
 
+/*
+ * Portada "en mano": al pulsar una tarjeta se apunta su portada para que el esqueleto de la ficha
+ * (mientras carga) la muestre ya. Si no, la primera vez la transición movía un recuadro vacío y
+ * la imagen aparecía después. Es la misma URL, así que el navegador ya la tiene.
+ */
+const handedOff = new Map<number, MediaSummary["cover"]>();
+
+export function handOffCover(media: MediaSummary): void {
+  handedOff.set(media.id, media.cover);
+}
+
+export function handedOffCover(id: number): MediaSummary["cover"] | undefined {
+  return handedOff.get(id);
+}
+
 /**
  * Tarjeta de catálogo: portada que se inclina con el ratón, sello si ya está en tu lista y un
  * botón para añadirla a Plan to Watch sin abrir la ficha. Clic derecho para el resto.
@@ -110,7 +125,12 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
   return (
     <EntryContextMenu media={media} entry={entry}>
       <article className="group relative" style={style}>
-        <Link to="/anime/$id" params={{ id: media.id }} className="block rounded-xl outline-none">
+        <Link
+          to="/anime/$id"
+          params={{ id: media.id }}
+          onClick={() => handOffCover(media)}
+          className="block rounded-xl outline-none"
+        >
           {cover}
           {text}
         </Link>
