@@ -2,7 +2,12 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { ExternalLink } from "@/lib/external-link";
 import { isDesktop } from "@/platform/desktop";
-import { discordSettings, testDiscord, useDiscordStatus } from "@/playback/discord";
+import {
+  DEFAULT_DISCORD_APP_ID,
+  discordSettings,
+  testDiscord,
+  useDiscordStatus,
+} from "@/playback/discord";
 
 /** Ajustes de Discord Rich Presence: activar, id de la aplicación, estado y prueba. */
 export function DiscordSettingsRows() {
@@ -10,7 +15,8 @@ export function DiscordSettingsRows() {
   const status = useDiscordStatus();
   const [testing, setTesting] = useState(false);
   const [testError, setTestError] = useState<string | null>(null);
-  const hasId = /^\d{15,22}$/.test(settings.appId.trim());
+  const custom = settings.appId.trim();
+  const hasId = custom === "" || /^\d{15,22}$/.test(custom);
 
   const statusText =
     status.kind === "showing"
@@ -22,7 +28,7 @@ export function DiscordSettingsRows() {
           : settings.enabled
             ? hasId
               ? "Esperando a que veas algo."
-              : "Falta el id de la aplicación."
+              : "El id de la aplicación no es válido."
             : "Desactivado.";
 
   return (
@@ -68,29 +74,22 @@ export function DiscordSettingsRows() {
       <div className="py-4">
         <div className="flex items-start justify-between gap-6">
           <div className="min-w-0">
-            <p className="font-bold">Id de la aplicación de Discord</p>
-            <ol className="mt-1 list-decimal space-y-0.5 pl-4 text-sm text-paper-muted">
-              <li>
-                Entra en el{" "}
-                <ExternalLink
-                  href="https://discord.com/developers/applications"
-                  className="text-paper underline"
-                >
-                  portal de desarrolladores de Discord
-                </ExternalLink>{" "}
-                y crea una aplicación llamada «Animeguri» (es el nombre que verán tus amigos).
-              </li>
-              <li>Copia su «Application ID» y pégalo aquí.</li>
-              <li>
-                Opcional: en Rich Presence → Art Assets, sube el icono de la app con el nombre
-                «animeguri».
-              </li>
-            </ol>
+            <p className="font-bold">Aplicación de Discord</p>
+            <p className="mt-0.5 text-sm text-paper-muted">
+              Por defecto, la aplicación Animeguri. Solo tienes que cambiarlo si creas la tuya en el{" "}
+              <ExternalLink
+                href="https://discord.com/developers/applications"
+                className="text-paper underline"
+              >
+                portal de desarrolladores de Discord
+              </ExternalLink>
+              .
+            </p>
           </div>
           <input
             value={settings.appId}
             onChange={(e) => discordSettings.set({ ...settings, appId: e.target.value.trim() })}
-            placeholder="1234567890123456789"
+            placeholder={DEFAULT_DISCORD_APP_ID}
             inputMode="numeric"
             className="h-9 w-52 shrink-0 rounded-full border border-ink-line bg-ink-deep/70 px-4 text-sm tabular-nums outline-none placeholder:text-paper-muted focus:border-sakura focus-visible:outline-none"
           />

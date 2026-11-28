@@ -10,9 +10,17 @@ import { type NowPlaying, subscribeNowPlaying } from "./detector";
  * portada y el tiempo del episodio. Necesita una aplicación de Discord del usuario (su id).
  */
 
+/** Aplicación "Animeguri" de Discord (su id es público). Se puede cambiar por otra en Ajustes. */
+export const DEFAULT_DISCORD_APP_ID = "1576312829022310532";
+
+/** El id que se usa: el escrito en Ajustes o, si está vacío, el de Animeguri. */
+export function discordAppId(settings: DiscordSettings = discordSettings.get()): string {
+  return settings.appId.trim() || DEFAULT_DISCORD_APP_ID;
+}
+
 export interface DiscordSettings {
   enabled: boolean;
-  /** "Application ID" de la app creada en el portal de desarrolladores de Discord. */
+  /** "Application ID" propio; vacío usa el de Animeguri. */
   appId: string;
 }
 
@@ -50,8 +58,9 @@ export function useDiscordStatus(): DiscordStatus {
 let lastKey = "";
 
 async function send(activity: object | null, key: string) {
-  const { enabled, appId } = discordSettings.get();
-  if (!isDesktop || !enabled || !appId.trim()) {
+  const { enabled } = discordSettings.get();
+  const appId = discordAppId();
+  if (!isDesktop || !enabled) {
     if (lastKey) void invoke("discord_disconnect").catch(() => undefined);
     lastKey = "";
     setStatus({ kind: "off" });
@@ -60,7 +69,7 @@ async function send(activity: object | null, key: string) {
   if (key === lastKey) return;
   lastKey = key;
   try {
-    await invoke("discord_set_activity", { clientId: appId.trim(), activity });
+    await invoke("discord_set_activity", { clientId: appId, activity });
     setStatus(
       activity
         ? { kind: "showing", title: (activity as { details: string }).details }
@@ -106,10 +115,9 @@ export function startDiscordPresence(): () => void {
 
 /** Envía una actividad de prueba durante 15 s, para comprobar el id de la app. */
 export async function testDiscord(): Promise<void> {
-  const { appId } = discordSettings.get();
   lastKey = "";
   await invoke("discord_set_activity", {
-    clientId: appId.trim(),
+    clientId: discordAppId(),
     activity: {
       type: 3,
       details: "Probando Animeguri",

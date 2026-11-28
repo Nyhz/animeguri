@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Portada de la aplicación de Discord (1024×576, 16:9). Se renderiza igual que icon.html. -->
+<link rel="stylesheet" href="../../node_modules/@fontsource/dela-gothic-one/400.css">
+<style>
+  html, body { margin: 0; width: 1024px; height: 576px; }
+  body {
+    position: relative; overflow: hidden;
+    background: radial-gradient(120% 140% at 15% 10%, #2a2447 0%, #171428 45%, #0d0b16 100%);
+    font-family: "Dela Gothic One", sans-serif; color: #f2eef9;
+  }
+  .tone {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,158,196,0.22) 3px, transparent 3.6px);
+    background-size: 24px 24px;
+    -webkit-mask-image: radial-gradient(ellipse at 90% 100%, black 0%, transparent 65%);
+  }
+  .ghost {
+    position: absolute; right: 40px; top: -30px; font-size: 520px; line-height: 1;
+    color: transparent; -webkit-text-stroke: 3px rgba(255,255,255,0.08);
+  }
+  .seal {
+    position: absolute; left: 84px; top: 148px; width: 280px; height: 280px;
+    border: 20px solid #ff9ec4; border-radius: 66px; box-sizing: border-box;
+    transform: rotate(-7deg); display: grid; place-items: center;
+    box-shadow: 12px 14px 0 rgba(0,0,0,0.35);
+  }
+  .seal span { font-size: 178px; line-height: 1; color: #ff9ec4; transform: translateY(-4px); }
+  .name { position: absolute; left: 410px; top: 208px; font-size: 84px; letter-spacing: -0.01em; }
+  .tag { position: absolute; left: 414px; top: 322px; font-family: system-ui, sans-serif; font-size: 30px; color: #b9b3d6; }
+</style>
+</head>
+<body>
+  <div class="tone"></div>
+  <div class="ghost">巡</div>
+  <div class="seal"><span>巡</span></div>
+  <div class="name">Animeguri</div>
+  <div class="tag">Tu anime, en tu estantería</div>
+</body>
+</html>
