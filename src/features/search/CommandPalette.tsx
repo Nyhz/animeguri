@@ -9,7 +9,7 @@ import { type ListStatus, STATUS_LABEL } from "@/domain/status";
 import { useDebounced } from "@/lib/use-debounced";
 import { setStatus } from "@/library/actions";
 import { useStatusMap } from "@/library/hooks";
-import { StatusDot } from "@/library/ui/StatusDot";
+import { Seal } from "@/ui/Seal";
 import { mediaDetailLine } from "../media/MediaPage";
 import { IS_MAC, setPaletteOpen, usePaletteOpen } from "./palette-store";
 import { type RecentMedia, recentMedia } from "./recent";
@@ -77,7 +77,7 @@ export function CommandPalette() {
       onValueChange={setSelected}
       onKeyDown={onKeyDown}
       overlayClassName="fixed inset-0 z-40 bg-ink/70 backdrop-blur-sm"
-      contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(40rem,calc(100vw-4rem))] -translate-x-1/2 overflow-hidden rounded-xl border border-ink-line bg-ink-raised shadow-2xl shadow-black/60"
+      contentClassName="fixed top-[12vh] left-1/2 z-50 w-[min(42rem,calc(100vw-4rem))] -translate-x-1/2 overflow-hidden rounded-3xl border border-ink-line bg-ink-raised/95 shadow-2xl shadow-black/70 backdrop-blur-xl"
     >
       <div className="flex items-center gap-3 border-b border-ink-line px-4">
         {waiting ? (
@@ -147,7 +147,7 @@ export function CommandPalette() {
 }
 
 const ITEM =
-  "flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 data-[selected=true]:bg-ink-line/70";
+  "flex cursor-pointer items-center gap-3 rounded-2xl px-2 py-1.5 transition-colors data-[selected=true]:bg-ink-line/70";
 
 function Thumb({ url, color }: { url: string | null; color: string | null }) {
   return (
@@ -185,7 +185,7 @@ function ResultItem({ media, status, onSelect }: ResultItemProps) {
       </span>
       {status && (
         <span className="ml-auto flex shrink-0 items-center gap-1.5 text-xs text-paper-muted">
-          <StatusDot status={status} />
+          <Seal status={status} size="xs" filled />
           {STATUS_LABEL[status]}
         </span>
       )}

@@ -19,7 +19,7 @@
         "minHeight": 600,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "backgroundColor": "#171428"
+        "backgroundColor": "#13101f"
       }
     ],
     "security": {

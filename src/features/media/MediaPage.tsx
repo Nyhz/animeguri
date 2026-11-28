@@ -17,12 +17,14 @@ import { ExternalLink } from "@/lib/external-link";
 import { formatCountdown } from "@/lib/time";
 import { useNow } from "@/lib/use-now";
 import { verticalTitle } from "@/lib/vertical-title";
+import { CompletionStamp } from "@/library/ui/CompletionStamp";
 import { ListActions } from "@/library/ui/ListActions";
 import { coverLayoutId, MEDIA_GRID_SMALL, MediaCard } from "@/ui/MediaCard";
 import { PersonCard } from "@/ui/PersonCard";
 import { RichText } from "@/ui/RichText";
 import { Section } from "@/ui/Section";
 import { ErrorState } from "@/ui/states";
+import { TiltCover } from "@/ui/TiltCover";
 import { rememberMedia } from "../search/recent";
 import { CharacterGrid } from "./CharacterGrid";
 
@@ -82,7 +84,7 @@ function MediaView({ detail }: { detail: MediaDetail }) {
         <header className="-mt-36 flex items-end gap-10">
           <Cover media={m} />
           <div className={native ? "min-w-0 pr-24 pb-1" : "min-w-0 pb-1"}>
-            <h1 className="text-4xl leading-tight font-bold tracking-tight text-balance select-text">
+            <h1 className="font-display text-4xl leading-[1.15] text-balance select-text">
               {m.title.display}
             </h1>
             <AltTitles media={m} />
@@ -196,15 +198,19 @@ function Banner({ media }: { media: MediaSummary }) {
 
 function Cover({ media }: { media: MediaSummary }) {
   return (
-    <motion.div
-      layoutId={coverLayoutId(media.id)}
-      className="relative z-10 aspect-[2/3] w-52 shrink-0 overflow-hidden rounded-lg shadow-2xl shadow-black/50 ring-1 ring-ink-line"
-      style={{ backgroundColor: media.cover.color ?? "var(--color-ink-raised)" }}
-    >
-      {media.cover.url && (
-        <img src={media.cover.url} alt="" draggable={false} className="size-full object-cover" />
-      )}
-    </motion.div>
+    <div className="group relative z-10 w-52 shrink-0">
+      <TiltCover
+        layoutId={coverLayoutId(media.id)}
+        max={6}
+        className="aspect-[2/3] rounded-xl shadow-2xl shadow-black/60 ring-1 ring-white/10"
+        style={{ backgroundColor: media.cover.color ?? "var(--color-ink-raised)" }}
+      >
+        {media.cover.url && (
+          <img src={media.cover.url} alt="" draggable={false} className="size-full object-cover" />
+        )}
+        <CompletionStamp mediaId={media.id} size="lg" />
+      </TiltCover>
+    </div>
   );
 }
 
@@ -228,7 +234,7 @@ function MetaLine({ detail }: { detail: MediaDetail }) {
     <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
       {m.averageScore !== null && (
         <span className="flex items-baseline gap-1.5">
-          <span className="text-2xl font-black text-[var(--accent)]">{m.averageScore}</span>
+          <span className="font-display text-3xl text-[var(--accent)]">{m.averageScore}</span>
           <span className="text-paper-muted">/ 100 en AniList</span>
         </span>
       )}

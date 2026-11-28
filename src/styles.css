@@ -3,6 +3,7 @@
 @import "@fontsource/zen-kaku-gothic-new/500.css";
 @import "@fontsource/zen-kaku-gothic-new/700.css";
 @import "@fontsource/zen-kaku-gothic-new/900.css";
+@import "@fontsource/dela-gothic-one/400.css";
 
 /*
  * Paleta "pase de medianoche": base violeta tinta, el color lo ponen las portadas.
@@ -10,13 +11,18 @@
  */
 @theme {
   --font-sans: "Zen Kaku Gothic New", system-ui, sans-serif;
+  /* Cartel de anime: títulos, sellos y números grandes. */
+  --font-display: "Dela Gothic One", "Zen Kaku Gothic New", sans-serif;
 
-  --color-ink: #171428;
-  --color-ink-raised: #201c36;
-  --color-ink-line: #332e52;
-  --color-paper: #eeebf8;
-  --color-paper-muted: #9e98bb;
-  --color-sakura: #f4a8c4;
+  --color-ink: #13101f;
+  --color-ink-deep: #0d0b16;
+  --color-ink-raised: #1e1a31;
+  --color-ink-line: #2f2a4a;
+  --color-paper: #f2eef9;
+  --color-paper-muted: #9b94b9;
+  --color-sakura: #ff9ec4;
+  /* Rojo de sello: celebraciones y lo que tiene que llamar la atención. */
+  --color-hanko: #ff4d5e;
 }
 
 /*
@@ -24,11 +30,11 @@
  * `static` para que existan como variables aunque solo se usen desde `style`.
  */
 @theme static {
-  --color-status-watching: #6fd6a9;
-  --color-status-completed: #b9a2ff;
-  --color-status-on_hold: #f2c66d;
-  --color-status-dropped: #f08a8a;
   --color-status-planning: #8fb4ff;
+  --color-status-watching: #5fe0a8;
+  --color-status-on_hold: #ffc65c;
+  --color-status-completed: #c3a1ff;
+  --color-status-dropped: #ff7b7b;
 }
 
 /* En `@layer base` para que las utilidades de Tailwind (p. ej. `outline-none`) puedan sobrescribirlo. */
@@ -62,5 +68,21 @@
   .tategaki {
     writing-mode: vertical-rl;
     text-orientation: upright;
+  }
+}
+
+@layer utilities {
+  /* Trama de puntos (screentone) que se desvanece: textura de manga para fondos. */
+  .screentone {
+    background-image: radial-gradient(currentColor 1px, transparent 1.2px);
+    background-size: 7px 7px;
+  }
+  .screentone-fade {
+    mask-image: radial-gradient(ellipse at top left, black 10%, transparent 70%);
+  }
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
 }

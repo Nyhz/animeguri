@@ -5,6 +5,7 @@ import type { LibraryEntry } from "@/domain/library";
 import type { MediaSummary } from "@/domain/media";
 import { cn } from "@/lib/cn";
 import { setNotes } from "@/library/actions";
+import { Tooltip } from "@/ui/Tooltip";
 
 interface NotesEditorProps {
   media: MediaSummary;
@@ -47,21 +48,22 @@ export function NotesEditor({ media, entry, open, onOpenChange }: NotesEditorPro
         onOpenChange(next);
       }}
     >
-      <Popover.Trigger
-        className={cn(
-          "inline-flex h-9 items-center gap-2 rounded-lg border border-ink-line px-3 text-sm hover:border-paper-muted",
-          saved && "text-[var(--accent)]",
-        )}
-        title="Notas (N)"
-      >
-        <NotebookPen className="size-4" aria-hidden />
-        {saved ? "Tus notas" : "Añadir notas"}
-      </Popover.Trigger>
+      <Tooltip label="Tus notas sobre este anime" shortcut="N">
+        <Popover.Trigger
+          className={cn(
+            "inline-flex h-11 items-center gap-2 rounded-full border border-ink-line bg-ink-deep/70 px-4 text-sm font-bold backdrop-blur-sm transition-colors hover:border-[var(--accent)]",
+            saved && "text-[var(--accent)]",
+          )}
+        >
+          <NotebookPen className="size-4" aria-hidden />
+          {saved ? "Tus notas" : "Añadir notas"}
+        </Popover.Trigger>
+      </Tooltip>
       <Popover.Portal>
         <Popover.Content
           align="start"
           sideOffset={8}
-          className="z-50 w-96 rounded-lg border border-ink-line bg-ink-raised p-3 shadow-xl shadow-black/50"
+          className="z-50 w-96 rounded-2xl border border-ink-line bg-ink-raised p-3 shadow-2xl shadow-black/60"
         >
           <textarea
             // biome-ignore lint/a11y/noAutofocus: el popover se abre para escribir
@@ -70,7 +72,7 @@ export function NotesEditor({ media, entry, open, onOpenChange }: NotesEditorPro
             onChange={(e) => onChange(e.target.value)}
             placeholder="Qué te ha parecido, en qué episodio lo dejaste, con quién lo ves…"
             rows={6}
-            className="w-full resize-none rounded-md bg-ink p-3 text-sm leading-relaxed outline-none select-text placeholder:text-paper-muted"
+            className="w-full resize-none rounded-xl bg-ink-deep p-3 text-sm leading-relaxed outline-none select-text placeholder:text-paper-muted focus-visible:outline-none"
           />
           <p className="mt-2 text-xs text-paper-muted">
             {dirty ? "Guardando al dejar de escribir…" : saved ? "Guardado" : "Se guarda solo."}

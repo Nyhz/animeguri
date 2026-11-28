@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { useState } from "react";
 import type { LibraryEntry } from "@/domain/library";
 import type { MediaSummary } from "@/domain/media";
@@ -40,9 +41,13 @@ export function ScorePicker({ media, entry, format }: ScorePickerProps) {
         {list.map((step) => {
           const active = step.value <= shown;
           return (
-            <button
+            <motion.button
               key={step.value}
               type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.85 }}
+              animate={{ scale: step.value === current ? [1, 1.25, 1] : 1 }}
+              transition={{ type: "spring", stiffness: 600, damping: 20 }}
               aria-label={`Nota ${step.value}`}
               aria-pressed={step.value === current}
               onMouseEnter={() => setHover(step.value)}
@@ -57,24 +62,26 @@ export function ScorePicker({ media, entry, format }: ScorePickerProps) {
                 );
               }}
               className={cn(
-                "grid h-8 place-items-center rounded-md text-xs font-medium transition-colors",
-                list.length > 5 ? "w-6" : "w-8 text-base",
+                "grid place-items-center rounded-full text-xs font-medium transition-colors",
+                list.length > 5 ? "h-7 w-3.5" : "size-9 text-base",
                 active
                   ? "bg-[var(--accent)] text-ink"
                   : "bg-ink-line/60 text-paper-muted hover:text-paper",
               )}
             >
               {list.length > 5 ? "" : step.label}
-            </button>
+            </motion.button>
           );
         })}
       </fieldset>
-      <span className="min-w-10 text-sm tabular-nums">
-        <span className="font-bold">
-          {hover !== null
-            ? formatScore(fromScoreFormat(hover, sf), format)
-            : formatScore(score, format)}
-        </span>
+      <span className="min-w-16 tabular-nums">
+        {hover === null && score === 0 ? (
+          <span className="text-xs text-paper-muted">Sin nota</span>
+        ) : (
+          <span className="font-display text-2xl text-[var(--accent)]">
+            {formatScore(hover !== null ? fromScoreFormat(hover, sf) : score, format)}
+          </span>
+        )}
       </span>
     </div>
   );

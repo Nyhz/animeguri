@@ -2,30 +2,23 @@
 
 ## Dónde estamos
 
-**Fase 2 (Cuenta y biblioteca) implementada el 2026-11-28** en la rama `fase-1-catalogo` (también
-contiene las fases 0 y 1; sin fusionar a `main`). Pendiente de que el usuario la pruebe con su
-cuenta de AniList.
+**Rediseño visual hecho el 2026-11-28** (Fase 2.5 en `PHASES.md`, SPEC §8) en la rama
+`fase-1-catalogo`. Fase 2 verificada con la cuenta real del usuario.
 
-- Login: servidor de loopback en Rust (`src-tauri/src/oauth.rs`, con tests) + implicit grant de
-  AniList. Token en el llavero del sistema (`src-tauri/src/secrets.rs`, crate `keyring` 4).
-- `AniListListProvider` (`src/providers/anilist`): biblioteca en 1 petición, guardar, borrar.
-- Acciones de lista (`src/library/actions.ts`): optimistas, en orden por anime, con "Deshacer".
-- UI: biblioteca por estado (cuadrícula/filas, filtro por título), tablero con arrastrar y soltar,
-  acciones en la ficha, botón "+" y marca de estado en las tarjetas del catálogo, clic derecho,
-  atajos (W/C/H/D/P, +/-, 1–9/0, Retroceso, N) y ⌘↵ en la búsqueda para añadir a Plan to Watch.
-- `pnpm demo`: la UI en el navegador con una lista en memoria (latencia y 10 % de fallos simulados).
-- Verificado en modo demo con Chromium headless: +1, nota, deshacer, menú contextual, paleta con
-  estados y arrastre entre columnas. **No verificado**: login real, llavero y guardado en AniList.
+- El usuario pidió: orden del tablero Plan to Watch, Watching, On Hold, Completed, Dropped;
+  columnas reordenables; y un diseño mucho más visual (animaciones, microinteracciones, tooltips
+  propios, nada de listas ni barras laterales genéricas). **El diseño es la prioridad del proyecto.**
+- Verificado en modo demo con capturas: biblioteca (portadas y tiras), tablero (arrastre de tarjetas
+  y de columnas, orden persistido), ficha, estampado 完, deshacer, menú contextual y paleta.
 
 ## Siguiente paso
 
-1. Que el usuario pruebe el login y algunas acciones con su cuenta real.
-2. Fase 3 (Pulido de UX), cuando lo confirme.
+1. Que el usuario revise el rediseño en la app y diga qué ajustar.
+2. Resto de la Fase 3: pedir nota al completar, sugerir secuela, cola offline, filtros y orden.
 
 ## Pendiente de confirmar
 
-- Dirección visual: base violeta tinta, Zen Kaku Gothic New como única familia, el color lo ponen
-  las portadas (`coverImage.color`) y el kanji de la estación como elemento gráfico.
+- Rediseño "estantería de tinta" (SPEC §8): pendiente de la opinión del usuario.
 
 ## Notas técnicas
 

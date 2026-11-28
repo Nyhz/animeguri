@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { motion } from "motion/react";
 import { seasonQuery } from "@/catalog/season";
 import { SEASON_KANJI, SEASON_LABEL, seasonOf } from "@/domain/media";
 import { useNow } from "@/lib/use-now";
@@ -11,20 +12,30 @@ export function HomePage() {
 
   return (
     <div className="px-10 pb-16">
-      <header className="flex items-end gap-6 pt-12 pb-10">
+      <header className="relative -mx-10 mb-2 overflow-hidden px-10 pt-24 pb-10">
         <span
           aria-hidden
-          className="text-[8.5rem] leading-[0.8] font-black text-[var(--accent)] select-none"
-        >
-          {SEASON_KANJI[season]}
-        </span>
-        <div className="pb-1">
-          <h1 className="text-4xl font-bold tracking-tight">
-            {SEASON_LABEL[season]} {year}
-          </h1>
-          <p className="mt-2 max-w-prose text-paper-muted">
-            Lo que se emite esta temporada, de más a menos popular.
-          </p>
+          className="screentone screentone-fade absolute inset-0 text-sakura opacity-20"
+        />
+        <div className="relative flex items-end gap-7">
+          <motion.span
+            aria-hidden
+            initial={{ scale: 1.6, rotate: -18, opacity: 0 }}
+            animate={{ scale: 1, rotate: -6, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 260, damping: 16 }}
+            className="font-display grid size-36 shrink-0 place-items-center rounded-[2rem] border-4 border-sakura text-[6.5rem] leading-none text-sakura select-none"
+          >
+            {SEASON_KANJI[season]}
+          </motion.span>
+          <div className="pb-2">
+            <h1 className="font-display text-6xl">
+              {SEASON_LABEL[season]} {year}
+            </h1>
+            <p className="mt-2 max-w-prose text-paper-muted">
+              Lo que se emite esta temporada, de más a menos popular. Pasa el ratón por una portada
+              para añadirla a tu lista.
+            </p>
+          </div>
         </div>
       </header>
 

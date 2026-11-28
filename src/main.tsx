@@ -8,6 +8,7 @@ import { Toaster } from "sonner";
 import { CACHE_VERSION, PERSIST_MAX_AGE, persister, queryClient } from "./app/query-client";
 import { router } from "./app/router";
 import { restoreSession } from "./library/session";
+import { TooltipProvider } from "./ui/Tooltip";
 
 void restoreSession();
 
@@ -32,7 +33,9 @@ createRoot(root).render(
       }}
     >
       <MotionConfig reducedMotion="user">
-        <RouterProvider router={router} />
+        <TooltipProvider delayDuration={350} skipDelayDuration={200}>
+          <RouterProvider router={router} />
+        </TooltipProvider>
         <Toaster
           theme="dark"
           position="bottom-right"

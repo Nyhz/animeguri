@@ -1,97 +1,115 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
-import { DropdownMenu } from "radix-ui";
+import { motion } from "motion/react";
 import type { CSSProperties } from "react";
 import type { LibraryEntry } from "@/domain/library";
 import { FORMAT_LABEL } from "@/domain/media";
 import { formatScore, type ScoreFormat } from "@/domain/score";
-import { STATUS_LABEL } from "@/domain/status";
 import { readableAccent } from "@/lib/color";
+import { formatCountdown } from "@/lib/time";
 import { handleEntryShortcut } from "@/library/shortcuts";
-import { MENU_CONTENT } from "@/ui/menu";
+import { EpisodeStrip } from "@/ui/EpisodeStrip";
+import { CompletionStamp } from "./CompletionStamp";
 import { EntryContextMenu } from "./EntryContextMenu";
 import { ProgressStepper } from "./ProgressStepper";
-import { StatusDot } from "./StatusDot";
-import { StatusMenuItems } from "./StatusMenuItems";
+import { StatusPicker } from "./StatusPicker";
 
 const DAY = 24 * 60 * 60 * 1000;
 
 function formatUpdated(ms: number, now: number): string {
   const days = Math.floor((now - ms) / DAY);
-  if (days <= 0) return "Hoy";
-  if (days === 1) return "Ayer";
-  if (days < 30) return `Hace ${days} días`;
+  if (days <= 0) return "hoy";
+  if (days === 1) return "ayer";
+  if (days < 30) return `hace ${days} días`;
   return new Date(ms).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
 }
 
-export const LIBRARY_ROW_GRID =
-  "grid grid-cols-[minmax(0,1fr)_10rem_10rem_4rem_7rem] items-center gap-4";
-
-export function LibraryRow({
-  entry,
-  format,
-  now,
-}: {
+interface LibraryRowProps {
   entry: LibraryEntry;
   format: ScoreFormat;
   now: number;
-}) {
+}
+
+/**
+ * Fila de la biblioteca como una tira: portada grande, el color del anime tiñendo el fondo,
+ * la tira de episodios a lo ancho y las acciones siempre visibles.
+ */
+export function LibraryRow({ entry, format, now }: LibraryRowProps) {
   const { media } = entry;
+  const accent = readableAccent(media.cover.color);
+  const airing = media.nextAiring;
+
   return (
     <EntryContextMenu media={media} entry={entry}>
-      <li
-        className={`${LIBRARY_ROW_GRID} group rounded-lg px-2 py-2 hover:bg-ink-raised/70 focus-within:bg-ink-raised/70`}
-        style={{ "--accent": readableAccent(media.cover.color) ?? undefined } as CSSProperties}
+      <motion.li
+        layout="position"
+        className="group relative flex items-center gap-5 overflow-hidden rounded-2xl border border-ink-line/60 bg-ink-raised/50 p-2.5 pr-5 transition-colors hover:border-[var(--accent)]/50 focus-within:border-[var(--accent)]/70"
+        style={{ "--accent": accent ?? undefined } as CSSProperties}
         onKeyDown={(e) => handleEntryShortcut(e, media, entry)}
       >
+        {/* Tinte con el color de la portada, que se intensifica al pasar por encima. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 opacity-40 transition-opacity group-hover:opacity-70"
+          style={{
+            background: `linear-gradient(90deg, color-mix(in oklab, ${media.cover.color ?? "#2f2a4a"} 35%, transparent), transparent)`,
+          }}
+        />
+
         <Link
           to="/anime/$id"
           params={{ id: media.id }}
-          className="flex min-w-0 items-center gap-3 rounded outline-none"
+          className="relative block h-24 w-16 shrink-0 overflow-hidden rounded-lg shadow-md shadow-black/40 outline-none"
+          style={{ backgroundColor: media.cover.color ?? "var(--color-ink-line)" }}
         >
-          <span
-            className="block h-14 w-10 shrink-0 overflow-hidden rounded"
-            style={{ backgroundColor: media.cover.color ?? "var(--color-ink-line)" }}
-          >
-            {media.cover.url && (
-              <img
-                src={media.cover.url}
-                alt=""
-                loading="lazy"
-                className="size-full object-cover"
-                draggable={false}
-              />
-            )}
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate font-medium group-focus-within:text-[var(--accent)]">
-              {media.title.display}
-            </span>
-            <span className="block truncate text-xs text-paper-muted">
-              {[media.format && FORMAT_LABEL[media.format], media.seasonYear]
-                .filter(Boolean)
-                .join(", ")}
-            </span>
-          </span>
+          {media.cover.url && (
+            <img
+              src={media.cover.url}
+              alt=""
+              loading="lazy"
+              className="size-full object-cover"
+              draggable={false}
+            />
+          )}
+          <CompletionStamp mediaId={media.id} size="sm" />
         </Link>
 
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger className="inline-flex items-center gap-2 justify-self-start rounded-md px-2 py-1 text-sm hover:bg-ink-line">
-            <StatusDot status={entry.status} />
-            {entry.rewatching ? "Re-viendo" : STATUS_LABEL[entry.status]}
-            <ChevronDown className="size-3.5 text-paper-muted" aria-hidden />
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content align="start" sideOffset={4} className={MENU_CONTENT}>
-              <StatusMenuItems media={media} entry={entry} kind="dropdown" />
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
+        <div className="relative min-w-0 flex-1">
+          <Link
+            to="/anime/$id"
+            params={{ id: media.id }}
+            tabIndex={-1}
+            className="line-clamp-1 font-bold group-hover:text-[var(--accent)]"
+          >
+            {media.title.display}
+          </Link>
+          <p className="mt-0.5 truncate text-xs text-paper-muted">
+            {[media.format && FORMAT_LABEL[media.format], media.seasonYear, media.studio]
+              .filter(Boolean)
+              .join(", ")}
+            {airing && (
+              <span className="ml-2 rounded-full bg-ink px-2 py-0.5 text-paper/80">
+                Ep {airing.episode} en {formatCountdown(airing.airingAt - now)}
+              </span>
+            )}
+          </p>
+          <EpisodeStrip
+            progress={entry.progress}
+            total={media.episodes}
+            className="mt-3 max-w-md"
+          />
+        </div>
 
-        <ProgressStepper media={media} entry={entry} size="sm" />
-        <span className="text-sm font-bold tabular-nums">{formatScore(entry.score, format)}</span>
-        <span className="text-xs text-paper-muted">{formatUpdated(entry.updatedAt, now)}</span>
-      </li>
+        <div className="relative flex shrink-0 items-center gap-4">
+          <ProgressStepper media={media} entry={entry} size="sm" />
+          <span className="font-display w-10 text-center text-lg" title="Tu nota">
+            {formatScore(entry.score, format)}
+          </span>
+          <StatusPicker media={media} entry={entry} variant="seal" />
+          <span className="w-24 text-right text-xs text-paper-muted">
+            {formatUpdated(entry.updatedAt, now)}
+          </span>
+        </div>
+      </motion.li>
     </EntryContextMenu>
   );
 }

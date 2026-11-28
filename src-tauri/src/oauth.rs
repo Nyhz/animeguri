@@ -19,7 +19,7 @@ static GENERATION: AtomicU64 = AtomicU64::new(0);
 
 const CALLBACK_PAGE: &str = r#"<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>Animeguri</title></head>
-<body style="background:#171428;color:#eeebf8;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0">
+<body style="background:#13101f;color:#f2eef9;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0">
 <p>Conectando con Animeguri…</p>
 <script>
   const params = new URLSearchParams(location.search);
@@ -30,7 +30,7 @@ const CALLBACK_PAGE: &str = r#"<!doctype html>
 
 const DONE_PAGE: &str = r#"<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>Animeguri</title></head>
-<body style="background:#171428;color:#eeebf8;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0">
+<body style="background:#13101f;color:#f2eef9;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0">
 <div style="text-align:center"><h1 style="font-size:1.5rem">Listo</h1>
 <p style="color:#9e98bb">Ya puedes cerrar esta pestaña y volver a Animeguri.</p></div>
 </body></html>"#;

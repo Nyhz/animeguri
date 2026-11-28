@@ -23,15 +23,15 @@ cuentas a la vez, autodetección de lo que se reproduce, Discord Rich Presence, 
 2. **Todo se puede deshacer.** Cada cambio de la lista muestra un toast con "Deshacer".
 3. **Teclado primero, ratón también.** Paleta `⌘K` / `Ctrl+K` (o `/`) para buscar desde cualquier
    sitio; `⌘↵` / `Ctrl+↵` añade el resultado a Plan to Watch sin salir de la búsqueda. Atajos sobre la tarjeta enfocada o la ficha abierta:
-   - `W` Watching · `C` Completed · `H` On Hold · `D` Dropped · `P` Plan to Watch
+   - `P` Plan to Watch · `W` Watching · `H` On Hold · `C` Completed · `D` Dropped
    - `+` / `-` episodio · `1`–`9` nota sobre 10 (`0` = 10, `Retroceso` la borra) · `N` notas
 4. **Mover entre listas sin abrir menús:** arrastrar y soltar (vista kanban), menú contextual con
    clic derecho, selector de estado en la propia tarjeta.
 5. **Flujos que se adelantan:** al llegar al último episodio se pasa a Completed y se pide nota;
    al completar una temporada se ofrece añadir la secuela a Plan to Watch con un clic.
-6. **Visual y animado, pero nunca bloqueante.** Las animaciones (transición portada → hero, contador
-   con spring, tematizado por `coverImage.color`) acompañan, nunca retrasan una acción.
-   Se respeta `prefers-reduced-motion`.
+6. **Visual y animado, pero nunca bloqueante.** El diseño es lo principal de la app: nada de
+   componentes genéricos. Las animaciones acompañan, nunca retrasan una acción, y se respeta
+   `prefers-reduced-motion`. Ver §8.
 
 ## 3. Arquitectura
 
@@ -94,3 +94,23 @@ UI (React) ──► features/* ──► catalog/ (AniList, siempre)
 Tauri 2 · React 19 · Vite 8 · TypeScript 7 (estricto) · Tailwind 4 · TanStack Query 5 ·
 TanStack Router · Motion · cmdk · sonner · graphql-codegen · Biome · Vitest. pnpm como gestor.
 Siempre la última versión estable de cada librería.
+
+## 8. Dirección visual: "estantería de tinta"
+
+Lenguaje del manga y de las colecciones físicas de anime.
+
+- **Paleta:** base violeta tinta (`ink` #13101f, `ink-deep` #0d0b16), texto `paper` #f2eef9, marca
+  `sakura` #ff9ec4, rojo de sello `hanko` #ff4d5e. Cada estado tiene su color fijo. Dentro de un
+  anime, el acento es su `coverImage.color` aclarado hasta ser legible (`readableAccent`).
+- **Tipografía:** Dela Gothic One (cartel de anime) para títulos, sellos y números grandes;
+  Zen Kaku Gothic New para el resto.
+- **Sellos hanko:** cada estado es un kanji en un sello: 予 Plan to Watch, 視 Watching, 休 On Hold,
+  完 Completed, 断 Dropped. Se estampan al cambiar de estado.
+- **Navegación:** lomos verticales (raíl de estantería) con el sello y el contador de cada lista;
+  búsqueda como píldora flotante arriba.
+- **Texturas:** trama de puntos (screentone) en cabeceras y celebraciones.
+- **Microinteracciones:** portadas con inclinación 3D y brillo, contador de episodios tipo
+  cuentakilómetros con "+1" que sube, tira de episodios por fotogramas, estampado 完 al completar,
+  tooltips propios en forma de bocadillo con el atajo dentro.
+- **Tablero:** orden por defecto Plan to Watch, Watching, On Hold, Completed, Dropped; las columnas
+  se reordenan arrastrando su cabecera y el orden se recuerda.

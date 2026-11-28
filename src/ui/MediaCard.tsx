@@ -11,8 +11,11 @@ import { formatCountdown } from "@/lib/time";
 import { setStatus } from "@/library/actions";
 import { useEntry } from "@/library/hooks";
 import { handleEntryShortcut } from "@/library/shortcuts";
+import { CompletionStamp } from "@/library/ui/CompletionStamp";
 import { EntryContextMenu } from "@/library/ui/EntryContextMenu";
-import { StatusDot } from "@/library/ui/StatusDot";
+import { Seal } from "./Seal";
+import { TiltCover } from "./TiltCover";
+import { Tooltip } from "./Tooltip";
 
 interface MediaCardProps {
   media: MediaSummary;
@@ -29,9 +32,14 @@ export function coverLayoutId(id: number): string {
   return `cover-${id}`;
 }
 
+/**
+ * Tarjeta de catálogo: portada que se inclina con el ratón, sello si ya está en tu lista y un
+ * botón para añadirla a Plan to Watch sin abrir la ficha. Clic derecho para el resto.
+ */
 export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
   const [loaded, setLoaded] = useState(false);
-  const accent = media.cover.color ?? undefined;
+  const isAnime = media.type === "ANIME";
+  const entry = useEntry(media.id);
   const defaultSubtitle = [
     media.studio,
     media.format ? FORMAT_LABEL[media.format] : null,
@@ -39,49 +47,44 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
   ]
     .filter(Boolean)
     .join(", ");
-  const isAnime = media.type === "ANIME";
-  const entry = useEntry(media.id);
 
-  const body = (
-    <>
-      <motion.div
-        layoutId={isAnime ? coverLayoutId(media.id) : undefined}
-        className="relative aspect-[2/3] overflow-hidden rounded-lg ring-1 ring-ink-line transition-shadow duration-200 group-hover:ring-2 group-hover:ring-[var(--accent)] group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent)]"
-        style={{ backgroundColor: accent ?? "var(--color-ink-raised)" }}
-      >
-        {media.cover.url && (
-          <img
-            src={media.cover.url}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            onLoad={() => setLoaded(true)}
-            className={cn(
-              "size-full object-cover transition-opacity duration-300 motion-reduce:transition-none",
-              loaded ? "opacity-100" : "opacity-0",
-            )}
-          />
-        )}
-        {isAnime && entry && (
-          <span
-            className="absolute top-2 left-2 flex items-center gap-1.5 rounded-full bg-ink/85 py-1 pr-2.5 pl-2 text-[0.7rem] font-medium backdrop-blur-sm"
-            title={`En tu lista: ${STATUS_LABEL[entry.status]}`}
-          >
-            <StatusDot status={entry.status} />
-            {STATUS_LABEL[entry.status]}
+  const cover = (
+    <TiltCover
+      layoutId={isAnime ? coverLayoutId(media.id) : undefined}
+      className="aspect-[2/3] rounded-xl shadow-lg shadow-black/40 ring-1 ring-white/5 transition-shadow group-focus-within:ring-2 group-focus-within:ring-[var(--accent)] group-hover:shadow-2xl group-hover:shadow-black/60"
+      style={{ backgroundColor: media.cover.color ?? "var(--color-ink-raised)" }}
+    >
+      {media.cover.url && (
+        <img
+          src={media.cover.url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          onLoad={() => setLoaded(true)}
+          className={cn(
+            "size-full object-cover transition-opacity duration-300 motion-reduce:transition-none",
+            loaded ? "opacity-100" : "opacity-0",
+          )}
+        />
+      )}
+      {now !== undefined && media.nextAiring && (
+        <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/70 to-transparent px-3 pt-10 pb-2.5 text-xs font-bold">
+          Ep {media.nextAiring.episode}
+          <span className="font-normal text-paper/75">
+            {" "}
+            en {formatCountdown(media.nextAiring.airingAt - now)}
           </span>
-        )}
-        {now !== undefined && media.nextAiring && (
-          <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/95 via-ink/70 to-transparent px-2.5 pt-8 pb-2 text-xs font-medium">
-            Ep {media.nextAiring.episode} en {formatCountdown(media.nextAiring.airingAt - now)}
-          </p>
-        )}
-      </motion.div>
-      {label && <p className="mt-2.5 text-xs font-medium text-[var(--accent)]">{label}</p>}
-      <h3
-        className={cn("line-clamp-2 text-sm leading-snug font-medium", label ? "mt-0.5" : "mt-2.5")}
-      >
+        </p>
+      )}
+      {isAnime && <CompletionStamp mediaId={media.id} />}
+    </TiltCover>
+  );
+
+  const text = (
+    <>
+      {label && <p className="mt-3 text-xs font-bold text-[var(--accent)]">{label}</p>}
+      <h3 className={cn("line-clamp-2 text-sm leading-snug font-bold", label ? "mt-0.5" : "mt-3")}>
         {media.title.display}
       </h3>
       {(subtitle ?? defaultSubtitle) && (
@@ -90,15 +93,18 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
     </>
   );
 
-  const style = { "--accent": readableAccent(accent) ?? undefined } as CSSProperties;
+  const style = { "--accent": readableAccent(media.cover.color) ?? undefined } as CSSProperties;
+
   if (!isAnime) {
     // Manga y novelas solo aparecen como relación; no tienen ficha en la app.
     return (
-      <article className="group opacity-80" style={style}>
-        {body}
+      <article className="group opacity-75" style={style}>
+        {cover}
+        {text}
       </article>
     );
   }
+
   return (
     <EntryContextMenu media={media} entry={entry}>
       <article
@@ -106,19 +112,31 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
         style={style}
         onKeyDown={(e) => handleEntryShortcut(e, media, entry)}
       >
-        <Link to="/anime/$id" params={{ id: media.id }} className="block rounded-lg outline-none">
-          {body}
+        <Link to="/anime/$id" params={{ id: media.id }} className="block rounded-xl outline-none">
+          {cover}
+          {text}
         </Link>
-        {!entry && (
-          <button
-            type="button"
-            aria-label={`Añadir ${media.title.display} a Plan to Watch`}
-            title="Añadir a Plan to Watch (P)"
-            onClick={() => setStatus(media, "planning")}
-            className="absolute top-2 right-2 grid size-8 place-items-center rounded-full bg-ink/85 text-paper opacity-0 backdrop-blur-sm transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-[var(--accent)] hover:text-ink focus-visible:opacity-100"
-          >
-            <Plus className="size-4" />
-          </button>
+
+        {entry ? (
+          <Tooltip label={`En tu lista: ${STATUS_LABEL[entry.status]}`}>
+            <span className="absolute top-2.5 left-2.5 rounded-full bg-ink/80 p-1 backdrop-blur-sm">
+              <Seal status={entry.status} size="sm" filled stamp />
+            </span>
+          </Tooltip>
+        ) : (
+          <Tooltip label="Añadir a Plan to Watch" shortcut="P">
+            <motion.button
+              type="button"
+              aria-label={`Añadir ${media.title.display} a Plan to Watch`}
+              onClick={() => setStatus(media, "planning")}
+              whileHover={{ scale: 1.1, rotate: 90 }}
+              whileTap={{ scale: 0.85 }}
+              transition={{ type: "spring", stiffness: 500, damping: 18 }}
+              className="absolute top-2.5 right-2.5 grid size-9 place-items-center rounded-full bg-ink/80 text-paper opacity-0 shadow-lg backdrop-blur-sm transition-[opacity,background-color,color] group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-[var(--accent)] hover:text-ink focus-visible:opacity-100"
+            >
+              <Plus className="size-4" strokeWidth={3} />
+            </motion.button>
+          </Tooltip>
         )}
       </article>
     </EntryContextMenu>
@@ -128,13 +146,13 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
 export function MediaCardSkeleton() {
   return (
     <div aria-hidden>
-      <div className="aspect-[2/3] rounded-lg bg-ink-raised" />
-      <div className="mt-2.5 h-3.5 w-4/5 rounded bg-ink-raised" />
+      <div className="aspect-[2/3] animate-pulse rounded-xl bg-ink-raised motion-reduce:animate-none" />
+      <div className="mt-3 h-3.5 w-4/5 rounded bg-ink-raised" />
       <div className="mt-1.5 h-3 w-1/2 rounded bg-ink-raised" />
     </div>
   );
 }
 
-export const MEDIA_GRID = "grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] gap-x-5 gap-y-8";
+export const MEDIA_GRID = "grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-6 gap-y-9";
 export const MEDIA_GRID_SMALL =
   "grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-6";

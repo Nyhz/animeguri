@@ -3,7 +3,7 @@
  * tienen colores muy oscuros que no se leerían sobre el fondo de la app.
  */
 
-export const INK = "#171428";
+export const INK = "#13101f";
 const WHITE = { r: 255, g: 255, b: 255 };
 
 interface Rgb {

@@ -40,18 +40,27 @@ sin recargas visibles y sin superar el rate limit en un uso normal.
 - [x] Vista kanban con arrastrar y soltar entre estados
 - [x] Atajos de teclado (SPEC §2.3) y menú contextual
 
-Probado en modo demo (`pnpm demo`) y con tests; **falta la prueba con una cuenta real** (login,
-llavero y guardado en anilist.co).
+Verificado con la cuenta real del usuario (login y guardado en anilist.co) el 2026-11-28.
 
 **Hecho cuando:** con una cuenta real, todas las acciones de lista se reflejan al instante en la app
 y en anilist.co, y se pueden deshacer.
 
+## Fase 2.5 — Rediseño visual (adelantado a petición del usuario)
+
+- [x] Dirección "estantería de tinta" (SPEC §8): paleta, Dela Gothic One, sellos hanko, screentone
+- [x] Navegación por lomos y búsqueda flotante
+- [x] Tooltips propios en forma de bocadillo
+- [x] Portadas con inclinación 3D, tira de episodios, cuentakilómetros, "+1", estampado 完
+- [x] Biblioteca en portadas y en tiras; cabeceras por estado
+- [x] Tablero en el orden pedido, columnas reordenables y tarjetas nuevas
+
 ## Fase 3 — Pulido de UX
 
 - [ ] Cola de cambios offline con reintentos
-- [ ] Auto-Completed al último episodio + petición de nota
+- [x] Auto-Completed al último episodio (con fecha) y paso a Watching al empezar
+- [ ] Pedir nota al completar (ahora solo lo sugiere el aviso)
 - [ ] Sugerir secuela al completar
-- [ ] Tematizado dinámico por `coverImage.color`, animaciones de progreso y celebración
+- [x] Tematizado por `coverImage.color`, animaciones de progreso y celebración
 - [ ] Filtros y orden en la biblioteca (nota, progreso, actualizado, temporada)
 - [ ] `prefers-reduced-motion` y revisión de accesibilidad
 

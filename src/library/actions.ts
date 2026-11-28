@@ -5,6 +5,7 @@ import type { EntryPatch, LibraryEntry } from "@/domain/library";
 import type { MediaSummary } from "@/domain/media";
 import { type ListStatus, STATUS_LABEL } from "@/domain/status";
 import { UnsupportedMediaError } from "@/providers/types";
+import { celebrate } from "./celebrate";
 import {
   applyPatch,
   fullPatch,
@@ -148,25 +149,59 @@ export function deleteEntry(media: MediaSummary, options: { message?: string } =
 
 export function setStatus(media: MediaSummary, status: ListStatus, current?: LibraryEntry): void {
   if (current?.status === status) return;
-  saveEntry(
-    media,
-    { status, rewatching: false },
-    { message: current ? `Movido a ${STATUS_LABEL[status]}` : `Añadido a ${STATUS_LABEL[status]}` },
-  );
+  const patch: EntryPatch = { status, rewatching: false };
+  // Marcar como completado deja el progreso en el último episodio.
+  if (status === "completed") {
+    if (media.episodes) patch.progress = media.episodes;
+    if (!current?.completedAt) patch.completedAt = today();
+  }
+  if (status === "watching" && !current?.startedAt) patch.startedAt = today();
+  saveEntry(media, patch, {
+    message: current ? `Movido a ${STATUS_LABEL[status]}` : `Añadido a ${STATUS_LABEL[status]}`,
+  });
+  if (status === "completed") celebrate(media.id);
 }
 
+function today() {
+  const d = new Date();
+  return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
+}
+
+/**
+ * Suma o resta episodios, con los flujos que se adelantan al usuario (SPEC §2.5):
+ * - Empezar un anime (desde fuera de la lista o desde Plan to Watch) lo pasa a Watching.
+ * - Llegar al último episodio lo pasa a Completed, con su fecha, y lo celebra.
+ */
 export function changeProgress(media: MediaSummary, delta: number, current?: LibraryEntry): void {
   const from = current?.progress ?? 0;
   const max = media.episodes ?? Number.POSITIVE_INFINITY;
   const to = Math.max(0, Math.min(from + delta, max));
   if (to === from) return;
+
+  const patch: EntryPatch = { progress: to };
+  const status = current?.status;
+  if (!current || ((status === "planning" || status === "on_hold") && delta > 0)) {
+    patch.status = "watching";
+    if (!current?.startedAt) patch.startedAt = today();
+  }
+  const finished = media.episodes !== null && to === media.episodes && status !== "completed";
+  if (finished) {
+    patch.status = "completed";
+    patch.rewatching = false;
+    if (!current?.completedAt) patch.completedAt = today();
+    if (current?.rewatching) patch.rewatchCount = (current.rewatchCount ?? 0) + 1;
+  }
+
   const total = media.episodes ? ` de ${media.episodes}` : "";
-  saveEntry(
-    media,
-    // Un anime que no estaba en la lista y empiezas a ver entra en Watching.
-    current ? { progress: to } : { status: "watching", progress: to },
-    { message: `Episodio ${to}${total}`, toastId: `progress-${media.id}` },
-  );
+  saveEntry(media, patch, {
+    message: finished
+      ? `${media.title.display} completado. ¡Ponle nota!`
+      : patch.status === "watching"
+        ? `Empezado: episodio ${to}${total}`
+        : `Episodio ${to}${total}`,
+    toastId: `progress-${media.id}`,
+  });
+  if (finished) celebrate(media.id);
 }
 
 export function setScore(media: MediaSummary, score: number, current?: LibraryEntry): void {

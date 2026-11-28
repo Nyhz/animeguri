@@ -1,19 +1,20 @@
-import { ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, Play, Plus } from "lucide-react";
+import { motion } from "motion/react";
 import { DropdownMenu } from "radix-ui";
 import { useEffect, useState } from "react";
 import type { MediaSummary } from "@/domain/media";
-import { STATUS_LABEL } from "@/domain/status";
 import { usePaletteOpen } from "@/features/search/palette-store";
-import { setStatus } from "@/library/actions";
+import { changeProgress, setStatus } from "@/library/actions";
 import { useEntry } from "@/library/hooks";
 import { useSession } from "@/library/session";
 import { handleEntryShortcut } from "@/library/shortcuts";
 import { MENU_CONTENT } from "@/ui/menu";
+import { Tooltip } from "@/ui/Tooltip";
 import { NotesEditor } from "./NotesEditor";
 import { ProgressStepper } from "./ProgressStepper";
 import { ScorePicker } from "./ScorePicker";
-import { StatusDot } from "./StatusDot";
 import { StatusMenuItems } from "./StatusMenuItems";
+import { StatusPicker } from "./StatusPicker";
 
 /** Acciones de lista en la ficha de un anime. Los atajos funcionan en toda la página. */
 export function ListActions({ media }: { media: MediaSummary }) {
@@ -37,48 +38,54 @@ export function ListActions({ media }: { media: MediaSummary }) {
 
   if (!entry) {
     return (
-      <div className="mt-6 flex items-center">
-        <button
-          type="button"
-          onClick={() => setStatus(media, "planning")}
-          className="inline-flex h-10 items-center gap-2 rounded-l-lg bg-[var(--accent)] px-4 text-sm font-bold text-ink hover:brightness-110"
-          title="Añadir a Plan to Watch (P)"
-        >
-          <Plus className="size-4" aria-hidden />
-          Añadir a Plan to Watch
-        </button>
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger
-            aria-label="Añadir a otra lista"
-            className="grid h-10 w-9 place-items-center rounded-r-lg border-l border-ink/30 bg-[var(--accent)] text-ink hover:brightness-110"
+      <div className="mt-6 flex items-center gap-3">
+        <div className="flex items-center">
+          <Tooltip label="Añadir a Plan to Watch" shortcut="P">
+            <motion.button
+              type="button"
+              onClick={() => setStatus(media, "planning")}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              className="inline-flex h-11 items-center gap-2 rounded-l-full bg-[var(--accent)] pr-4 pl-5 text-sm font-bold text-ink shadow-[0_8px_24px_-8px_var(--accent)] hover:brightness-110"
+            >
+              <Plus className="size-4" strokeWidth={3} aria-hidden />
+              Añadir a Plan to Watch
+            </motion.button>
+          </Tooltip>
+          <DropdownMenu.Root>
+            <Tooltip label="Añadir a otra lista">
+              <DropdownMenu.Trigger
+                aria-label="Añadir a otra lista"
+                className="grid h-11 w-10 place-items-center rounded-r-full border-l border-ink/25 bg-[var(--accent)] text-ink hover:brightness-110"
+              >
+                <ChevronDown className="size-4" />
+              </DropdownMenu.Trigger>
+            </Tooltip>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content align="start" sideOffset={8} className={MENU_CONTENT}>
+                <StatusMenuItems media={media} entry={entry} kind="dropdown" />
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+        </div>
+        <Tooltip label="Empezar a verlo: episodio 1" shortcut="+">
+          <motion.button
+            type="button"
+            onClick={() => changeProgress(media, 1, entry)}
+            whileTap={{ scale: 0.96 }}
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-ink-line bg-ink-deep/70 px-4 text-sm font-bold backdrop-blur-sm hover:border-status-watching hover:text-status-watching"
           >
-            <ChevronDown className="size-4" />
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content align="start" sideOffset={6} className={MENU_CONTENT}>
-              <StatusMenuItems media={media} entry={entry} kind="dropdown" />
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
+            <Play className="size-4" aria-hidden />
+            Empezar a verlo
+          </motion.button>
+        </Tooltip>
       </div>
     );
   }
 
   return (
     <div className="mt-6 flex flex-wrap items-center gap-3">
-      <DropdownMenu.Root>
-        <DropdownMenu.Trigger className="inline-flex h-10 items-center gap-2.5 rounded-lg border border-ink-line bg-ink-raised px-3.5 text-sm font-medium hover:border-paper-muted">
-          <StatusDot status={entry.status} className="size-2.5" />
-          {entry.rewatching ? "Re-viendo" : STATUS_LABEL[entry.status]}
-          <ChevronDown className="size-4 text-paper-muted" aria-hidden />
-        </DropdownMenu.Trigger>
-        <DropdownMenu.Portal>
-          <DropdownMenu.Content align="start" sideOffset={6} className={MENU_CONTENT}>
-            <StatusMenuItems media={media} entry={entry} kind="dropdown" />
-          </DropdownMenu.Content>
-        </DropdownMenu.Portal>
-      </DropdownMenu.Root>
-
+      <StatusPicker media={media} entry={entry} />
       <ProgressStepper media={media} entry={entry} />
       <ScorePicker media={media} entry={entry} format={format} />
       <NotesEditor media={media} entry={entry} open={notesOpen} onOpenChange={setNotesOpen} />

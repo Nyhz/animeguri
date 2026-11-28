@@ -27,3 +27,7 @@
 | 2026-11-28 | Atajos de estado con letras (W/C/H/D/P) y de nota con números | Los números ya eran la nota; ver SPEC §2.3 |
 | 2026-11-28 | `@dnd-kit/core` para el tablero | Usa eventos de puntero, así que no choca con el drag & drop de ficheros de Tauri en Windows |
 | 2026-11-28 | Modo demo con proveedor en memoria (`pnpm demo`) | Permite trabajar y verificar la UI de la lista sin cuenta ni gastar rate limit |
+| 2026-11-28 | Orden de estados: Plan to Watch, Watching, On Hold, Completed, Dropped | Pedido por el usuario; es el orden por defecto en raíl, menús y tablero |
+| 2026-11-28 | Rediseño "estantería de tinta" con sellos hanko y Dela Gothic One | El usuario pidió un diseño mucho más visual y nada genérico (SPEC §8) |
+| 2026-11-28 | Auto-Completed y paso a Watching adelantados de la Fase 3 | Forman parte de las microinteracciones (estampado 完) que pidió el usuario |
+| 2026-11-28 | Orden de columnas del tablero en `localStorage` | Es una preferencia de esta app, no de la cuenta de AniList |

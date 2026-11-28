@@ -1,97 +1,180 @@
 import {
+  type CollisionDetection,
+  closestCenter,
   DndContext,
   type DragEndEvent,
   DragOverlay,
   type DragStartEvent,
   KeyboardSensor,
   PointerSensor,
+  pointerWithin,
+  rectIntersection,
   useDraggable,
-  useDroppable,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import {
+  arrayMove,
+  horizontalListSortingStrategy,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { Link } from "@tanstack/react-router";
+import { GripHorizontal, Plus, RotateCcw } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { type CSSProperties, useMemo, useState } from "react";
 import type { LibraryEntry } from "@/domain/library";
-import { LIST_STATUSES, type ListStatus, STATUS_LABEL } from "@/domain/status";
+import { type ListStatus, STATUS_LABEL, STATUS_SEAL } from "@/domain/status";
 import { cn } from "@/lib/cn";
-import { setStatus } from "@/library/actions";
+import { readableAccent } from "@/lib/color";
+import { changeProgress, setStatus } from "@/library/actions";
+import { boardOrder, DEFAULT_BOARD_ORDER, isDefaultOrder } from "@/library/board-order";
 import { useLibrary } from "@/library/hooks";
 import { useSession } from "@/library/session";
 import { handleEntryShortcut } from "@/library/shortcuts";
+import { CompletionStamp } from "@/library/ui/CompletionStamp";
 import { EntryContextMenu } from "@/library/ui/EntryContextMenu";
 import { SignInPrompt } from "@/library/ui/SignInPrompt";
-import { StatusDot, statusColor } from "@/library/ui/StatusDot";
+import { EpisodeStrip } from "@/ui/EpisodeStrip";
+import { Seal } from "@/ui/Seal";
 import { ErrorState } from "@/ui/states";
+import { Tooltip } from "@/ui/Tooltip";
 
-/** Tablero: una columna por estado; arrastrar una tarjeta a otra columna la mueve de lista. */
+type DragData = { type: "card"; entry: LibraryEntry } | { type: "column"; status: ListStatus };
+
+const columnId = (status: ListStatus) => `column-${status}`;
+
+/**
+ * Las tarjetas solo pueden caer en columnas (lo que hay bajo el puntero); las columnas se
+ * ordenan entre sí por cercanía.
+ */
+const collisionDetection: CollisionDetection = (args) => {
+  const type = (args.active.data.current as DragData | undefined)?.type;
+  const columns = args.droppableContainers.filter(
+    (c) => (c.data.current as DragData | undefined)?.type === "column",
+  );
+  if (type === "column") return closestCenter({ ...args, droppableContainers: columns });
+  const within = pointerWithin({ ...args, droppableContainers: columns });
+  return within.length ? within : rectIntersection({ ...args, droppableContainers: columns });
+};
+
+/** Tablero: una columna por estado. Arrastra tarjetas entre columnas y columnas entre sí. */
 export function BoardPage() {
   const session = useSession();
   const library = useLibrary();
-  const [dragging, setDragging] = useState<LibraryEntry | null>(null);
+  const order = boardOrder.use();
+  const [active, setActive] = useState<DragData | null>(null);
 
-  // Distancia mínima para que un clic no se convierta en arrastre.
   const sensors = useSensors(
+    // Distancia mínima para que un clic no se convierta en arrastre.
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
   const columns = useMemo(() => {
-    const byStatus = new Map<ListStatus, LibraryEntry[]>(LIST_STATUSES.map((s) => [s, []]));
+    const byStatus = new Map<ListStatus, LibraryEntry[]>(order.map((s) => [s, []]));
     for (const e of library.data ?? []) byStatus.get(e.status)?.push(e);
     for (const list of byStatus.values()) list.sort((a, b) => b.updatedAt - a.updatedAt);
     return byStatus;
-  }, [library.data]);
+  }, [library.data, order]);
 
   function onDragStart(event: DragStartEvent) {
-    setDragging((event.active.data.current?.entry as LibraryEntry | undefined) ?? null);
+    setActive((event.active.data.current as DragData | undefined) ?? null);
   }
 
   function onDragEnd(event: DragEndEvent) {
-    setDragging(null);
-    const entry = event.active.data.current?.entry as LibraryEntry | undefined;
-    const target = event.over?.id as ListStatus | undefined;
-    if (entry && target && target !== entry.status) setStatus(entry.media, target, entry);
+    setActive(null);
+    const data = event.active.data.current as DragData | undefined;
+    const over = event.over?.data.current as DragData | undefined;
+    if (!data || !over || over.type !== "column") return;
+    if (data.type === "card") {
+      if (over.status !== data.entry.status) setStatus(data.entry.media, over.status, data.entry);
+    } else if (data.status !== over.status) {
+      boardOrder.set((current) =>
+        arrayMove(current, current.indexOf(data.status), current.indexOf(over.status)),
+      );
+    }
   }
 
   return (
-    <div className="flex h-full flex-col px-10 pt-12">
-      <header className="mb-6">
-        <h1 className="text-4xl font-bold tracking-tight">Tablero</h1>
-        <p className="mt-2 text-paper-muted">
-          Arrastra un anime a otra columna para cambiarlo de lista.
-        </p>
+    <div className="flex h-full flex-col">
+      <header className="relative flex items-end justify-between gap-6 px-10 pt-24 pb-6">
+        <span
+          aria-hidden
+          className="screentone screentone-fade absolute inset-0 text-paper opacity-15"
+        />
+        <div className="relative">
+          <h1 className="font-display text-5xl">Tablero</h1>
+          <p className="mt-1.5 text-paper-muted">
+            Arrastra un anime a otra columna para cambiarlo de lista. Las columnas se ordenan
+            arrastrando su cabecera.
+          </p>
+        </div>
+        <AnimatePresence>
+          {!isDefaultOrder(order) && (
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              onClick={() => boardOrder.set([...DEFAULT_BOARD_ORDER])}
+              className="relative inline-flex items-center gap-2 rounded-full border border-ink-line px-4 py-2 text-sm text-paper-muted hover:border-paper-muted hover:text-paper"
+            >
+              <RotateCcw className="size-4" />
+              Orden por defecto
+            </motion.button>
+          )}
+        </AnimatePresence>
       </header>
 
       {session.status !== "signed-in" ? (
         session.status === "restoring" ? null : (
-          <SignInPrompt reason="Conecta tu cuenta de AniList para ver tu tablero." />
+          <div className="px-10">
+            <SignInPrompt reason="Conecta tu cuenta de AniList para ver tu tablero." />
+          </div>
         )
       ) : library.isError ? (
-        <ErrorState
-          title="No se ha podido cargar tu lista."
-          error={library.error}
-          onRetry={() => library.refetch()}
-        />
+        <div className="px-10">
+          <ErrorState
+            title="No se ha podido cargar tu lista."
+            error={library.error}
+            onRetry={() => library.refetch()}
+          />
+        </div>
       ) : (
         <DndContext
           sensors={sensors}
+          collisionDetection={collisionDetection}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
-          onDragCancel={() => setDragging(null)}
+          onDragCancel={() => setActive(null)}
         >
-          <div className="grid min-h-0 flex-1 auto-cols-[minmax(11.5rem,1fr)] grid-flow-col gap-4 overflow-x-auto pb-6">
-            {LIST_STATUSES.map((status) => (
-              <Column
-                key={status}
-                status={status}
-                entries={columns.get(status) ?? []}
-                loading={library.isPending}
+          <SortableContext items={order.map(columnId)} strategy={horizontalListSortingStrategy}>
+            <div className="grid min-h-0 flex-1 auto-cols-[minmax(13rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-10 pb-8">
+              {order.map((status) => (
+                <Column
+                  key={status}
+                  status={status}
+                  entries={columns.get(status) ?? []}
+                  loading={library.isPending}
+                  draggingCard={active?.type === "card" ? active.entry : null}
+                />
+              ))}
+            </div>
+          </SortableContext>
+          <DragOverlay
+            dropAnimation={{ duration: 220, easing: "cubic-bezier(0.2, 0.9, 0.3, 1.2)" }}
+          >
+            {active?.type === "card" && <BoardCard entry={active.entry} overlay />}
+            {active?.type === "column" && (
+              <ColumnShell
+                status={active.status}
+                count={columns.get(active.status)?.length ?? 0}
+                overlay
               />
-            ))}
-          </div>
-          <DragOverlay dropAnimation={null}>
-            {dragging && <BoardCard entry={dragging} overlay />}
+            )}
           </DragOverlay>
         </DndContext>
       )}
@@ -99,48 +182,134 @@ export function BoardPage() {
   );
 }
 
-function Column({
-  status,
-  entries,
-  loading,
-}: {
+interface ColumnProps {
   status: ListStatus;
   entries: LibraryEntry[];
   loading: boolean;
-}) {
-  const { setNodeRef, isOver } = useDroppable({ id: status });
+  draggingCard: LibraryEntry | null;
+}
+
+function Column({ status, entries, loading, draggingCard }: ColumnProps) {
+  const {
+    setNodeRef,
+    setActivatorNodeRef,
+    attributes,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+    isOver,
+  } = useSortable({ id: columnId(status), data: { type: "column", status } satisfies DragData });
+
+  const receiving = isOver && draggingCard !== null && draggingCard.status !== status;
+  const color = `var(--color-status-${status})`;
+
   return (
     <section
       ref={setNodeRef}
       aria-label={STATUS_LABEL[status]}
       className={cn(
-        "flex min-h-0 flex-col rounded-xl border bg-ink-raised/40 transition-colors",
-        isOver ? "border-[var(--col)] bg-ink-raised" : "border-transparent",
+        "relative flex min-h-0 flex-col overflow-hidden rounded-2xl border-t-4 bg-ink-raised/40 transition-[box-shadow,background-color]",
+        isDragging && "opacity-30",
+        receiving && "bg-ink-raised/80 shadow-[0_0_0_2px_var(--col),0_0_40px_-8px_var(--col)]",
       )}
-      style={{ "--col": statusColor(status) } as CSSProperties}
+      style={
+        {
+          "--col": color,
+          borderTopColor: color,
+          transform: CSS.Translate.toString(transform),
+          transition,
+        } as CSSProperties
+      }
     >
-      <h2 className="flex items-center gap-2 px-3 pt-3 pb-2 text-sm font-bold">
-        <StatusDot status={status} />
-        {STATUS_LABEL[status]}
-        <span className="font-normal text-paper-muted tabular-nums">
-          {loading ? "" : entries.length}
-        </span>
-      </h2>
-      <ul className="min-h-24 flex-1 space-y-2 overflow-y-auto px-2 pb-2">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-32"
+        style={{
+          background: `linear-gradient(180deg, color-mix(in oklab, ${color} 14%, transparent), transparent)`,
+        }}
+      />
+
+      <Tooltip label="Arrastra para mover la columna">
+        <header
+          ref={setActivatorNodeRef}
+          {...attributes}
+          {...listeners}
+          className="group/header relative flex cursor-grab items-center gap-3 px-3.5 pt-3.5 pb-3 outline-none active:cursor-grabbing"
+        >
+          <Seal status={status} size="sm" />
+          <h2 className="font-display text-base">{STATUS_LABEL[status]}</h2>
+          <span className="text-sm text-paper-muted tabular-nums">
+            {loading ? "" : entries.length}
+          </span>
+          <GripHorizontal className="ml-auto size-4 text-paper-muted opacity-0 transition-opacity group-hover/header:opacity-100" />
+        </header>
+      </Tooltip>
+
+      <ul className="relative min-h-24 flex-1 space-y-2 overflow-y-auto px-2.5 pb-3">
         {entries.map((entry) => (
-          <li key={entry.mediaId}>
+          <motion.li
+            key={entry.mediaId}
+            layout="position"
+            transition={{ type: "spring", stiffness: 500, damping: 40 }}
+          >
             <DraggableCard entry={entry} />
-          </li>
+          </motion.li>
         ))}
+        {!loading && entries.length === 0 && (
+          <li className="relative grid h-40 place-items-center rounded-xl border-2 border-dashed border-ink-line text-sm text-paper-muted">
+            <span
+              aria-hidden
+              className="font-display absolute text-7xl opacity-10"
+              style={{ color }}
+            >
+              {STATUS_SEAL[status]}
+            </span>
+            <span className="relative">Arrastra aquí</span>
+          </li>
+        )}
+        {receiving && (
+          <li className="rounded-xl border-2 border-dashed border-[var(--col)] py-4 text-center text-sm font-bold text-[var(--col)]">
+            Soltar en {STATUS_LABEL[status]}
+          </li>
+        )}
       </ul>
     </section>
   );
 }
 
+/** Columna simplificada para mostrarla mientras se arrastra. */
+function ColumnShell({
+  status,
+  count,
+  overlay,
+}: {
+  status: ListStatus;
+  count: number;
+  overlay?: boolean;
+}) {
+  const color = `var(--color-status-${status})`;
+  return (
+    <div
+      className={cn(
+        "flex h-40 flex-col rounded-2xl border-t-4 bg-ink-raised p-3.5",
+        overlay && "rotate-2 shadow-2xl shadow-black/60",
+      )}
+      style={{ borderTopColor: color }}
+    >
+      <div className="flex items-center gap-3">
+        <Seal status={status} size="sm" />
+        <span className="font-display">{STATUS_LABEL[status]}</span>
+        <span className="text-sm text-paper-muted">{count}</span>
+      </div>
+    </div>
+  );
+}
+
 function DraggableCard({ entry }: { entry: LibraryEntry }) {
   const { setNodeRef, listeners, attributes, isDragging } = useDraggable({
-    id: entry.mediaId,
-    data: { entry },
+    id: `card-${entry.mediaId}`,
+    data: { type: "card", entry } satisfies DragData,
   });
   return (
     <EntryContextMenu media={entry.media} entry={entry}>
@@ -149,7 +318,7 @@ function DraggableCard({ entry }: { entry: LibraryEntry }) {
         ref={setNodeRef}
         {...listeners}
         {...attributes}
-        className={cn("touch-none outline-none", isDragging && "opacity-30")}
+        className={cn("touch-none rounded-xl outline-none", isDragging && "opacity-25")}
         onKeyDown={(e) => {
           // Los atajos de lista primero; si no son suyos, los del arrastre por teclado.
           if (!handleEntryShortcut(e, entry.media, entry)) listeners?.onKeyDown?.(e);
@@ -163,36 +332,66 @@ function DraggableCard({ entry }: { entry: LibraryEntry }) {
 
 function BoardCard({ entry, overlay }: { entry: LibraryEntry; overlay?: boolean }) {
   const { media } = entry;
+  const accent = readableAccent(media.cover.color);
+  const canAdd = media.episodes === null || entry.progress < media.episodes;
   return (
-    <div
+    <motion.div
+      whileHover={overlay ? undefined : { y: -2 }}
+      transition={{ type: "spring", stiffness: 500, damping: 30 }}
       className={cn(
-        "flex items-center gap-3 rounded-lg bg-ink-raised p-2 ring-1 ring-ink-line",
+        "group relative flex gap-3 overflow-hidden rounded-xl bg-ink-raised p-2 ring-1 ring-white/5",
         overlay
-          ? "rotate-2 shadow-2xl shadow-black/60 ring-2 ring-paper-muted"
-          : "hover:ring-paper-muted/50",
+          ? "w-64 rotate-3 scale-105 shadow-2xl shadow-black/70 ring-2 ring-[var(--accent)]"
+          : "hover:ring-[var(--accent)]/60 group-focus-visible:ring-2",
       )}
+      style={{ "--accent": accent ?? undefined } as CSSProperties}
     >
       <span
-        className="block h-16 w-11 shrink-0 overflow-hidden rounded"
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100"
+        style={{
+          background: `linear-gradient(90deg, color-mix(in oklab, ${media.cover.color ?? "#2f2a4a"} 25%, transparent), transparent 70%)`,
+        }}
+      />
+      <span
+        className="relative block h-20 w-14 shrink-0 overflow-hidden rounded-lg shadow-md shadow-black/40"
         style={{ backgroundColor: media.cover.color ?? "var(--color-ink-line)" }}
       >
         {media.cover.url && (
           <img src={media.cover.url} alt="" className="size-full object-cover" draggable={false} />
         )}
+        <CompletionStamp mediaId={media.id} size="sm" />
       </span>
-      <span className="min-w-0">
+      <span className="relative flex min-w-0 flex-1 flex-col justify-between py-0.5">
         <Link
           to="/anime/$id"
           params={{ id: media.id }}
-          className="line-clamp-2 text-sm leading-snug font-medium hover:underline"
+          className="line-clamp-2 text-[0.8rem] leading-snug font-bold hover:text-[var(--accent)]"
           onClick={(e) => overlay && e.preventDefault()}
         >
           {media.title.display}
         </Link>
-        <span className="mt-0.5 block text-xs text-paper-muted tabular-nums">
-          {entry.progress} / {media.episodes ?? "?"} ep
+        <span>
+          <span className="mb-1.5 flex items-center justify-between text-[0.7rem] text-paper-muted tabular-nums">
+            Ep {entry.progress} de {media.episodes ?? "?"}
+            {canAdd && !overlay && (
+              <Tooltip label="Sumar un episodio" shortcut="+">
+                <motion.button
+                  type="button"
+                  aria-label="Sumar un episodio"
+                  whileTap={{ scale: 0.8 }}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => changeProgress(media, 1, entry)}
+                  className="grid size-6 place-items-center rounded-full bg-[var(--accent)] text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                >
+                  <Plus className="size-3.5" strokeWidth={3} />
+                </motion.button>
+              </Tooltip>
+            )}
+          </span>
+          <EpisodeStrip progress={entry.progress} total={media.episodes} />
         </span>
       </span>
-    </div>
+    </motion.div>
   );
 }

@@ -4,7 +4,7 @@ import type { MediaSummary } from "@/domain/media";
 import { LIST_STATUSES, STATUS_LABEL, STATUS_SHORTCUT } from "@/domain/status";
 import { changeProgress, removeFromList, setStatus } from "@/library/actions";
 import { MENU_ITEM, MENU_SEPARATOR, MENU_SHORTCUT } from "@/ui/menu";
-import { StatusDot } from "./StatusDot";
+import { Seal } from "@/ui/Seal";
 
 interface StatusMenuItemsProps {
   media: MediaSummary;
@@ -27,7 +27,7 @@ export function StatusMenuItems({ media, entry, kind, withProgress }: StatusMenu
           disabled={entry?.status === status}
           onSelect={() => setStatus(media, status, entry)}
         >
-          <StatusDot status={status} />
+          <Seal status={status} size="xs" filled={entry?.status === status} />
           {STATUS_LABEL[status]}
           <span className={MENU_SHORTCUT}>{STATUS_SHORTCUT[status]}</span>
         </M.Item>
