@@ -10,11 +10,13 @@ import { CACHE_VERSION, PERSIST_MAX_AGE, persister, queryClient } from "./app/qu
 import { router } from "./app/router";
 import { startOfflineSync } from "./library/actions";
 import { restoreSession } from "./library/session";
+import { startPlaybackDetection } from "./playback/detector";
 import { TooltipProvider } from "./ui/Tooltip";
 
 void restoreSession();
 trackHistory(router);
 startOfflineSync();
+startPlaybackDetection();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Falta #root en index.html");

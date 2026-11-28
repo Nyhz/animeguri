@@ -1,0 +1,59 @@
+import type { LibraryEntry } from "@/domain/library";
+import { matchToLibrary } from "./match";
+import { parseEpisodeTitle } from "./parse";
+import type { PlaybackSignal, PlaybackSnapshot } from "./types";
+
+/** Parte pura de la detección (sin estado ni efectos), para poder probarla. */
+
+export type PlaybackSource = "smtc" | "vlc" | "window" | "stremio";
+
+/** Algo que suena pero no está en tu lista: se ofrece buscarlo. */
+export interface UnknownPlaying {
+  title: string;
+  episode: number | null;
+}
+
+interface Candidate {
+  signal: PlaybackSignal;
+  source: PlaybackSource;
+  text: string;
+}
+
+/** Textos a probar, de la fuente más fiable a la menos. */
+function candidates(snapshot: PlaybackSnapshot): Candidate[] {
+  const out: Candidate[] = [];
+  const add = (signal: PlaybackSignal, source: PlaybackSource) => {
+    out.push({ signal, source, text: signal.title });
+    if (signal.subtitle) {
+      out.push({ signal, source, text: signal.subtitle });
+      out.push({ signal, source, text: `${signal.subtitle} - ${signal.title}` });
+    }
+  };
+  // Primero lo que está sonando de verdad.
+  const sessions = [...snapshot.mediaSessions.items].sort(
+    (a, b) => Number(b.playing) - Number(a.playing),
+  );
+  for (const s of sessions) add(s, "smtc");
+  for (const s of snapshot.vlc.items) add(s, "vlc");
+  for (const s of snapshot.windows.items) add(s, "window");
+  for (const s of snapshot.stremioServer.items) add(s, "stremio");
+  return out.filter((c) => c.text.trim());
+}
+
+export function detect(snapshot: PlaybackSnapshot, entries: readonly LibraryEntry[]) {
+  let best: { match: ReturnType<typeof matchToLibrary>; candidate: Candidate } | null = null;
+  let unknown: UnknownPlaying | null = null;
+  for (const candidate of candidates(snapshot)) {
+    const parsed = parseEpisodeTitle(candidate.text);
+    if (!parsed) continue;
+    const match = matchToLibrary(parsed, entries);
+    // A igual parecido, gana la lectura que trae número de episodio.
+    const rank = (m: NonNullable<typeof match>) => m.score + (m.episode !== null ? 0.01 : 0);
+    if (match && (!best?.match || rank(match) > rank(best.match))) best = { match, candidate };
+    // Algo con pinta de episodio que no está en la lista (solo de fuentes de reproducción).
+    if (!match && !unknown && parsed.episode !== null && candidate.source !== "window") {
+      unknown = { title: parsed.title, episode: parsed.episode };
+    }
+  }
+  return { best: best?.match ? { match: best.match, candidate: best.candidate } : null, unknown };
+}

@@ -2,11 +2,21 @@ import { useSyncExternalStore } from "react";
 
 // Estado global mínimo de la paleta, para abrirla desde el atajo o desde cualquier botón.
 let open = false;
+let initialTerm = "";
 const listeners = new Set<() => void>();
 
-export function setPaletteOpen(next: boolean): void {
+/** Abre o cierra la paleta; `term` la abre ya con esa búsqueda escrita. */
+export function setPaletteOpen(next: boolean, term = ""): void {
   open = next;
+  initialTerm = next ? term : "";
   for (const l of listeners) l();
+}
+
+/** Término con el que se pidió abrir la paleta (se consume al abrir). */
+export function takeInitialTerm(): string {
+  const term = initialTerm;
+  initialTerm = "";
+  return term;
 }
 
 export function usePaletteOpen(): boolean {

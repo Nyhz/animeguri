@@ -11,7 +11,7 @@ import { setStatus } from "@/library/actions";
 import { useStatusMap } from "@/library/hooks";
 import { Seal } from "@/ui/Seal";
 import { mediaDetailLine } from "../media/MediaPage";
-import { IS_MAC, setPaletteOpen, usePaletteOpen } from "./palette-store";
+import { IS_MAC, setPaletteOpen, takeInitialTerm, usePaletteOpen } from "./palette-store";
 import { type RecentMedia, recentMedia } from "./recent";
 
 /** Atajos globales: ⌘K / Ctrl+K desde cualquier sitio, y "/" si no se está escribiendo. */
@@ -41,6 +41,12 @@ export function CommandPalette() {
   const recent = recentMedia.use();
   const navigate = useNavigate();
   const statuses = useStatusMap();
+  // Si se abrió con una búsqueda (p. ej. desde "Viendo ahora"), se escribe sola.
+  useEffect(() => {
+    if (!open) return;
+    const term = takeInitialTerm();
+    if (term) setTerm(term);
+  }, [open]);
   const [selected, setSelected] = useState("");
 
   const searching = normalizeSearch(term).length >= SEARCH_MIN_LENGTH;

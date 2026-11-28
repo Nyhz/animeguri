@@ -247,6 +247,25 @@ export function SettingsPage() {
         </Card>
 
         <Card title="Reproducción">
+          <Row
+            label="Detectar lo que reproduzco"
+            description="Reconoce el episodio que ves en Stremio, VLC u otros reproductores y lo muestra como «Viendo ahora»."
+          >
+            <Switch
+              checked={playback.detect}
+              onChange={(detect) => playbackSettings.set({ ...playback, detect })}
+            />
+          </Row>
+          <Row
+            label="Marcar al terminar"
+            description="Cuando acabas un episodio (o pasas al siguiente) se marca como visto, con opción de deshacer."
+          >
+            <Switch
+              checked={playback.autoMark}
+              disabled={!playback.detect}
+              onChange={(autoMark) => playbackSettings.set({ ...playback, autoMark })}
+            />
+          </Row>
           <PlaybackDiagnostics />
           <Row
             label="Contraseña de VLC"
@@ -387,6 +406,36 @@ function Segmented<T extends string>({
         </button>
       ))}
     </div>
+  );
+}
+
+function Switch({
+  checked,
+  disabled,
+  onChange,
+}: {
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={cn(
+        "relative h-7 w-12 rounded-full transition-colors disabled:opacity-40",
+        checked ? "bg-sakura" : "bg-ink-line",
+      )}
+    >
+      <motion.span
+        className="absolute top-1 left-1 size-5 rounded-full bg-paper shadow"
+        animate={{ x: checked ? 20 : 0 }}
+        transition={{ type: "spring", stiffness: 600, damping: 30 }}
+      />
+    </button>
   );
 }
 

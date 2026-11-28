@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { PALETTE_SHORTCUT, setPaletteOpen } from "@/features/search/palette-store";
 import { flushPending } from "@/library/actions";
 import { usePendingCount } from "@/library/offline-queue";
+import { NowPlayingPill } from "@/playback/NowPlayingPill";
 import { Tooltip } from "@/ui/Tooltip";
 
 /**
@@ -28,6 +29,7 @@ export function TopBar() {
           {PALETTE_SHORTCUT}
         </kbd>
       </motion.button>
+      <NowPlayingPill />
       <PendingIndicator />
     </div>
   );
