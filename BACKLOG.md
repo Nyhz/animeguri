@@ -12,8 +12,14 @@ El usuario prueba en **Windows** con Stremio 5 + Real-Debrid y la app instalada 
   barras de desplazamiento propias sin salto, avisos arriba a la derecha, marcado al salir con el
   ending por delante, "Sin nota" en las tiras.
 
+**Revisión completa (2026-11-28, sin publicar aún):** carátula, botón Volver desde cualquier
+pantalla, cursor de mano, fallos de datos (token revocado, lista sin cargar, cola de pendientes,
+progreso que retrocedía, clics rápidos, notas), atajos de lista eliminados y usabilidad de
+calendario, tablero, listas y fichas. Ver commits `01c813c`..`f8bfe9c`.
+
 ## Siguiente paso
 
+0. Publicar una versión con la revisión y que el usuario la pruebe en Windows.
 1. Esperar la opinión del usuario sobre los sellos hanko con iconos (0.1.5).
 2. Que confirme el marcado automático al terminar un episodio en Stremio (pasa a Watching desde
    Plan to Watch).
@@ -48,7 +54,29 @@ El usuario prueba en **Windows** con Stremio 5 + Real-Debrid y la app instalada 
 - Tailwind 4 elimina las variables de `@theme` que no aparecen en clases: las que solo se usan
   desde `style` van en `@theme static`.
 - Biome 2.6 también formatea Markdown; está excluido en `biome.json` porque estropeaba los backticks.
-- La caché del catálogo se persiste en `localStorage` (solo claves `["catalog", …]`).
+- La caché se persiste en `localStorage` (claves `["catalog", …]` y `["library", …]`).
+
+## Pendiente de la revisión (2026-11-28)
+
+Datos:
+- El detector cuenta minutos de reloj sin posición: una pausa larga o el Mac dormido marcan el
+  episodio (`src/playback/detector.ts`). Acumular tiempo por lectura, solo con `playing`.
+- `unwatchedCount` no cuenta el episodio cuyo `airingAt` ya pasó hasta que se refresca la lista.
+- Un refetch de la lista (tras un fallo) puede pisar un guardado en vuelo: reaplicar en `queryFn`.
+- Cuota de `localStorage` (caché persistida + cola): sin `retry` en el persister; mover la cola
+  a un store de Tauri.
+- Discord: los `invoke` en paralelo pueden aplicar una actividad vieja; serializarlos.
+- Actualizador: un fallo al comprobar dice "No se ha podido actualizar"; el buster de caché
+  podría incluir la versión de la app.
+
+Usabilidad (baja):
+- Confirmar al cerrar sesión si hay cambios pendientes.
+- Chips de departamento en Equipo (`MediaPeoplePage`) cambian el hash y llenan el historial.
+- `ErrorState`/`LoadMore` (`src/ui/states.tsx`) son genéricos; `HomePage` duplica el error.
+- Botón de iniciar sesión del raíl sin texto con el raíl desplegado.
+- Volver de las subpáginas (personajes/equipo) con enlace de texto en vez de la píldora.
+- "Ver todos" en personajes es píldora y en equipo texto suelto.
+- Nota de las Tiras no editable desde la fila; panel 完 no pausa su cierre con el foco.
 
 ## Ideas pendientes
 
