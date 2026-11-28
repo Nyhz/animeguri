@@ -38,14 +38,17 @@ export function BackButton() {
   }, []);
 
   return (
-    <AnimatePresence>
+    // El hueco del botón crece y se cierra con él (ancho y margen animados), así la búsqueda se
+    // desliza en vez de saltar.
+    <AnimatePresence initial={false}>
       {previous.canGoBack && (
-        <motion.span
-          className="pointer-events-auto"
-          initial={{ opacity: 0, x: -12 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -12 }}
-          transition={{ type: "spring", stiffness: 400, damping: 30 }}
+        <motion.div
+          key="back"
+          className="pointer-events-auto shrink-0 overflow-hidden py-2"
+          initial={{ width: 0, opacity: 0, marginRight: 0 }}
+          animate={{ width: "auto", opacity: 1, marginRight: 12 }}
+          exit={{ width: 0, opacity: 0, marginRight: 0 }}
+          transition={SPRING}
         >
           <Tooltip label="Volver" shortcut={IS_MAC ? "⌘[" : "Alt ←"} side="bottom">
             <motion.button
@@ -53,14 +56,27 @@ export function BackButton() {
               onClick={goBack}
               whileHover={{ x: -2 }}
               whileTap={{ scale: 0.95 }}
-              className="flex h-10 max-w-72 items-center gap-2 rounded-full border border-ink-line bg-ink-raised/80 pr-4 pl-3 text-sm font-bold shadow-lg shadow-black/30 backdrop-blur-md transition-colors hover:border-[var(--accent)]"
+              className="flex h-10 max-w-72 items-center gap-2 rounded-full border border-ink-line bg-ink-raised/80 pr-4 pl-3 text-sm font-bold whitespace-nowrap backdrop-blur-md transition-colors hover:border-[var(--accent)]"
             >
               <ArrowLeft className="size-4 shrink-0" aria-hidden />
-              <span className="truncate">{previous.title ?? "Volver"}</span>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={previous.title ?? "volver"}
+                  className="truncate"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  {previous.title ?? "Volver"}
+                </motion.span>
+              </AnimatePresence>
             </motion.button>
           </Tooltip>
-        </motion.span>
+        </motion.div>
       )}
     </AnimatePresence>
   );
 }
+
+const SPRING = { type: "spring" as const, stiffness: 380, damping: 34 };
