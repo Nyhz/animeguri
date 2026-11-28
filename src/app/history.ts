@@ -13,25 +13,44 @@ const listeners = new Set<() => void>();
 interface PreviousPage {
   /** Hay una página anterior dentro de la app. */
   canGoBack: boolean;
-  /** Se ha llegado aquí desde una ficha a otra ficha: es cuando se muestra "Volver". */
-  showBackLink: boolean;
-  title: string | null;
+  /**
+   * Anime del que se partió: el más reciente antes de la página actual dentro de una cadena de
+   * fichas seguidas (anime → personaje → actor…). Es a donde lleva el botón "Volver".
+   */
+  origin: { index: number; title: string | null } | null;
 }
 
-let snapshot: PreviousPage = { title: null, canGoBack: false, showBackLink: false };
+let snapshot: PreviousPage = { canGoBack: false, origin: null };
 
 /** Fichas: anime (y sus subpáginas), personaje y staff. */
-function isDetail(href: string | undefined): boolean {
+export function isDetail(href: string | undefined): boolean {
   return href !== undefined && /^\/(anime|character|staff)\//.test(href);
 }
 
+function isAnimePage(href: string | undefined): boolean {
+  return href !== undefined && /^\/anime\/\d+\/?$/.test(href);
+}
+
+/** Índice del anime de origen, recorriendo hacia atrás mientras sigan siendo fichas. */
+export function findOrigin(hrefs: ReadonlyMap<number, string>, current: number): number | null {
+  if (!isDetail(hrefs.get(current))) return null;
+  for (let i = current - 1; i >= 0; i--) {
+    const href = hrefs.get(i);
+    if (!isDetail(href)) return null;
+    if (isAnimePage(href)) return i;
+  }
+  return null;
+}
+
 function emit() {
-  const previousHref = hrefByIndex.get(currentIndex - 1);
-  const currentHref = hrefByIndex.get(currentIndex);
+  const originIndex = findOrigin(hrefByIndex, currentIndex);
+  const originHref = originIndex !== null ? hrefByIndex.get(originIndex) : undefined;
   snapshot = {
-    canGoBack: previousHref !== undefined,
-    showBackLink: isDetail(previousHref) && isDetail(currentHref),
-    title: previousHref ? (titleByHref.get(previousHref) ?? null) : null,
+    canGoBack: hrefByIndex.has(currentIndex - 1),
+    origin:
+      originIndex !== null
+        ? { index: originIndex, title: originHref ? (titleByHref.get(originHref) ?? null) : null }
+        : null,
   };
   for (const l of listeners) l();
 }
@@ -78,6 +97,13 @@ export function usePageTitle(title: string | null | undefined): void {
   }, [href, title]);
 }
 
+/** Un paso atrás (atajos de teclado y botón "atrás" del ratón). */
 export function goBack(): void {
   if (snapshot.canGoBack) window.history.back();
+}
+
+/** Vuelve al anime de origen, saltando las fichas intermedias del historial. */
+export function goBackToOrigin(): void {
+  const origin = snapshot.origin;
+  if (origin) window.history.go(origin.index - currentIndex);
 }
