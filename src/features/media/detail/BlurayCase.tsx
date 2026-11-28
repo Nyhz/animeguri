@@ -6,6 +6,7 @@ import { coverLayoutId } from "@/ui/MediaCard";
 
 const DEPTH = 40; // grosor del estuche en px
 const PERSPECTIVE = "perspective(1100px)";
+const SPINE_FADE = "linear-gradient(to bottom, black 85%, transparent)";
 
 /**
  * La portada como un estuche físico sacado de la estantería: ladeado, con el lomo visible y el
@@ -44,14 +45,21 @@ export function BlurayCase({ media }: { media: MediaSummary }) {
           transition={spring}
         >
           <span className="font-display absolute top-3 text-[0.65rem] text-white/70">巡</span>
-          <span className="tategaki max-h-[78%] overflow-hidden text-sm font-bold whitespace-nowrap text-white/90 [text-orientation:mixed]">
-            {spineTitle}
-          </span>
+          {/* Absoluto para que un título largo no alargue el lomo (y con él, estire la portada):
+              la altura la marca la portada y el título se desvanece si no cabe. */}
+          <div
+            className="absolute inset-x-0 top-9 bottom-4 flex justify-center overflow-hidden"
+            style={{ maskImage: SPINE_FADE, WebkitMaskImage: SPINE_FADE }}
+          >
+            <span className="tategaki text-sm font-bold whitespace-nowrap text-white/90 [text-orientation:mixed]">
+              {spineTitle}
+            </span>
+          </div>
         </motion.div>
 
         {/* Portada. */}
         <motion.div
-          className="relative aspect-[2/3] w-60 overflow-hidden rounded-r-md shadow-[22px_26px_50px_-14px_rgba(0,0,0,0.8)]"
+          className="relative aspect-[2/3] w-60 self-start overflow-hidden rounded-r-md shadow-[22px_26px_50px_-14px_rgba(0,0,0,0.8)]"
           style={{ transformOrigin: "left center", backgroundColor: color }}
           initial={{ transform: `${PERSPECTIVE} rotateY(26deg) scale(1)` }}
           animate={{ transform: `${PERSPECTIVE} rotateY(${front}deg) scale(${hover ? 1.03 : 1})` }}
