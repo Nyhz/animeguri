@@ -48,7 +48,9 @@ createRoot(root).render(
         </TooltipProvider>
         <Toaster
           theme="dark"
-          position="bottom-right"
+          position="top-right"
+          // Debajo de la barra superior (búsqueda y avisos), no encima.
+          offset={{ top: 76, right: 24 }}
           style={
             {
               "--normal-bg": "var(--color-ink-raised)",
