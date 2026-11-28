@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 import { motion } from "motion/react";
 import type { CSSProperties } from "react";
+import { usePageTitle } from "@/app/history";
 import { type CharacterAppearance, characterQuery } from "@/catalog/character";
 import { CHARACTER_ROLE_LABEL, languageLabel } from "@/catalog/labels";
 import type { VoiceActor } from "@/catalog/types";
@@ -17,6 +18,7 @@ import { PersonHero, PersonHeroSkeleton } from "./PersonHero";
 
 export function CharacterPage({ id }: { id: number }) {
   const query = useInfiniteQuery(characterQuery(id));
+  usePageTitle(query.data?.pages[0]?.info.name);
 
   if (query.isPending) return <PersonHeroSkeleton />;
   if (query.isError) {

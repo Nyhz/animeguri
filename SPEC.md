@@ -123,8 +123,11 @@ Lenguaje del manga y de las colecciones físicas de anime.
     **ficha fija** con la nota media y su reparto de votos, qué hace la gente con el anime
     (terminan/abandonan, o ven/pendiente si está en emisión) y los datos técnicos en filas.
   - **Orden para verlo**: precuela → este anime → secuela; el resto como "Del mismo universo".
-  - **Personajes en cartas** que giran al actor de voz; **recomendaciones** en una fila de
+  - **Personajes en cartas**: la carta lleva al personaje; el actor está en el círculo de la
+    esquina (y en "Voz: …") y la carta solo gira al pasar por ese círculo; **recomendaciones** en una fila de
     portadas con cuánta gente las recomienda.
   - Barra compacta fija al hacer scroll con el título y el +1.
+- **Volver:** botón "← página anterior" con su nombre en la barra superior, `⌘[` / `Alt+←` y el
+  botón "atrás" del ratón.
 - **Lección aprendida:** la legibilidad manda sobre la metáfora. Nada de textos cortados ni de
   módulos grandes con poca información.

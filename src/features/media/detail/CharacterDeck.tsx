@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CHARACTER_ROLE_LABEL, languageLabel } from "@/catalog/labels";
 import type { CharacterInMedia, VoiceActor } from "@/catalog/types";
 import { cn } from "@/lib/cn";
+import { Tooltip } from "@/ui/Tooltip";
 import { LanguagePicker } from "../LanguagePicker";
 import { availableLanguages, voiceLanguage } from "../voice-language";
 
@@ -47,14 +48,18 @@ export function CharacterDeck({
 }
 
 /**
- * Carta que gira para enseñar al actor. Solo se pinta la cara visible (se cambia al pasar los
- * 90°): no depende de `backface-visibility`, que WebKit no respeta bien.
+ * Carta de personaje: toda la carta lleva a su ficha. El actor de voz está en el círculo de la
+ * esquina y en la línea "Voz: …"; al pasar el ratón (o el foco) por el círculo la carta gira y
+ * enseña al actor, y un clic en el círculo lleva a su ficha.
+ *
+ * Solo se pinta la cara visible (se cambia al pasar los 90°): no depende de
+ * `backface-visibility`, que WebKit no respeta bien. El círculo vive fuera de la carta que gira
+ * para no desaparecer al girar.
  */
 function FlipCard({ item, actor }: { item: CharacterInMedia; actor: VoiceActor | undefined }) {
-  const [hovered, setHovered] = useState(false);
-  const [actorFocused, setActorFocused] = useState(false);
-  const flipped = Boolean(actor) && (hovered || actorFocused);
-  const rotate = useSpring(0, { stiffness: 260, damping: 24 });
+  const [peek, setPeek] = useState(false);
+  const flipped = Boolean(actor) && peek;
+  const rotate = useSpring(0, { stiffness: 300, damping: 26 });
   const [showBack, setShowBack] = useState(false);
   const transform = useTransform(rotate, (r) => `perspective(1000px) rotateY(${r}deg)`);
   const main = item.role === "MAIN";
@@ -65,21 +70,22 @@ function FlipCard({ item, actor }: { item: CharacterInMedia; actor: VoiceActor |
   useMotionValueEvent(rotate, "change", (r) => setShowBack(r > 90));
 
   const face =
-    "absolute inset-0 overflow-hidden rounded-2xl bg-ink-raised shadow-lg shadow-black/40 outline-none";
+    "absolute inset-0 overflow-hidden rounded-2xl bg-ink-raised shadow-lg shadow-black/40";
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: el giro con ratón es solo visual; con teclado gira al enfocar al actor
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className="relative aspect-[3/4.4]"
-    >
+    <div className="group relative aspect-[3/4.4]">
       <motion.div className="absolute inset-0" style={{ transform }}>
         {!showBack ? (
           <Link
             to="/character/$id"
             params={{ id: item.character.id }}
-            className={cn(face, main ? "ring-2 ring-[var(--accent)]" : "ring-1 ring-white/10")}
+            className={cn(
+              face,
+              "outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
+              main
+                ? "ring-2 ring-[var(--accent)]"
+                : "ring-1 ring-white/10 hover:ring-[var(--accent)]/60",
+            )}
           >
             {item.character.imageUrl ? (
               <img
@@ -87,14 +93,14 @@ function FlipCard({ item, actor }: { item: CharacterInMedia; actor: VoiceActor |
                 alt=""
                 loading="lazy"
                 draggable={false}
-                className="size-full object-cover"
+                className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             ) : (
               <span className="font-display grid size-full place-items-center text-5xl text-paper-muted/40">
                 {item.character.name.slice(0, 1)}
               </span>
             )}
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/80 to-transparent p-3 pt-10">
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/85 to-transparent p-3 pt-12">
               <span
                 className={cn(
                   "block text-[0.7rem] font-bold",
@@ -106,61 +112,61 @@ function FlipCard({ item, actor }: { item: CharacterInMedia; actor: VoiceActor |
               <span className="line-clamp-2 text-sm leading-tight font-bold">
                 {item.character.name}
               </span>
+              {actor && (
+                <span className="mt-1 block truncate text-[0.7rem] text-paper/70">
+                  Voz: {actor.name}
+                </span>
+              )}
             </span>
-            {actor?.imageUrl && (
-              <img
-                src={actor.imageUrl}
-                alt=""
-                className="absolute top-2.5 right-2.5 size-9 rounded-full object-cover ring-2 ring-ink"
-              />
-            )}
           </Link>
         ) : (
           actor && (
-            // La cara trasera se contra-gira para leerse al derecho.
-            <div className="absolute inset-0 [transform:rotateY(180deg)]">
-              <Link
-                to="/staff/$id"
-                params={{ id: actor.id }}
-                onFocus={() => setActorFocused(true)}
-                onBlur={() => setActorFocused(false)}
-                className={cn(face, "ring-2 ring-[var(--accent)]")}
-              >
-                {actor.imageUrl ? (
-                  <img
-                    src={actor.imageUrl}
-                    alt=""
-                    loading="lazy"
-                    draggable={false}
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <span className="font-display grid size-full place-items-center text-5xl text-paper-muted/40">
-                    {actor.name.slice(0, 1)}
-                  </span>
-                )}
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/80 to-transparent p-3 pt-10">
-                  <span className="block text-[0.7rem] font-bold text-[var(--accent)]">
-                    Voz en {languageLabel(actor.language).toLowerCase()}
-                  </span>
-                  <span className="line-clamp-2 text-sm leading-tight font-bold">{actor.name}</span>
+            // Dorso: se contra-gira para leerse al derecho. Es solo visual; el enlace es el círculo.
+            <div className={cn(face, "ring-2 ring-[var(--accent)] [transform:rotateY(180deg)]")}>
+              {actor.imageUrl ? (
+                <img
+                  src={actor.imageUrl}
+                  alt=""
+                  draggable={false}
+                  className="size-full object-cover"
+                />
+              ) : (
+                <span className="font-display grid size-full place-items-center text-5xl text-paper-muted/40">
+                  {actor.name.slice(0, 1)}
                 </span>
-              </Link>
+              )}
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/85 to-transparent p-3 pt-12">
+                <span className="block text-[0.7rem] font-bold text-[var(--accent)]">
+                  Voz en {languageLabel(actor.language).toLowerCase()}
+                </span>
+                <span className="line-clamp-2 text-sm leading-tight font-bold">{actor.name}</span>
+              </span>
             </div>
           )
         )}
       </motion.div>
-      {/* Con teclado: el actor es accesible aunque la carta no esté girada. */}
-      {actor && !showBack && (
-        <Link
-          to="/staff/$id"
-          params={{ id: actor.id }}
-          onFocus={() => setActorFocused(true)}
-          onBlur={() => setActorFocused(false)}
-          className="sr-only focus:not-sr-only"
-        >
-          {actor.name}
-        </Link>
+
+      {actor && (
+        <Tooltip label={`Ver a ${actor.name}`}>
+          <Link
+            to="/staff/$id"
+            params={{ id: actor.id }}
+            aria-label={`Actor de voz: ${actor.name}`}
+            onMouseEnter={() => setPeek(true)}
+            onMouseLeave={() => setPeek(false)}
+            onFocus={() => setPeek(true)}
+            onBlur={() => setPeek(false)}
+            className="absolute top-2.5 right-2.5 z-10 block rounded-full outline-none ring-2 ring-ink transition-transform hover:scale-110 hover:ring-[var(--accent)] focus-visible:scale-110 focus-visible:ring-[var(--accent)]"
+          >
+            {actor.imageUrl ? (
+              <img src={actor.imageUrl} alt="" className="size-10 rounded-full object-cover" />
+            ) : (
+              <span className="font-display grid size-10 place-items-center rounded-full bg-ink text-sm">
+                {actor.name.slice(0, 1)}
+              </span>
+            )}
+          </Link>
+        </Tooltip>
       )}
     </div>
   );

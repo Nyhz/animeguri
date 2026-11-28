@@ -2,6 +2,7 @@ import { useParams } from "@tanstack/react-router";
 import { LayoutGrid, Rows3, Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type CSSProperties, useMemo, useState } from "react";
+import { usePageTitle } from "@/app/history";
 import { isListStatus, type ListStatus, STATUS_LABEL, STATUS_SEAL } from "@/domain/status";
 import { PALETTE_SHORTCUT, setPaletteOpen } from "@/features/search/palette-store";
 import { cn } from "@/lib/cn";
@@ -32,6 +33,7 @@ export function StatusPage() {
 }
 
 function StatusView({ status }: { status: ListStatus }) {
+  usePageTitle(STATUS_LABEL[status]);
   const session = useSession();
   const library = useLibrary();
   const view = libraryViewMode.use();

@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { motion } from "motion/react";
 import { PALETTE_SHORTCUT, setPaletteOpen } from "@/features/search/palette-store";
+import { BackButton } from "./BackButton";
 
 /**
  * Barra superior flotante: la búsqueda como píldora siempre a mano. Se superpone al contenido
@@ -10,8 +11,9 @@ export function TopBar() {
   return (
     <div
       data-tauri-drag-region
-      className="pointer-events-none sticky top-0 z-20 -mb-16 flex h-16 items-center bg-gradient-to-b from-ink/90 via-ink/50 to-transparent px-10"
+      className="pointer-events-none sticky top-0 z-20 -mb-16 flex h-16 items-center gap-3 bg-gradient-to-b from-ink/90 via-ink/50 to-transparent px-10"
     >
+      <BackButton />
       <motion.button
         type="button"
         onClick={() => setPaletteOpen(true)}

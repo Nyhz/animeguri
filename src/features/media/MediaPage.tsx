@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { type CSSProperties, useEffect, useRef } from "react";
+import { usePageTitle } from "@/app/history";
 import { mediaDetailQuery } from "@/catalog/media-detail";
 import type { MediaDetail } from "@/catalog/types";
 import { FORMAT_LABEL, type MediaSummary } from "@/domain/media";
@@ -57,6 +58,7 @@ function MediaView({ detail }: { detail: MediaDetail }) {
   const style = accent ? ({ "--accent": accent } as CSSProperties) : undefined;
   const heroRef = useRef<HTMLElement>(null);
   const entry = useEntry(m.id);
+  usePageTitle(m.title.display);
 
   return (
     <article style={style} className="pb-24">
@@ -73,7 +75,7 @@ function MediaView({ detail }: { detail: MediaDetail }) {
             <SectionTitle
               kanji="人"
               title="Personajes"
-              hint="Pasa el ratón por una carta para ver quién le pone la voz."
+              hint="Pasa el ratón por el círculo de cada carta para ver a su actor de voz."
               action={detail.characters.hasMore && <SeeAll to="/anime/$id/characters" id={m.id} />}
             />
             <CharacterDeck items={detail.characters.items} />

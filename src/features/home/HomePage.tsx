@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
+import { usePageTitle } from "@/app/history";
 import { seasonQuery } from "@/catalog/season";
 import { SEASON_KANJI, SEASON_LABEL, seasonOf } from "@/domain/media";
 import { useNow } from "@/lib/use-now";
@@ -8,6 +9,7 @@ import { MEDIA_GRID as GRID, MediaCard, MediaCardSkeleton } from "@/ui/MediaCard
 export function HomePage() {
   const { season, year } = seasonOf(new Date());
   const query = useQuery(seasonQuery(season, year));
+  usePageTitle(`${SEASON_LABEL[season]} ${year}`);
   const now = useNow();
 
   return (

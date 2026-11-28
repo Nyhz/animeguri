@@ -2,6 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { type CSSProperties, useMemo, useState } from "react";
+import { usePageTitle } from "@/app/history";
 import { CHARACTER_ROLE_LABEL, languageLabel, staffRoleLabel } from "@/catalog/labels";
 import { type ProductionRole, staffQuery, type VoiceRole } from "@/catalog/staff";
 import { formatFuzzyDate } from "@/domain/media";
@@ -43,6 +44,7 @@ type Tab = "voice" | "production";
 
 export function StaffPage({ id }: { id: number }) {
   const query = useInfiniteQuery(staffQuery(id));
+  usePageTitle(query.data?.pages[0]?.info.name);
   const statuses = useStatusMap();
   const [tab, setTab] = useState<Tab | null>(null);
   const [onlyMine, setOnlyMine] = useState(false);

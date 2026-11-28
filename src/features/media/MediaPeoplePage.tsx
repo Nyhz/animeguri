@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { motion } from "motion/react";
 import { type CSSProperties, type ReactNode, useState } from "react";
+import { usePageTitle } from "@/app/history";
 import {
   DEPARTMENT_LABEL,
   DEPARTMENT_ORDER,
@@ -37,6 +38,7 @@ function SubpageLayout({
 }) {
   const detail = useQuery(mediaDetailQuery(id));
   const m = detail.data?.summary;
+  usePageTitle(m ? `${title} de ${m.title.display}` : title);
   const accent = readableAccent(m?.cover.color);
   const color = m?.cover.color ?? "#2f2a4a";
   const backdrop = m?.bannerUrl ?? m?.cover.url;
@@ -114,7 +116,7 @@ export function MediaCharactersPage({ id }: { id: number }) {
     <SubpageLayout
       id={id}
       title="Personajes"
-      hint="Pasa el ratón por una carta para ver quién le pone la voz."
+      hint="Pasa el ratón por el círculo de cada carta para ver a su actor de voz."
     >
       {query.isError && (
         <ErrorState

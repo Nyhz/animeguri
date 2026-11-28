@@ -31,3 +31,5 @@
 | 2026-11-28 | Rediseño "estantería de tinta" con sellos hanko y Dela Gothic One | El usuario pidió un diseño mucho más visual y nada genérico (SPEC §8) |
 | 2026-11-28 | Auto-Completed y paso a Watching adelantados de la Fase 3 | Forman parte de las microinteracciones (estampado 完) que pidió el usuario |
 | 2026-11-28 | Orden de columnas del tablero en `localStorage` | Es una preferencia de esta app, no de la cuenta de AniList |
+| 2026-11-28 | El giro de las cartas solo se dispara desde el círculo del actor | Girar con el hover de toda la carta impedía abrir al personaje |
+| 2026-11-28 | Historial con nombre basado en `__TSR_index` del router | Permite que "Volver" diga a dónde vuelve sin pasar estado en cada enlace |

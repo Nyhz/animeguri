@@ -5,12 +5,14 @@ import { MotionConfig } from "motion/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Toaster } from "sonner";
+import { trackHistory } from "./app/history";
 import { CACHE_VERSION, PERSIST_MAX_AGE, persister, queryClient } from "./app/query-client";
 import { router } from "./app/router";
 import { restoreSession } from "./library/session";
 import { TooltipProvider } from "./ui/Tooltip";
 
 void restoreSession();
+trackHistory(router);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Falta #root en index.html");

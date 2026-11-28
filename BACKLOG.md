@@ -18,6 +18,8 @@
 - Rediseñadas también las fichas de personaje (voces por idioma, aviso de cumpleaños) y de staff
   (pestañas voz/producción, "tienes N de sus series", filtro "solo las de mi lista"), y las páginas
   de "Ver todos" (personajes por papel, equipo por departamentos). Verificadas en WebKit.
+- Arreglado tras feedback: las cartas giraban al pasar el ratón por toda la carta y no se podía
+  abrir el personaje; ahora solo gira el círculo del actor. Añadido botón "Volver" con nombre.
 
 ## Siguiente paso
 

@@ -25,6 +25,7 @@ import { Link } from "@tanstack/react-router";
 import { GripHorizontal, Plus, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type CSSProperties, useMemo, useState } from "react";
+import { usePageTitle } from "@/app/history";
 import type { LibraryEntry } from "@/domain/library";
 import { type ListStatus, STATUS_LABEL, STATUS_SEAL } from "@/domain/status";
 import { cn } from "@/lib/cn";
@@ -62,6 +63,7 @@ const collisionDetection: CollisionDetection = (args) => {
 
 /** Tablero: una columna por estado. Arrastra tarjetas entre columnas y columnas entre sí. */
 export function BoardPage() {
+  usePageTitle("Tablero");
   const session = useSession();
   const library = useLibrary();
   const order = boardOrder.use();
