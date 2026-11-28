@@ -49,7 +49,8 @@ export interface MediaSummary extends MediaRef {
   seasonYear: number | null;
   averageScore: number | null;
   studio: string | null;
-  nextAiring: { episode: number; airingAt: Date } | null;
+  /** `airingAt` en ms desde epoch: un número sobrevive a la caché persistida (un `Date` no). */
+  nextAiring: { episode: number; airingAt: number } | null;
 }
 
 /** Fecha parcial: AniList y MAL permiten fechas sin día o sin mes. */

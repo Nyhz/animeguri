@@ -79,7 +79,7 @@ export function toMediaSummary(m: MediaSummaryFieldsFragment): MediaSummary {
     nextAiring: m.nextAiringEpisode
       ? {
           episode: m.nextAiringEpisode.episode,
-          airingAt: new Date(m.nextAiringEpisode.airingAt * 1000),
+          airingAt: m.nextAiringEpisode.airingAt * 1000,
         }
       : null,
   };

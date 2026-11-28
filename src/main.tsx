@@ -5,7 +5,7 @@ import { MotionConfig } from "motion/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Toaster } from "sonner";
-import { PERSIST_MAX_AGE, persister, queryClient } from "./app/query-client";
+import { CACHE_VERSION, PERSIST_MAX_AGE, persister, queryClient } from "./app/query-client";
 import { router } from "./app/router";
 
 const root = document.getElementById("root");
@@ -18,6 +18,8 @@ createRoot(root).render(
       persistOptions={{
         persister,
         maxAge: PERSIST_MAX_AGE,
+        // Cambiarlo invalida la caché guardada cuando cambia la forma de los datos.
+        buster: CACHE_VERSION,
         // Solo se persiste el catálogo; la lista del usuario tendrá su propio almacenamiento.
         dehydrateOptions: {
           shouldDehydrateQuery: (q) => q.queryKey[0] === "catalog" && q.state.status === "success",

@@ -5,6 +5,7 @@ import { MediaPage } from "@/features/media/MediaPage";
 import { MediaCharactersPage, MediaStaffPage } from "@/features/media/MediaPeoplePage";
 import { CharacterPage } from "@/features/people/CharacterPage";
 import { StaffPage } from "@/features/people/StaffPage";
+import { ErrorState } from "@/ui/states";
 import { MAIN_SCROLL_ID } from "./constants";
 import { Layout } from "./Layout";
 
@@ -21,6 +22,15 @@ const idParam = {
 const rootRoute = createRootRoute({
   component: Layout,
   notFoundComponent: () => <p className="px-10 pt-16 text-paper-muted">Esta página no existe.</p>,
+  errorComponent: ({ error, reset }) => (
+    <div className="px-10 pt-16">
+      <ErrorState
+        title="Algo ha fallado al mostrar esta pantalla."
+        error={error instanceof Error ? error : new Error(String(error))}
+        onRetry={reset}
+      />
+    </div>
+  ),
 });
 
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: HomePage });

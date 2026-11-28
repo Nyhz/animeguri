@@ -242,7 +242,7 @@ function MetaLine({ detail }: { detail: MediaDetail }) {
 function Airing({ media }: { media: MediaSummary }) {
   const now = useNow(30_000);
   if (!media.nextAiring) return null;
-  const ms = media.nextAiring.airingAt.getTime() - now;
+  const ms = media.nextAiring.airingAt - now;
   return (
     <p className="mb-6 inline-flex items-baseline gap-2 rounded-md border border-[var(--accent)]/40 px-3 py-2 text-sm">
       <span className="font-bold text-[var(--accent)]">Episodio {media.nextAiring.episode}</span>

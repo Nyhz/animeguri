@@ -56,8 +56,7 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
         )}
         {now !== undefined && media.nextAiring && (
           <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/95 via-ink/70 to-transparent px-2.5 pt-8 pb-2 text-xs font-medium">
-            Ep {media.nextAiring.episode} en{" "}
-            {formatCountdown(media.nextAiring.airingAt.getTime() - now)}
+            Ep {media.nextAiring.episode} en {formatCountdown(media.nextAiring.airingAt - now)}
           </p>
         )}
       </motion.div>
