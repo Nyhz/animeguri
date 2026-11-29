@@ -15,7 +15,12 @@ import { markNowPlaying, useNowPlaying } from "./detector";
 export function NowPlayingPill() {
   const { now, unknown } = useNowPlaying();
   return (
-    <div className="pointer-events-auto absolute left-10">
+    // Ocupa como mucho el hueco que deja la búsqueda centrada (que mide min(32rem, 55%)): si no,
+    // con un título largo se montaba encima de ella.
+    <div
+      className="pointer-events-auto absolute left-10 flex min-w-0"
+      style={{ maxWidth: "calc((100% - min(32rem, 55%)) / 2 - 3.5rem)" }}
+    >
       <AnimatePresence mode="wait">
         {now ? (
           <Playing key={`now-${now.entry.mediaId}-${now.episode}`} />
@@ -27,13 +32,13 @@ export function NowPlayingPill() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             onClick={() => setPaletteOpen(true, unknown.title)}
-            className="flex h-10 items-center gap-2 rounded-full border border-ink-line bg-ink-raised/80 px-4 text-sm backdrop-blur-md hover:border-paper-muted"
+            className="flex h-10 max-w-full min-w-0 items-center gap-2 rounded-full border border-ink-line bg-ink-raised/80 px-4 text-sm backdrop-blur-md hover:border-paper-muted"
           >
-            <Search className="size-4 text-paper-muted" aria-hidden />
-            <span className="max-w-56 truncate">
+            <Search className="size-4 shrink-0 text-paper-muted" aria-hidden />
+            <span className="max-w-56 min-w-12 truncate">
               Viendo <span className="font-bold">{unknown.title}</span>
             </span>
-            <span className="text-paper-muted">no está en tu lista</span>
+            <span className="min-w-0 truncate text-paper-muted">no está en tu lista</span>
           </motion.button>
         ) : null}
       </AnimatePresence>
@@ -61,13 +66,13 @@ function Playing() {
       transition={{ type: "spring", stiffness: 400, damping: 30 }}
       style={style}
       data-hint="now-playing"
-      className="flex h-11 items-center gap-2.5 rounded-full border border-[var(--accent)]/50 bg-ink-raised/85 py-1 pr-1.5 pl-1 shadow-lg shadow-black/40 backdrop-blur-md"
+      className="flex h-11 max-w-full min-w-0 items-center gap-2.5 rounded-full border border-[var(--accent)]/50 bg-ink-raised/85 py-1 pr-1.5 pl-1 shadow-lg shadow-black/40 backdrop-blur-md"
     >
       <Tooltip label={`Detectado en ${now.app || "el reproductor"}: ${now.rawTitle}`} side="bottom">
         <Link
           to="/anime/$id"
           params={{ id: media.id }}
-          className="flex items-center gap-2.5 rounded-full outline-none"
+          className="flex min-w-0 items-center gap-2.5 rounded-full outline-none"
         >
           <span className="relative grid size-9 shrink-0 place-items-center">
             {/* Anillo de progreso del episodio, si el reproductor da la posición. */}
@@ -109,8 +114,8 @@ function Playing() {
               <span className="size-1.5 animate-pulse rounded-full bg-hanko motion-reduce:animate-none" />
               {now.playing === false ? "En pausa" : "Viendo ahora"}
             </span>
-            <span className="flex items-baseline gap-1.5 text-sm">
-              <span className="max-w-48 truncate font-bold">{media.title.display}</span>
+            <span className="flex min-w-0 items-baseline gap-1.5 text-sm">
+              <span className="max-w-48 min-w-0 truncate font-bold">{media.title.display}</span>
               {now.episode !== null && (
                 <span className="shrink-0 rounded-full bg-ink px-1.5 text-xs font-bold text-[var(--accent)]">
                   ep {now.episode}
@@ -133,7 +138,7 @@ function Playing() {
             disabled={watched}
             whileTap={{ scale: 0.85 }}
             onClick={markNowPlaying}
-            className="grid size-8 place-items-center rounded-full bg-[var(--accent)] text-ink disabled:bg-ink-line disabled:text-status-completed"
+            className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-ink disabled:bg-ink-line disabled:text-status-completed"
           >
             <Check className="size-4" strokeWidth={3} />
           </motion.button>
