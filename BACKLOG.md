@@ -28,8 +28,9 @@ de error, raíl sin sesión, nota en las Tiras y subpáginas. Ver commits `01c81
    Plan to Watch).
 3. Fase 4: proveedor de MyAnimeList.
 4. Fase 6 hecha (2026-11-29, sin publicar): bienvenida, paseo y pistas (SPEC §9,
-   `src/features/onboarding`). Falta que el usuario pruebe el login desde la bienvenida en la app
-   y dé su opinión del diseño. Para verla otra vez: Ajustes → Primeros pasos, o `?bienvenida` en
+   `src/features/onboarding`). Rediseñada el 2026-11-29 con el estilo «el muro se vuelve tuyo»
+   (canvas de diseño: https://claude.ai/artifact/NLkCTHg54b95qRxrNWETGE). Falta que el usuario
+   pruebe el login desde la bienvenida en la app y el caso de una cuenta sin animes. Para verla otra vez: Ajustes → Primeros pasos, o `?bienvenida` en
    `pnpm demo`.
 
 ## Pendiente de confirmar

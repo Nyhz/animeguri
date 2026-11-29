@@ -144,15 +144,22 @@ Lenguaje del manga y de las colecciones físicas de anime.
 Tres piezas, de más a menos intrusiva. Nada de librerías de tours (react-joyride, driver.js…):
 todo hecho a mano con el lenguaje de §8.
 
-- **Bienvenida** (solo al primer arranque, a pantalla completa sobre la app, 4 pasos):
+- **Bienvenida** (solo al primer arranque, a pantalla completa sobre la app, 4 pasos). Todos con
+  la misma composición, «el muro se vuelve tuyo»: un muro de portadas ladeado de fondo (la
+  temporada; en «Tu lista», en cuanto hay lista, la tuya), el texto en una columna a la izquierda
+  con títulos de cartel (calco rojo de sello) y un collage de pegatinas a la derecha. El collage
+  escala con el ancho y el alto de la ventana y desaparece por debajo de 1024 px para no pisar
+  nunca el texto. Al terminar se entra en Temporada.
   1. **Portada:** se estampa el sello 巡, el nombre y una frase. "Empezar".
   2. **Tu lista:** conectar con AniList. Al pulsar se abre el navegador y el paso espera con un
      estado animado y "Cancelar". Si sale bien, aparece el avatar y el nombre, "Hemos traído N
      animes de tu lista" y las portadas caen en una estantería. Si falla, se explica y se puede
      reintentar. "Ahora no" sigue sin cuenta y explica que el catálogo funciona igual y que la
-     lista necesita cuenta. Con la Fase 4 este paso pasa a ser "¿Dónde llevas tu lista?" con
+     lista necesita cuenta. Al conectar: tu avatar, el número de animes registrados (cuenta
+     hacia arriba), una barra por listas y tus tres portadas más recientes. Si la cuenta no tiene
+     ningún anime: «Tu estantería empieza hoy / Aún no tienes animes registrados» y cómo empezar. Con la Fase 4 este paso pasa a ser "¿Dónde llevas tu lista?" con
      AniList y MyAnimeList; hasta entonces solo se muestra AniList, sin "próximamente".
-  3. **Ver y recordar:** qué detecta la app al reproducir (solo las fuentes que existen en esta
+  3. **Automatiza tu progreso:** qué detecta la app al reproducir (solo las fuentes que existen en esta
      plataforma) y los interruptores de marcado automático y de Discord, los mismos de Ajustes.
   4. **Listo:** se estampa 完 y se entra en Inicio. Ofrece "Enséñame lo básico" (paseo) o
      "Ya me apaño".
