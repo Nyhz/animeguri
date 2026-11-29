@@ -16,6 +16,8 @@ export interface UpdateState {
   current: string | null;
   /** Versión nueva disponible. */
   version: string | null;
+  /** La última versión según GitHub en la última comprobación (para ver qué ha recibido). */
+  remote: string | null;
   notes: string;
   progress: number;
   error: string | null;
@@ -30,6 +32,7 @@ let state: UpdateState = {
   status: "idle",
   current: null,
   version: null,
+  remote: null,
   notes: "",
   progress: 0,
   error: null,
@@ -60,17 +63,21 @@ export async function checkUpdate(manual = false): Promise<void> {
   const before = state;
   set({ status: "checking", error: null });
   try {
-    const found = await invoke<{ version: string; notes: string } | null>("check_update");
+    const { update: found, remote } = await invoke<{
+      update: { version: string; notes: string } | null;
+      remote: string | null;
+    }>("check_update");
     set(
       found
         ? {
             status: "available",
             version: found.version,
+            remote,
             notes: found.notes,
             checkedAt: Date.now(),
             hidden: before.hidden && before.version === found.version,
           }
-        : { status: "current", version: null, notes: "", checkedAt: Date.now() },
+        : { status: "current", version: null, remote, notes: "", checkedAt: Date.now() },
     );
   } catch (e) {
     // Sin red al arrancar no merece un error a la vista; si lo pidió el usuario, sí. Un fallo al

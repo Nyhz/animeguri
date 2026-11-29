@@ -13,7 +13,7 @@ export function VersionRows() {
         : update.status === "installing"
           ? `Instalando la ${update.version}… ${update.progress} %`
           : update.status === "current"
-            ? "Tienes la última versión."
+            ? `Tienes la última versión${update.remote ? ` (en GitHub: ${update.remote})` : ""}.`
             : update.status === "error"
               ? update.error
               : "La app busca versiones nuevas al arrancar.";
