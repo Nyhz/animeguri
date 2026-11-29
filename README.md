@@ -219,7 +219,8 @@ decisiones en [`DECISIONS.md`](DECISIONS.md).
 
 <p align="center">
   <sub>
-    Datos de anime de <a href="https://anilist.co">AniList</a>. Animeguri no está afiliada a
+    Código bajo <a href="LICENSE">licencia MIT</a>. Datos de anime de
+    <a href="https://anilist.co">AniList</a>. Animeguri no está afiliada a
     AniList, MyAnimeList ni Discord. Las portadas e imágenes de cada anime pertenecen a sus autores.
   </sub>
 </p>

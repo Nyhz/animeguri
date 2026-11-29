@@ -1,6 +1,7 @@
 {
   "name": "animeguri",
   "private": true,
+  "license": "MIT",
   "version": "0.1.12",
   "type": "module",
   "packageManager": "pnpm@10.31.0",
