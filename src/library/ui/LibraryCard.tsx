@@ -45,7 +45,7 @@ export function LibraryCard({ entry, format, now }: LibraryCardProps) {
           >
             <TiltCover
               layoutId={coverLayoutId(media.id)}
-              className="aspect-[2/3] rounded-xl shadow-lg shadow-black/40 ring-1 ring-white/5 transition-shadow group-focus-within:ring-2 group-focus-within:ring-[var(--accent)] group-hover:shadow-2xl group-hover:shadow-black/60"
+              className="aspect-[2/3] rounded-xl shadow-lg shadow-black/40 ring-1 ring-white/5 transition-shadow group-has-[:focus-visible]:ring-2 group-has-[:focus-visible]:ring-[var(--accent)] group-hover:shadow-2xl group-hover:shadow-black/60"
               style={{ backgroundColor: media.cover.color ?? "var(--color-ink-raised)" }}
             >
               {media.cover.url && (
@@ -79,7 +79,7 @@ export function LibraryCard({ entry, format, now }: LibraryCardProps) {
           </Link>
 
           {/* Acciones rápidas sobre la portada: aparecen con hover o foco. */}
-          <div className="pointer-events-none absolute inset-x-2.5 bottom-6 flex items-end justify-between gap-2 opacity-0 transition-all duration-200 group-focus-within:opacity-100 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 group-focus-within:translate-y-0">
+          <div className="pointer-events-none absolute inset-x-2.5 bottom-6 flex items-end justify-between gap-2 opacity-0 transition-all duration-200 group-has-[:focus-visible]:opacity-100 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 group-has-[:focus-visible]:translate-y-0">
             <span className="pointer-events-auto">
               <ProgressStepper media={media} entry={entry} size="sm" />
             </span>

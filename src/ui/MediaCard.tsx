@@ -64,7 +64,7 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
   const cover = (
     <TiltCover
       layoutId={isAnime ? coverLayoutId(media.id) : undefined}
-      className="aspect-[2/3] rounded-xl shadow-lg shadow-black/40 ring-1 ring-white/5 transition-shadow group-focus-within:ring-2 group-focus-within:ring-[var(--accent)] group-hover:shadow-2xl group-hover:shadow-black/60"
+      className="aspect-[2/3] rounded-xl shadow-lg shadow-black/40 ring-1 ring-white/5 transition-shadow group-has-[:focus-visible]:ring-2 group-has-[:focus-visible]:ring-[var(--accent)] group-hover:shadow-2xl group-hover:shadow-black/60"
       style={{ backgroundColor: media.cover.color ?? "var(--color-ink-raised)" }}
     >
       {media.cover.url && (
@@ -149,7 +149,7 @@ export function MediaCard({ media, now, label, subtitle }: MediaCardProps) {
               whileHover={{ scale: 1.1, rotate: 90 }}
               whileTap={{ scale: 0.85 }}
               transition={{ type: "spring", stiffness: 500, damping: 18 }}
-              className="absolute top-2.5 right-2.5 grid size-9 place-items-center rounded-full bg-ink/80 text-paper opacity-0 shadow-lg backdrop-blur-sm transition-[opacity,background-color,color] group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-[var(--accent)] hover:text-ink focus-visible:opacity-100"
+              className="absolute top-2.5 right-2.5 grid size-9 place-items-center rounded-full bg-ink/80 text-paper opacity-0 shadow-lg backdrop-blur-sm transition-[opacity,background-color,color] group-has-[:focus-visible]:opacity-100 group-hover:opacity-100 hover:bg-[var(--accent)] hover:text-ink focus-visible:opacity-100"
             >
               <Plus className="size-4" strokeWidth={3} />
             </motion.button>

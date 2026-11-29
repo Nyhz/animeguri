@@ -13,7 +13,7 @@ import {
   type SortKey,
   unwatchedCount,
 } from "@/library/sort";
-import { MENU_CONTENT, MENU_ITEM } from "@/ui/menu";
+import { MENU_CONTENT, MENU_ITEM, useMenuFocusReturn } from "@/ui/menu";
 
 interface LibraryToolbarProps {
   status: ListStatus;
@@ -31,6 +31,7 @@ export function LibraryToolbar({
   filters,
   onFiltersChange,
 }: LibraryToolbarProps) {
+  const focus = useMenuFocusReturn();
   const airingCount = all.filter((e) => e.media.status === "RELEASING").length;
   const unwatched = all.filter((e) => unwatchedCount(e) > 0).length;
   const set = (patch: Partial<LibraryFilters>) => onFiltersChange({ ...filters, ...patch });
@@ -109,13 +110,21 @@ export function LibraryToolbar({
       </div>
 
       <DropdownMenu.Root>
-        <DropdownMenu.Trigger className="inline-flex items-center gap-2 rounded-full border border-ink-line bg-ink-deep/60 px-4 py-1.5 text-sm hover:border-paper-muted">
+        <DropdownMenu.Trigger
+          {...focus.trigger}
+          className="inline-flex items-center gap-2 rounded-full border border-ink-line bg-ink-deep/60 px-4 py-1.5 text-sm hover:border-paper-muted"
+        >
           <ArrowDownWideNarrow className="size-4 text-paper-muted" aria-hidden />
           <span className="text-paper-muted">Ordenar:</span>
           <span className="font-bold">{SORT_LABEL[sortKey]}</span>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
-          <DropdownMenu.Content align="end" sideOffset={8} className={MENU_CONTENT}>
+          <DropdownMenu.Content
+            {...focus.content}
+            align="end"
+            sideOffset={8}
+            className={MENU_CONTENT}
+          >
             {SORT_KEYS.map((key) => (
               <DropdownMenu.Item
                 key={key}

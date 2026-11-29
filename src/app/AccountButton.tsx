@@ -4,13 +4,14 @@ import { DropdownMenu } from "radix-ui";
 import { requestSignOut } from "@/library/actions";
 import { cancelSignIn, signInWithAniList, useSession } from "@/library/session";
 import { openInBrowser } from "@/platform/desktop";
-import { MENU_CONTENT, MENU_ITEM } from "@/ui/menu";
+import { MENU_CONTENT, MENU_ITEM, useMenuFocusReturn } from "@/ui/menu";
 import { Tooltip } from "@/ui/Tooltip";
 import { Label } from "./SpineRail";
 
 /** Cuenta en la base del raíl: avatar con menú, o el botón para conectar AniList. */
 export function AccountButton({ open = false }: { open?: boolean }) {
   const session = useSession();
+  const focus = useMenuFocusReturn();
 
   if (session.status === "signed-in") {
     const { viewer } = session;
@@ -21,7 +22,10 @@ export function AccountButton({ open = false }: { open?: boolean }) {
           side="right"
           disabled={open}
         >
-          <DropdownMenu.Trigger className="group flex w-full items-center rounded-xl text-left outline-none transition-colors hover:bg-ink-raised focus-visible:ring-2 focus-visible:ring-sakura">
+          <DropdownMenu.Trigger
+            {...focus.trigger}
+            className="group flex w-full items-center rounded-xl text-left outline-none transition-colors hover:bg-ink-raised focus-visible:ring-2 focus-visible:ring-sakura"
+          >
             <span className="grid w-[4.5rem] shrink-0 place-items-center py-1.5">
               {viewer.avatarUrl ? (
                 <img
@@ -44,7 +48,13 @@ export function AccountButton({ open = false }: { open?: boolean }) {
           </DropdownMenu.Trigger>
         </Tooltip>
         <DropdownMenu.Portal>
-          <DropdownMenu.Content side="right" align="end" sideOffset={12} className={MENU_CONTENT}>
+          <DropdownMenu.Content
+            {...focus.content}
+            side="right"
+            align="end"
+            sideOffset={12}
+            className={MENU_CONTENT}
+          >
             <p className="px-2.5 pt-1 pb-2 text-xs text-paper-muted">
               Conectado como <span className="font-bold text-paper">{viewer.name}</span>
             </p>

@@ -4,7 +4,7 @@ import type { LibraryEntry } from "@/domain/library";
 import type { MediaSummary } from "@/domain/media";
 import { STATUS_LABEL } from "@/domain/status";
 import { cn } from "@/lib/cn";
-import { MENU_CONTENT } from "@/ui/menu";
+import { MENU_CONTENT, useMenuFocusReturn } from "@/ui/menu";
 import { StatusIcon, StatusPill } from "@/ui/StatusIcon";
 import { Tooltip } from "@/ui/Tooltip";
 import { StatusMenuItems } from "./StatusMenuItems";
@@ -22,10 +22,12 @@ interface StatusPickerProps {
 /** Sello del estado actual que abre el menú para cambiarlo. Se estampa de nuevo al cambiar. */
 export function StatusPicker({ media, entry, variant = "full" }: StatusPickerProps) {
   const label = entry.rewatching ? "Re-viendo" : STATUS_LABEL[entry.status];
+  const focus = useMenuFocusReturn();
   return (
     <DropdownMenu.Root>
       <Tooltip label={variant === "seal" ? `${label}. Cambiar de lista` : "Cambiar de lista"}>
         <DropdownMenu.Trigger
+          {...focus.trigger}
           onClick={(e) => e.stopPropagation()}
           className={cn(
             "inline-flex items-center gap-2.5 outline-none",
@@ -52,7 +54,12 @@ export function StatusPicker({ media, entry, variant = "full" }: StatusPickerPro
         </DropdownMenu.Trigger>
       </Tooltip>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="start" sideOffset={8} className={MENU_CONTENT}>
+        <DropdownMenu.Content
+          {...focus.content}
+          align="start"
+          sideOffset={8}
+          className={MENU_CONTENT}
+        >
           <StatusMenuItems media={media} entry={entry} kind="dropdown" />
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

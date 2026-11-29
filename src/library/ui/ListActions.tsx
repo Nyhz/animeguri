@@ -6,7 +6,7 @@ import type { MediaSummary } from "@/domain/media";
 import { changeProgress, setStatus } from "@/library/actions";
 import { useEntry } from "@/library/hooks";
 import { useSession } from "@/library/session";
-import { MENU_CONTENT } from "@/ui/menu";
+import { MENU_CONTENT, useMenuFocusReturn } from "@/ui/menu";
 import { Tooltip } from "@/ui/Tooltip";
 import { NotesEditor } from "./NotesEditor";
 import { ProgressStepper } from "./ProgressStepper";
@@ -21,6 +21,7 @@ export function ListActions({ media }: { media: MediaSummary }) {
   const [notesOpen, setNotesOpen] = useState(false);
   const signedIn = session.status === "signed-in";
   const format = signedIn ? session.viewer.scoreFormat : "POINT_10";
+  const focus = useMenuFocusReturn();
 
   if (!entry) {
     return (
@@ -41,6 +42,7 @@ export function ListActions({ media }: { media: MediaSummary }) {
           <DropdownMenu.Root>
             <Tooltip label="Añadir a otra lista">
               <DropdownMenu.Trigger
+                {...focus.trigger}
                 aria-label="Añadir a otra lista"
                 className="grid h-11 w-10 place-items-center rounded-r-full border-l border-ink/25 bg-[var(--accent)] text-ink hover:brightness-110"
               >
@@ -48,7 +50,12 @@ export function ListActions({ media }: { media: MediaSummary }) {
               </DropdownMenu.Trigger>
             </Tooltip>
             <DropdownMenu.Portal>
-              <DropdownMenu.Content align="start" sideOffset={8} className={MENU_CONTENT}>
+              <DropdownMenu.Content
+                {...focus.content}
+                align="start"
+                sideOffset={8}
+                className={MENU_CONTENT}
+              >
                 <StatusMenuItems media={media} entry={entry} kind="dropdown" />
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
