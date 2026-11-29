@@ -3,12 +3,19 @@ mod oauth;
 mod playback_cmd;
 mod secrets;
 mod updates;
+mod window;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(
+            tauri_plugin_window_state::Builder::new()
+                .with_state_flags(window::state_flags())
+                .build(),
+        )
+        .setup(|app| Ok(window::setup(app)?))
         .invoke_handler(tauri::generate_handler![
             discord_cmd::discord_set_activity,
             discord_cmd::discord_disconnect,

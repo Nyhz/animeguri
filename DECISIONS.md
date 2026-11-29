@@ -58,3 +58,4 @@
 | 2026-11-29 | Sin pista en el tablero | Su cabecera ya explica que se arrastra |
 | 2026-11-29 | El foco del paseo y las pistas se miden en cada fotograma | El objetivo se mueve sin cambiar de tamaño (raíl, scroll) y `ResizeObserver` no lo ve |
 
+| 2026-11-29 | La ventana se abre centrada al 60 % de la pantalla la primera vez y luego recuerda tamaño, posición y maximizado (`tauri-plugin-window-state`) | Con 1320×860 fijo salía pequeña y arriba a la izquierda en pantallas grandes |
