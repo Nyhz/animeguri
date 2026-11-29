@@ -1,8 +1,9 @@
-import { LoaderCircle, LogOut, Plus } from "lucide-react";
+import { ExternalLink, LoaderCircle, LogOut, Plus } from "lucide-react";
 import { motion } from "motion/react";
 import { DropdownMenu } from "radix-ui";
 import { requestSignOut } from "@/library/actions";
 import { cancelSignIn, signInWithAniList, useSession } from "@/library/session";
+import { openInBrowser } from "@/platform/desktop";
 import { MENU_CONTENT, MENU_ITEM } from "@/ui/menu";
 import { Tooltip } from "@/ui/Tooltip";
 import { Label } from "./SpineRail";
@@ -47,6 +48,17 @@ export function AccountButton({ open = false }: { open?: boolean }) {
             <p className="px-2.5 pt-1 pb-2 text-xs text-paper-muted">
               Conectado como <span className="font-bold text-paper">{viewer.name}</span>
             </p>
+            {!session.demo && (
+              <DropdownMenu.Item
+                className={MENU_ITEM}
+                onSelect={() =>
+                  void openInBrowser(`https://anilist.co/user/${encodeURIComponent(viewer.name)}`)
+                }
+              >
+                <ExternalLink className="size-4" aria-hidden />
+                Ver perfil en AniList
+              </DropdownMenu.Item>
+            )}
             <DropdownMenu.Item className={MENU_ITEM} onSelect={requestSignOut}>
               <LogOut className="size-4" aria-hidden />
               Cerrar sesión
