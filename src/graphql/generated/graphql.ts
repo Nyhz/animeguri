@@ -181,7 +181,7 @@ export type AiringWeekQueryVariables = Exact<{
 }>;
 
 
-export type AiringWeekQuery = { Page: { pageInfo: { hasNextPage: boolean | null } | null, airingSchedules: Array<{ id: number, episode: number, airingAt: number, media: { isAdult: boolean | null, id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null };
+export type AiringWeekQuery = { Page: { pageInfo: { hasNextPage: boolean | null } | null, airingSchedules: Array<{ id: number, episode: number, airingAt: number, media: { isAdult: boolean | null, id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null };
 
 export type CharacterPageQueryVariables = Exact<{
   id: number;
@@ -189,7 +189,7 @@ export type CharacterPageQueryVariables = Exact<{
 }>;
 
 
-export type CharacterPageQuery = { Character: { description: string | null, gender: string | null, age: string | null, bloodType: string | null, favourites: number | null, id: number, name: { alternative: Array<string | null> | null, userPreferred: string | null, native: string | null } | null, dateOfBirth: { year: number | null, month: number | null, day: number | null } | null, media: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ characterRole: CharacterRole | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null, voiceActors: Array<{ id: number, languageV2: string | null, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null> | null } | null> | null } | null, image: { large: string | null } | null } | null };
+export type CharacterPageQuery = { Character: { description: string | null, gender: string | null, age: string | null, bloodType: string | null, favourites: number | null, id: number, name: { alternative: Array<string | null> | null, userPreferred: string | null, native: string | null } | null, dateOfBirth: { year: number | null, month: number | null, day: number | null } | null, media: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ characterRole: CharacterRole | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null, voiceActors: Array<{ id: number, languageV2: string | null, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null> | null } | null> | null } | null, image: { large: string | null } | null } | null };
 
 export type MediaDetailQueryVariables = Exact<{
   id: number;
@@ -197,7 +197,7 @@ export type MediaDetailQueryVariables = Exact<{
 }>;
 
 
-export type MediaDetailQuery = { Media: { description: string | null, genres: Array<string | null> | null, duration: number | null, source: MediaSource | null, synonyms: Array<string | null> | null, popularity: number | null, favourites: number | null, id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, tags: Array<{ name: string, rank: number | null, isGeneralSpoiler: boolean | null, isMediaSpoiler: boolean | null } | null> | null, startDate: { year: number | null, month: number | null, day: number | null } | null, endDate: { year: number | null, month: number | null, day: number | null } | null, rankings: Array<{ rank: number, context: string, allTime: boolean | null, year: number | null } | null> | null, allStudios: { edges: Array<{ isMain: boolean, node: { id: number, name: string, isAnimationStudio: boolean } | null } | null> | null } | null, externalLinks: Array<{ site: string, url: string | null, type: ExternalLinkType | null, color: string | null, icon: string | null, isDisabled: boolean | null } | null> | null, relations: { edges: Array<{ relationType: MediaRelation | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null, characters: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ role: CharacterRole | null, node: { id: number, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null, voiceActors: Array<{ id: number, languageV2: string | null, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null> | null } | null> | null } | null, staff: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ role: string | null, node: { id: number, languageV2: string | null, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null } | null> | null } | null, stats: { scoreDistribution: Array<{ score: number | null, amount: number | null } | null> | null, statusDistribution: Array<{ status: MediaListStatus | null, amount: number | null } | null> | null } | null, recommendations: { nodes: Array<{ rating: number | null, mediaRecommendation: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null };
+export type MediaDetailQuery = { Media: { description: string | null, genres: Array<string | null> | null, duration: number | null, source: MediaSource | null, synonyms: Array<string | null> | null, popularity: number | null, favourites: number | null, id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, tags: Array<{ name: string, rank: number | null, isGeneralSpoiler: boolean | null, isMediaSpoiler: boolean | null } | null> | null, startDate: { year: number | null, month: number | null, day: number | null } | null, endDate: { year: number | null, month: number | null, day: number | null } | null, rankings: Array<{ rank: number, context: string, allTime: boolean | null, year: number | null } | null> | null, allStudios: { edges: Array<{ isMain: boolean, node: { id: number, name: string, isAnimationStudio: boolean } | null } | null> | null } | null, externalLinks: Array<{ site: string, url: string | null, type: ExternalLinkType | null, color: string | null, icon: string | null, isDisabled: boolean | null } | null> | null, relations: { edges: Array<{ relationType: MediaRelation | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null, characters: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ role: CharacterRole | null, node: { id: number, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null, voiceActors: Array<{ id: number, languageV2: string | null, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null> | null } | null> | null } | null, staff: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ role: string | null, node: { id: number, languageV2: string | null, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null } | null> | null } | null, stats: { scoreDistribution: Array<{ score: number | null, amount: number | null } | null> | null, statusDistribution: Array<{ status: MediaListStatus | null, amount: number | null } | null> | null } | null, recommendations: { nodes: Array<{ rating: number | null, mediaRecommendation: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null };
 
 export type MediaCharactersQueryVariables = Exact<{
   id: number;
@@ -217,7 +217,7 @@ export type MediaStaffQueryVariables = Exact<{
 
 export type MediaStaffQuery = { Media: { staff: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ role: string | null, node: { id: number, languageV2: string | null, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null } | null> | null } | null } | null };
 
-export type MediaSummaryFieldsFragment = { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null };
+export type MediaSummaryFieldsFragment = { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null };
 
 export type CharacterRefFieldsFragment = { id: number, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null };
 
@@ -229,7 +229,7 @@ export type SearchAnimeQueryVariables = Exact<{
 }>;
 
 
-export type SearchAnimeQuery = { Page: { media: Array<{ id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null> | null } | null };
+export type SearchAnimeQuery = { Page: { media: Array<{ id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null> | null } | null };
 
 export type SeasonQueryVariables = Exact<{
   season: MediaSeason;
@@ -238,7 +238,7 @@ export type SeasonQueryVariables = Exact<{
 }>;
 
 
-export type SeasonQuery = { Page: { media: Array<{ id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null> | null } | null };
+export type SeasonQuery = { Page: { media: Array<{ id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null> | null } | null };
 
 export type StaffPageQueryVariables = Exact<{
   id: number;
@@ -246,9 +246,9 @@ export type StaffPageQueryVariables = Exact<{
 }>;
 
 
-export type StaffPageQuery = { Staff: { description: string | null, primaryOccupations: Array<string | null> | null, gender: string | null, age: number | null, homeTown: string | null, yearsActive: Array<number | null> | null, favourites: number | null, id: number, languageV2: string | null, dateOfBirth: { year: number | null, month: number | null, day: number | null } | null, characterMedia: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ characterRole: CharacterRole | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null, characters: Array<{ id: number, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null> | null } | null> | null } | null, staffMedia: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ staffRole: string | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null };
+export type StaffPageQuery = { Staff: { description: string | null, primaryOccupations: Array<string | null> | null, gender: string | null, age: number | null, homeTown: string | null, yearsActive: Array<number | null> | null, favourites: number | null, id: number, languageV2: string | null, dateOfBirth: { year: number | null, month: number | null, day: number | null } | null, characterMedia: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ characterRole: CharacterRole | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null, characters: Array<{ id: number, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null> | null } | null> | null } | null, staffMedia: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ staffRole: string | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null };
 
-export type LibraryEntryFieldsFragment = { id: number, mediaId: number, status: MediaListStatus | null, progress: number | null, score: number | null, notes: string | null, repeat: number | null, updatedAt: number | null, startedAt: { year: number | null, month: number | null, day: number | null } | null, completedAt: { year: number | null, month: number | null, day: number | null } | null, media: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null };
+export type LibraryEntryFieldsFragment = { id: number, mediaId: number, status: MediaListStatus | null, progress: number | null, score: number | null, notes: string | null, repeat: number | null, updatedAt: number | null, startedAt: { year: number | null, month: number | null, day: number | null } | null, completedAt: { year: number | null, month: number | null, day: number | null } | null, media: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null };
 
 export type ViewerQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -260,7 +260,7 @@ export type LibraryQueryVariables = Exact<{
 }>;
 
 
-export type LibraryQuery = { MediaListCollection: { lists: Array<{ isCustomList: boolean | null, entries: Array<{ id: number, mediaId: number, status: MediaListStatus | null, progress: number | null, score: number | null, notes: string | null, repeat: number | null, updatedAt: number | null, startedAt: { year: number | null, month: number | null, day: number | null } | null, completedAt: { year: number | null, month: number | null, day: number | null } | null, media: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null> | null } | null };
+export type LibraryQuery = { MediaListCollection: { lists: Array<{ isCustomList: boolean | null, entries: Array<{ id: number, mediaId: number, status: MediaListStatus | null, progress: number | null, score: number | null, notes: string | null, repeat: number | null, updatedAt: number | null, startedAt: { year: number | null, month: number | null, day: number | null } | null, completedAt: { year: number | null, month: number | null, day: number | null } | null, media: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null> | null } | null };
 
 export type SaveEntryMutationVariables = Exact<{
   mediaId: number;
@@ -274,7 +274,7 @@ export type SaveEntryMutationVariables = Exact<{
 }>;
 
 
-export type SaveEntryMutation = { SaveMediaListEntry: { id: number, mediaId: number, status: MediaListStatus | null, progress: number | null, score: number | null, notes: string | null, repeat: number | null, updatedAt: number | null, startedAt: { year: number | null, month: number | null, day: number | null } | null, completedAt: { year: number | null, month: number | null, day: number | null } | null, media: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null };
+export type SaveEntryMutation = { SaveMediaListEntry: { id: number, mediaId: number, status: MediaListStatus | null, progress: number | null, score: number | null, notes: string | null, repeat: number | null, updatedAt: number | null, startedAt: { year: number | null, month: number | null, day: number | null } | null, completedAt: { year: number | null, month: number | null, day: number | null } | null, media: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null };
 
 export type EntryIdQueryVariables = Exact<{
   userId: number;
@@ -357,6 +357,7 @@ export const MediaSummaryFieldsFragmentDoc = new TypedDocumentString(`
   season
   seasonYear
   averageScore
+  genres
   studios(isMain: true) {
     nodes {
       name
@@ -414,6 +415,7 @@ export const LibraryEntryFieldsFragmentDoc = new TypedDocumentString(`
   season
   seasonYear
   averageScore
+  genres
   studios(isMain: true) {
     nodes {
       name
@@ -468,6 +470,7 @@ export const AiringWeekDocument = new TypedDocumentString(`
   season
   seasonYear
   averageScore
+  genres
   studios(isMain: true) {
     nodes {
       name
@@ -533,6 +536,7 @@ export const CharacterPageDocument = new TypedDocumentString(`
   season
   seasonYear
   averageScore
+  genres
   studios(isMain: true) {
     nodes {
       name
@@ -690,6 +694,7 @@ export const MediaDetailDocument = new TypedDocumentString(`
   season
   seasonYear
   averageScore
+  genres
   studios(isMain: true) {
     nodes {
       name
@@ -823,6 +828,7 @@ export const SearchAnimeDocument = new TypedDocumentString(`
   season
   seasonYear
   averageScore
+  genres
   studios(isMain: true) {
     nodes {
       name
@@ -869,6 +875,7 @@ export const SeasonDocument = new TypedDocumentString(`
   season
   seasonYear
   averageScore
+  genres
   studios(isMain: true) {
     nodes {
       name
@@ -944,6 +951,7 @@ export const StaffPageDocument = new TypedDocumentString(`
   season
   seasonYear
   averageScore
+  genres
   studios(isMain: true) {
     nodes {
       name
@@ -1026,6 +1034,7 @@ export const LibraryDocument = new TypedDocumentString(`
   season
   seasonYear
   averageScore
+  genres
   studios(isMain: true) {
     nodes {
       name
@@ -1096,6 +1105,7 @@ export const SaveEntryDocument = new TypedDocumentString(`
   season
   seasonYear
   averageScore
+  genres
   studios(isMain: true) {
     nodes {
       name

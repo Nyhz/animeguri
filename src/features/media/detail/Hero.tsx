@@ -13,8 +13,8 @@ import { BlurayCase } from "./BlurayCase";
  * izquierda y, a la derecha, el título como un cartel con tu seguimiento debajo.
  */
 /**
- * Se pinta en cuanto hay un resumen del anime (el de la tarjeta pulsada); géneros y "Dónde verlo"
- * aparecen al llegar la ficha completa (`detail`).
+ * Se pinta en cuanto hay un resumen del anime (el de la tarjeta pulsada), géneros incluidos;
+ * "Dónde verlo" reserva su sitio hasta que llega la ficha completa (`detail`).
  */
 export const Hero = forwardRef<
   HTMLElement,
@@ -31,6 +31,8 @@ export const Hero = forwardRef<
     m.status && MEDIA_STATUS_LABEL[m.status],
   ].filter(Boolean);
   const alt = [m.title.english, m.title.romaji].find((t) => t && t !== m.title.display);
+  // Los géneros vienen ya en el resumen de la tarjeta: se pintan desde el primer fotograma.
+  const genres = detail?.genres ?? m.genres ?? [];
 
   return (
     <header ref={ref} className="relative isolate overflow-hidden">
@@ -94,9 +96,9 @@ export const Hero = forwardRef<
               </motion.p>
             )}
 
-            {detail && detail.genres.length > 0 && (
+            {genres.length > 0 && (
               <motion.p variants={rise} className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                {detail.genres.map((g) => (
+                {genres.map((g) => (
                   <span key={g} className="text-[var(--accent)]">
                     {g}
                   </span>
@@ -108,9 +110,22 @@ export const Hero = forwardRef<
               <ListActions media={m} />
             </motion.div>
 
-            {detail && detail.streaming.length > 0 && (
-              <motion.div variants={rise} className="mt-6 flex items-center gap-3">
-                <span className="text-xs text-paper-muted">Dónde verlo</span>
+            {/* Siempre ocupa su sitio (fantasmas mientras llega la ficha, o un aviso si no hay
+                dónde verlo): si apareciera después, la cabecera entera saltaría. */}
+            <motion.div variants={rise} className="mt-6 flex h-10 items-center gap-3">
+              <span className="text-xs text-paper-muted">Dónde verlo</span>
+              {!detail ? (
+                <div className="flex gap-2" aria-hidden>
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className="size-10 animate-pulse rounded-xl bg-white/8 motion-reduce:animate-none"
+                    />
+                  ))}
+                </div>
+              ) : detail.streaming.length === 0 ? (
+                <span className="text-xs text-paper/50">Sin plataformas oficiales en AniList</span>
+              ) : (
                 <div className="flex gap-2">
                   {detail.streaming.map((l) => (
                     <Tooltip key={l.url} label={`Ver en ${l.site}`}>
@@ -135,8 +150,8 @@ export const Hero = forwardRef<
                     </Tooltip>
                   ))}
                 </div>
-              </motion.div>
-            )}
+              )}
+            </motion.div>
           </motion.div>
         </div>
       </div>

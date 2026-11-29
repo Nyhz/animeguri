@@ -49,6 +49,11 @@ export interface MediaSummary extends MediaRef {
   seasonYear: number | null;
   averageScore: number | null;
   studio: string | null;
+  /**
+   * Géneros, para pintarlos en la ficha sin esperar a la ficha completa. Opcional: lo guardado
+   * antes de añadirlo (vistos recientes, caché) no los trae.
+   */
+  genres?: string[];
   /** `airingAt` en ms desde epoch: un número sobrevive a la caché persistida (un `Date` no). */
   nextAiring: { episode: number; airingAt: number } | null;
 }

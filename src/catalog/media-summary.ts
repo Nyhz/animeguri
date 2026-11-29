@@ -27,6 +27,7 @@ export const MediaSummaryFields = graphql(`
     season
     seasonYear
     averageScore
+    genres
     studios(isMain: true) {
       nodes {
         name
@@ -91,6 +92,7 @@ export function toMediaSummary(m: MediaSummaryFieldsFragment): MediaSummary {
     seasonYear: m.seasonYear ?? null,
     averageScore: m.averageScore ?? null,
     studio: m.studios?.nodes?.[0]?.name ?? null,
+    genres: (m.genres ?? []).flatMap((g) => (g ? [g] : [])),
     nextAiring: m.nextAiringEpisode
       ? {
           episode: m.nextAiringEpisode.episode,

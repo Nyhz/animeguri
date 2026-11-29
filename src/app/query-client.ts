@@ -36,4 +36,4 @@ export const PERSIST_MAX_AGE = 7 * DAY;
  * Súbelo cuando cambie la forma de algún dato cacheado. Incluye la versión de la app: tras una
  * actualización se empieza con la caché limpia, por si el cambio de forma se olvidó aquí.
  */
-export const CACHE_VERSION = `4:${__APP_VERSION__}`;
+export const CACHE_VERSION = `5:${__APP_VERSION__}`;
