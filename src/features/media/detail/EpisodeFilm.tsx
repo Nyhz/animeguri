@@ -148,7 +148,11 @@ export function EpisodeFilm({
     <section>
       <SectionTitle kanji="話" title="Episodios" hint={hint} action={stickers} />
       {/* Hueco arriba y a los lados para el aviso "¡Toca!", la inclinación y la sombra. */}
-      <div ref={reel} className="relative -mx-2 overflow-x-auto px-2 pt-5 pb-2">
+      <div
+        ref={reel}
+        data-hint="episodes"
+        className="relative -mx-2 overflow-x-auto px-2 pt-5 pb-2"
+      >
         <span
           aria-hidden
           className="absolute top-[3.25rem] right-6 left-6 border-t-[3px] border-dashed border-ink-line"

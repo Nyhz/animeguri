@@ -1,5 +1,6 @@
 import { Outlet } from "@tanstack/react-router";
 import { motion } from "motion/react";
+import { Onboarding } from "@/features/onboarding/Onboarding";
 import { CommandPalette, usePaletteShortcut } from "@/features/search/CommandPalette";
 import { useAiringRefresh } from "@/library/hooks";
 import { CompletionPanel } from "@/library/ui/CompletionPanel";
@@ -29,6 +30,7 @@ export function Layout() {
       <CommandPalette />
       <CompletionPanel />
       <UpdateNotice />
+      <Onboarding />
     </div>
   );
 }

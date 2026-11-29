@@ -18,6 +18,7 @@ export function TopBar() {
     >
       <motion.button
         type="button"
+        data-tour="search"
         onClick={() => setPaletteOpen(true)}
         whileHover={{ y: -1 }}
         whileTap={{ scale: 0.98 }}

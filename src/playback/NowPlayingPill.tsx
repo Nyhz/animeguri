@@ -60,6 +60,7 @@ function Playing() {
       exit={{ opacity: 0, y: -10, scale: 0.96 }}
       transition={{ type: "spring", stiffness: 400, damping: 30 }}
       style={style}
+      data-hint="now-playing"
       className="flex h-11 items-center gap-2.5 rounded-full border border-[var(--accent)]/50 bg-ink-raised/85 py-1 pr-1.5 pl-1 shadow-lg shadow-black/40 backdrop-blur-md"
     >
       <Tooltip label={`Detectado en ${now.app || "el reproductor"}: ${now.rawTitle}`} side="bottom">

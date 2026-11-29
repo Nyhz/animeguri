@@ -19,7 +19,10 @@ import { usePendingCount } from "@/library/offline-queue";
 import { signInWithAniList, useSession } from "@/library/session";
 import { libraryViewMode, type ViewMode } from "@/library/view-mode";
 import { playbackSettings } from "@/playback/client";
+import { Switch } from "@/ui/Switch";
 import { voiceLanguage } from "../media/voice-language";
+import { HINTS } from "../onboarding/Hints";
+import { onboarding, openWelcome, showHintsAgain, startTour } from "../onboarding/store";
 import { DiscordSettingsRows } from "./DiscordSettings";
 import { PlaybackDiagnostics } from "./PlaybackDiagnostics";
 import { VersionRows } from "./VersionSettings";
@@ -320,6 +323,10 @@ export function SettingsPage() {
           </Row>
         </Card>
 
+        <Card title="Primeros pasos">
+          <FirstStepsRows />
+        </Card>
+
         <Card title="Versión">
           <VersionRows />
         </Card>
@@ -333,6 +340,63 @@ export function SettingsPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+/** Repetir la bienvenida, el paseo o las pistas (SPEC §9). */
+function FirstStepsRows() {
+  const progress = onboarding.use();
+  const seen = HINTS.filter((h) => progress.hints.includes(h.id)).length;
+  return (
+    <>
+      <Row
+        label="Bienvenida"
+        description="Conectar la cuenta y configurar la reproducción, paso a paso."
+      >
+        <SmallButton onClick={openWelcome}>Ver otra vez</SmallButton>
+      </Row>
+      <Row
+        label="Paseo por la app"
+        description="Tres paradas: la búsqueda, tus listas y los ajustes."
+      >
+        <SmallButton onClick={startTour}>Repetir</SmallButton>
+      </Row>
+      <Row
+        label="Pistas"
+        description={`Consejos que salen una vez, la primera vez que llegas a algo. Has visto ${seen} de ${HINTS.length}.`}
+      >
+        <SmallButton
+          disabled={seen === 0}
+          onClick={() => {
+            showHintsAgain();
+            toast.success("Las pistas volverán a salir");
+          }}
+        >
+          Volver a mostrar
+        </SmallButton>
+      </Row>
+    </>
+  );
+}
+
+function SmallButton({
+  disabled,
+  onClick,
+  children,
+}: {
+  disabled?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="rounded-full border border-ink-line px-4 py-2 text-sm font-bold whitespace-nowrap hover:border-paper-muted disabled:opacity-40"
+    >
+      {children}
+    </button>
   );
 }
 
@@ -411,35 +475,5 @@ function Segmented<T extends string>({
         </button>
       ))}
     </div>
-  );
-}
-
-function Switch({
-  checked,
-  disabled,
-  onChange,
-}: {
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        "relative h-7 w-12 rounded-full transition-colors disabled:opacity-40",
-        checked ? "bg-sakura" : "bg-ink-line",
-      )}
-    >
-      <motion.span
-        className="absolute top-1 left-1 size-5 rounded-full bg-paper shadow"
-        animate={{ x: checked ? 20 : 0 }}
-        transition={{ type: "spring", stiffness: 600, damping: 30 }}
-      />
-    </button>
   );
 }

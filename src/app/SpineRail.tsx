@@ -71,7 +71,7 @@ export function SpineRail() {
 
       <Divider />
 
-      <div className="flex w-full flex-col gap-1 px-2">
+      <div data-tour="lists" className="flex w-full flex-col gap-1 px-2">
         {LIST_STATUSES.map((status) => (
           <Spine
             key={status}
@@ -112,6 +112,7 @@ export function SpineRail() {
           color="var(--color-paper)"
           glyph={<Settings />}
           compact
+          tour="settings"
         />
         <Tooltip
           label={open ? "Contraer el menú" : "Desplegar el menú"}
@@ -198,6 +199,8 @@ interface SpineProps {
   badge?: number | undefined;
   /** Fila más baja (Ajustes). */
   compact?: boolean;
+  /** Ancla del paseo guiado (`data-tour`). */
+  tour?: string;
 }
 
 function Spine({
@@ -212,6 +215,7 @@ function Spine({
   count,
   badge,
   compact,
+  tour,
 }: SpineProps) {
   const tooltip = [label, hint, count !== undefined ? String(count) : null]
     .filter(Boolean)
@@ -223,6 +227,7 @@ function Spine({
         params={params as never}
         aria-current={active ? "page" : undefined}
         aria-label={tooltip}
+        data-tour={tour}
         className="group relative block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--spine)]"
         style={{ "--spine": color } as CSSProperties}
       >

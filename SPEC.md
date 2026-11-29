@@ -138,3 +138,52 @@ Lenguaje del manga y de las colecciones físicas de anime.
   y el botón "atrás" del ratón funcionan siempre. La búsqueda va centrada en la barra superior.
 - **Lección aprendida:** la legibilidad manda sobre la metáfora. Nada de textos cortados ni de
   módulos grandes con poca información.
+
+## 9. Primer arranque: bienvenida, paseo y pistas
+
+Tres piezas, de más a menos intrusiva. Nada de librerías de tours (react-joyride, driver.js…):
+todo hecho a mano con el lenguaje de §8.
+
+- **Bienvenida** (solo al primer arranque, a pantalla completa sobre la app, 4 pasos):
+  1. **Portada:** se estampa el sello 巡, el nombre y una frase. "Empezar".
+  2. **Tu lista:** conectar con AniList. Al pulsar se abre el navegador y el paso espera con un
+     estado animado y "Cancelar". Si sale bien, aparece el avatar y el nombre, "Hemos traído N
+     animes de tu lista" y las portadas caen en una estantería. Si falla, se explica y se puede
+     reintentar. "Ahora no" sigue sin cuenta y explica que el catálogo funciona igual y que la
+     lista necesita cuenta. Con la Fase 4 este paso pasa a ser "¿Dónde llevas tu lista?" con
+     AniList y MyAnimeList; hasta entonces solo se muestra AniList, sin "próximamente".
+  3. **Ver y recordar:** qué detecta la app al reproducir (solo las fuentes que existen en esta
+     plataforma) y los interruptores de marcado automático y de Discord, los mismos de Ajustes.
+  4. **Listo:** se estampa 完 y se entra en Inicio. Ofrece "Enséñame lo básico" (paseo) o
+     "Ya me apaño".
+- **Paseo** (3 paradas sobre la app real). Un foco recortado sobre el elemento y un bocadillo
+  como los tooltips, con "1/3". Cada parada **avanza al hacer la acción** y también tiene
+  "Siguiente": nunca obliga a hacerla.
+  1. **Búsqueda:** "Pulsa ⌘K / Ctrl+K" o clic en la píldora. Con sesión, una segunda parte:
+     "⌘↵ / Ctrl+↵ lo añade a Plan to Watch".
+  2. **Raíl:** las cinco listas con su contador; avanza al abrir una.
+  3. **Ajustes:** dónde se cambia todo y se repite esta guía.
+- **Pistas en contexto:** un bocadillo la primera vez que se llega a algo que no se ve a simple
+  vista. Sale una vez y desaparece con "Entendido" o al hacer la acción.
+  - Ficha: un clic en un fotograma de la tira marca hasta ese episodio.
+  - Tarjetas: clic derecho para el menú.
+  - "Viendo ahora": la primera vez que se detecta algo.
+  - El tablero no lleva pista: su cabecera ya explica que se arrastra.
+  - Nunca más de una a la vez, ni encima de la paleta, de la bienvenida o del paseo.
+- **Reglas:**
+  - "Saltar" siempre visible y `Esc` en la bienvenida y en el paseo. Saltar la bienvenida no
+    lanza el paseo.
+  - Se respeta el ajuste de animaciones (§2.6). Iconos funcionales y kanji solo decorativos (§8).
+  - La bienvenida atrapa el foco del teclado y anuncia cada paso (`aria-live`).
+  - El foco del paseo se ancla con `data-tour="…"` (y las pistas con `data-hint="…"`) y se
+    vuelve a medir en cada fotograma: el objetivo se mueve al plegar el raíl (se contrae solo por
+    debajo de 1240 px), al hacer scroll o al cambiar la ventana.
+  - Sin peticiones extra (§4): las portadas de la estantería salen de la biblioteca recién
+    cargada y el fondo, de consultas que ya hace Inicio.
+- **Estado** (`animeguri:onboarding`, en este equipo como los ajustes): versión, estado de la
+  bienvenida y del paseo (`pending | done | skipped`) y las pistas ya vistas.
+  - Si al actualizar ya hay sesión, la bienvenida y el paseo cuentan como hechos; las pistas sí
+    salen.
+  - Subir la versión permite enseñar solo los pasos nuevos de una versión futura.
+- **Ajustes → "Primeros pasos":** "Ver la bienvenida otra vez", "Repetir el paseo" y "Volver a
+  mostrar las pistas". Con sesión, el paso "Tu lista" muestra "Conectado como …" y sigue.

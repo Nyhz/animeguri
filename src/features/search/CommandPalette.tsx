@@ -11,6 +11,7 @@ import { setStatus } from "@/library/actions";
 import { useStatusMap } from "@/library/hooks";
 import { StatusIcon } from "@/ui/StatusIcon";
 import { mediaDetailLine } from "../media/MediaPage";
+import { isWelcomeOpen } from "../onboarding/store";
 import { IS_MAC, setPaletteOpen, takeInitialTerm, usePaletteOpen } from "./palette-store";
 import { type RecentMedia, recentMedia } from "./recent";
 
@@ -20,6 +21,8 @@ export function usePaletteShortcut(): void {
     function onKeyDown(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
       const typing = target?.closest("input, textarea, [contenteditable=true]");
+      // Con la bienvenida delante, la paleta se abriría por debajo de ella.
+      if (isWelcomeOpen()) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setPaletteOpen(true);

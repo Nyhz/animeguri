@@ -51,3 +51,10 @@
 | 2026-11-28 | Sin atajos de lista (P/W/H/C/D, +/−, 1–9, N); quedan ⌘K, ⌘[/Alt+← y el botón atrás del ratón | Petición del usuario: añadían complejidad y la app no los necesita |
 | 2026-11-28 | Las acciones de lista esperan a que la lista haya cargado | Sin la lista, un "+1" creaba la entrada de cero y pisaba el progreso real |
 | 2026-11-28 | Cambios pendientes ligados a la cuenta que los hizo | No deben enviarse a otra cuenta que se conecte después |
+| 2026-11-29 | Bienvenida, paseo y pistas hechos a mano, sin librería de tours | Las librerías se ven genéricas (SPEC §8) y hay que controlar el foco en WebKit y con el raíl plegable |
+| 2026-11-29 | El paseo avanza al hacer la acción, pero siempre con "Siguiente" | Se aprende haciendo, sin que nadie se quede atascado |
+| 2026-11-29 | Quien ya tiene sesión al actualizar no ve la bienvenida (sí las pistas) | Ya conoce la app; las pistas enseñan lo que no se ve |
+| 2026-11-29 | Fase 6 (bienvenida) adelantada a la Fase 4 (MAL) | Pedido por el usuario; el paso "Tu lista" queda listo para añadir MAL |
+| 2026-11-29 | Sin pista en el tablero | Su cabecera ya explica que se arrastra |
+| 2026-11-29 | El foco del paseo y las pistas se miden en cada fotograma | El objetivo se mueve sin cambiar de tamaño (raíl, scroll) y `ResizeObserver` no lo ve |
+

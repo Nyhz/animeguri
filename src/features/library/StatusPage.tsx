@@ -237,13 +237,13 @@ function StatusView({ status }: { status: ListStatus }) {
               transition={{ duration: 0.18 }}
             >
               {view === "grid" ? (
-                <div className={MEDIA_GRID}>
+                <div data-hint="context" className={MEDIA_GRID}>
                   {entries.map((entry) => (
                     <LibraryCard key={entry.mediaId} entry={entry} format={format} now={now} />
                   ))}
                 </div>
               ) : (
-                <ul className="space-y-2.5">
+                <ul data-hint="context" className="space-y-2.5">
                   {entries.map((entry) => (
                     <LibraryRow key={entry.mediaId} entry={entry} format={format} now={now} />
                   ))}

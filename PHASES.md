@@ -89,3 +89,25 @@ y en anilist.co, y se pueden deshacer.
 Todo lo de Windows compila (`cargo clippy --target x86_64-pc-windows-msvc`) pero no se ha podido
 ejecutar en Windows: falta el informe de diagnóstico del usuario.
 
+## Fase 6 — Bienvenida, paseo y pistas (SPEC §9, adelantada a petición del usuario)
+
+- [x] Estado de primer arranque (`animeguri:onboarding`, versionado) y lógica pura de qué mostrar
+  según estado, sesión y versión (tests)
+- [x] Bienvenida a pantalla completa: portada, tu lista, ver y recordar, listo; "Saltar" y `Esc`
+- [x] Paso "Tu lista": espera con cancelar, error con reintento, "Ahora no" y llegada de la lista
+  (avatar, recuento, portadas cayendo en la estantería) sin peticiones extra
+- [x] Foco del paseo propio: recorte, bocadillo, anclas `data-tour`, medida en cada fotograma
+- [x] Paseo de 3 paradas que avanza al hacer la acción o con "Siguiente"
+- [x] Pistas en contexto: tira de episodios, clic derecho, "Viendo ahora"
+- [x] Ajustes → "Primeros pasos" (repetir bienvenida, paseo y pistas); usuarios con sesión al
+  actualizar no ven la bienvenida
+- [x] Animaciones reducidas, teclado y `aria-live`; forzar la bienvenida en `pnpm demo`
+
+**Hecho cuando:** con un perfil limpio se ve la bienvenida y se puede conectar AniList o saltar
+en cualquier paso; el paseo avanza haciendo las acciones; cada pista sale una sola vez; todo se
+repite desde Ajustes; quien ya tenía sesión no ve la bienvenida al actualizar. Probado en WebKit
+con ventana ancha y estrecha.
+
+Verificado en WebKit (`pnpm demo` y `pnpm dev`, 1440 y 1100 px) el 2026-11-29: los cuatro pasos,
+el paseo completo haciendo las acciones, Esc en la bienvenida y en la paleta, y la pista del clic
+derecho. Falta probar el login real desde la bienvenida en la app de escritorio.
