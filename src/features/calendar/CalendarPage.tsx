@@ -439,8 +439,11 @@ function FreshCard({ entry, now }: { entry: LibraryEntry; now: number }) {
           </Link>
         </Tooltip>
         <p className="text-xs text-paper-muted">
-          Vas por el {entry.progress}. Salió el {latest}
-          {lastAired && lastAired < now ? `, ${formatAgo(now - lastAired)}` : ""}.
+          <span className="font-bold text-paper tabular-nums">
+            {entry.progress}/{latest}
+          </span>{" "}
+          vistos
+          {lastAired && lastAired < now ? ` · el último, ${formatAgo(now - lastAired)}` : ""}
         </p>
       </div>
       <div className="flex shrink-0 gap-1.5">
