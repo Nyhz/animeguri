@@ -25,6 +25,7 @@ import { HINTS } from "../onboarding/Hints";
 import { onboarding, openWelcome, showHintsAgain, startTour } from "../onboarding/store";
 import { DiscordSettingsRows } from "./DiscordSettings";
 import { PlaybackDiagnostics } from "./PlaybackDiagnostics";
+import { StremioAddonRows } from "./StremioAddonSettings";
 import { VersionRows } from "./VersionSettings";
 
 const SCORE_FORMAT_LABEL: Record<ScoreFormat, string> = {
@@ -270,6 +271,7 @@ export function SettingsPage() {
               onChange={(autoMark) => playbackSettings.set({ ...playback, autoMark })}
             />
           </Row>
+          <StremioAddonRows />
           <PlaybackDiagnostics />
           <Row
             label="Contraseña de VLC"

@@ -21,9 +21,11 @@ export interface PlaybackSnapshot {
   windows: SourceReport;
   stremioServer: SourceReport;
   vlc: SourceReport;
+  /** Lo que Stremio le pide a nuestro addon local (experimento): el identificador del episodio. */
+  stremioAddon: SourceReport;
 }
 
-export type SourceKey = "mediaSessions" | "windows" | "stremioServer" | "vlc";
+export type SourceKey = "mediaSessions" | "windows" | "stremioServer" | "vlc" | "stremioAddon";
 
 export const SOURCE_LABEL: Record<SourceKey, { title: string; description: string }> = {
   mediaSessions: {
@@ -41,5 +43,10 @@ export const SOURCE_LABEL: Record<SourceKey, { title: string; description: strin
   vlc: {
     title: "Interfaz web de VLC",
     description: "Título y posición exactos, si activas la interfaz web de VLC con contraseña.",
+  },
+  stremioAddon: {
+    title: "Addon de Stremio (experimento)",
+    description:
+      "Lo que Stremio le pide a nuestro addon: el identificador exacto de la serie y el episodio.",
   },
 };

@@ -22,6 +22,8 @@ pub fn run() {
             oauth::oauth_wait_callback,
             oauth::oauth_cancel,
             playback_cmd::playback_snapshot,
+            playback_cmd::stremio_addon_set,
+            playback_cmd::stremio_addon_install,
             secrets::secret_get,
             secrets::secret_set,
             secrets::secret_delete,

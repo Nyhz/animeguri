@@ -39,6 +39,8 @@ es `PHASES.md` y el punto de retomada es `BACKLOG.md`.
 - `pnpm check` — typecheck + Biome + Vitest.
 - `pnpm test:rust` — tests de `src-tauri` y de los crates `playback` y `discord`.
 - `cd src-tauri/playback && cargo run --example snapshot -- --watch` — qué ve el lector de reproducción.
+- `cd src-tauri/playback && cargo run --example addon` — el addon local de Stremio sin abrir la app:
+  enseña lo que Stremio le pide.
 - `cargo clippy --manifest-path src-tauri/playback/Cargo.toml --target x86_64-pc-windows-msvc` —
   comprobar que lo de Windows compila (igual con `discord/`).
 - `pnpm codegen` — regenera los tipos de las operaciones GraphQL.

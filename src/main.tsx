@@ -14,6 +14,7 @@ import { loadPendingQueue } from "./library/offline-queue";
 import { restoreSession } from "./library/session";
 import { startPlaybackDetection } from "./playback/detector";
 import { startDiscordPresence } from "./playback/discord";
+import { startStremioAddon } from "./playback/stremio-addon";
 import { TooltipProvider } from "./ui/Tooltip";
 
 // La cola de cambios pendientes tiene que estar cargada antes de que llegue la lista.
@@ -22,6 +23,7 @@ trackHistory(router);
 startOfflineSync();
 startPlaybackDetection();
 startDiscordPresence();
+startStremioAddon();
 startUpdateChecks();
 
 const root = document.getElementById("root");

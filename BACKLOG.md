@@ -24,6 +24,23 @@ siguiente / final del vídeo), con sesiones simuladas en `watch.test.ts`; `detec
 lecturas y aplica lo que decide. Probado de punta a punta en WebKit con `pnpm demo` y
 `localStorage["animeguri:fake-playback"]`. Falta que el usuario lo confirme en Windows con Stremio.
 
+**Stremio (2026-12-01):** informes reales del usuario (Stremio 5.0.28 + Real-Debrid) en
+`src/playback` → conclusiones:
+- Los controles multimedia dan el título incrustado en el fichero, no uno de Stremio: "Proyecto
+  Apple" (Spy x Family S01E13), "Kusuriya no Hitorigoto 2nd Season - 01", "Demon Slayer: Kimetsu no
+  Yaiba S03E01 …", "Your.Name.2016.2160p.BluRay…". Con esos cuatro la app no acierta ninguno.
+- Sí son fiables: pausa (`playing: false`, posición congelada), posición cada segundo, la sesión
+  desaparece al salir al menú, y el salto automático al siguiente se ve como cambio de título.
+- Stremio fusionó (19–25 nov) publicar "Serie - Título (1x13)" (`force-media-title`); aún no está
+  en la 5.0.28. Usará la numeración de Stremio (Spy x Family T1 = 25 episodios), no la de AniList.
+- **Experimento en curso:** addon local (Ajustes → Reproducción → Addon de Stremio). Falta que el
+  usuario lo instale en Stremio y pegue el informe del diagnóstico con los mismos 4 títulos.
+- Decidido con el usuario: identidad por addon + progreso por controles multimedia; traducir el id
+  de Stremio a AniList con datos de AniList (sin ficheros de terceros; `anime-relations` solo como
+  examen); botón "Ver en Stremio" (`stremio:///detail/…`); sin wrapper propio. Pendiente también:
+  variantes de diseño de "ya cuenta" en Viendo ahora, preguntar si se salta de episodio, películas
+  como episodio 1, sinónimos de AniList y recordar asociaciones manuales.
+
 ## Siguiente paso
 
 0. Que el usuario pruebe la 0.1.7 en Windows: revisión completa, IndexedDB, Discord con la
