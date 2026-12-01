@@ -18,6 +18,8 @@ export type PlaybackSource = "smtc" | "vlc" | "window" | "stremio";
 export interface UnknownPlaying {
   title: string;
   episode: number | null;
+  /** Si se sabe qué anime es (lo dice el addon de Stremio), su id: lleva a su ficha. */
+  mediaId?: number;
   season?: number | null;
   positionMs?: number | null;
   durationMs?: number | null;

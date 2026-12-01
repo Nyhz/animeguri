@@ -248,6 +248,15 @@ export type StaffPageQueryVariables = Exact<{
 
 export type StaffPageQuery = { Staff: { description: string | null, primaryOccupations: Array<string | null> | null, gender: string | null, age: number | null, homeTown: string | null, yearsActive: Array<number | null> | null, favourites: number | null, id: number, languageV2: string | null, dateOfBirth: { year: number | null, month: number | null, day: number | null } | null, characterMedia: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ characterRole: CharacterRole | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null, characters: Array<{ id: number, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null> | null } | null> | null } | null, staffMedia: { pageInfo: { hasNextPage: boolean | null } | null, edges: Array<{ staffRole: string | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null } | null> | null } | null, name: { userPreferred: string | null, native: string | null } | null, image: { large: string | null } | null } | null };
 
+export type StremioCandidateFieldsFragment = { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, duration: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, startDate: { year: number | null, month: number | null, day: number | null } | null, endDate: { year: number | null, month: number | null, day: number | null } | null };
+
+export type StremioFranchiseQueryVariables = Exact<{
+  search: string;
+}>;
+
+
+export type StremioFranchiseQuery = { Page: { media: Array<{ synonyms: Array<string | null> | null, id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, duration: number | null, relations: { edges: Array<{ relationType: MediaRelation | null, node: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, duration: number | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, startDate: { year: number | null, month: number | null, day: number | null } | null, endDate: { year: number | null, month: number | null, day: number | null } | null } | null } | null> | null } | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, startDate: { year: number | null, month: number | null, day: number | null } | null, endDate: { year: number | null, month: number | null, day: number | null } | null } | null> | null } | null };
+
 export type LibraryEntryFieldsFragment = { id: number, mediaId: number, status: MediaListStatus | null, progress: number | null, score: number | null, notes: string | null, repeat: number | null, updatedAt: number | null, startedAt: { year: number | null, month: number | null, day: number | null } | null, completedAt: { year: number | null, month: number | null, day: number | null } | null, media: { id: number, idMal: number | null, type: MediaType | null, bannerImage: string | null, format: MediaFormat | null, status: MediaStatus | null, episodes: number | null, season: MediaSeason | null, seasonYear: number | null, averageScore: number | null, genres: Array<string | null> | null, title: { userPreferred: string | null, romaji: string | null, english: string | null, native: string | null } | null, coverImage: { extraLarge: string | null, large: string | null, color: string | null } | null, studios: { nodes: Array<{ name: string } | null> | null } | null, nextAiringEpisode: { episode: number, airingAt: number } | null } | null };
 
 export type ViewerQueryVariables = Exact<{ [key: string]: never; }>;
@@ -334,6 +343,43 @@ export const StaffRefFieldsFragmentDoc = new TypedDocumentString(`
   languageV2
 }
     `, {"fragmentName":"StaffRefFields"}) as unknown as TypedDocumentString<StaffRefFieldsFragment, unknown>;
+export const StremioCandidateFieldsFragmentDoc = new TypedDocumentString(`
+    fragment StremioCandidateFields on Media {
+  id
+  idMal
+  type
+  title {
+    userPreferred
+    romaji
+    english
+    native
+  }
+  coverImage {
+    extraLarge
+    large
+    color
+  }
+  bannerImage
+  format
+  status
+  episodes
+  season
+  seasonYear
+  averageScore
+  genres
+  duration
+  startDate {
+    year
+    month
+    day
+  }
+  endDate {
+    year
+    month
+    day
+  }
+}
+    `, {"fragmentName":"StremioCandidateFields"}) as unknown as TypedDocumentString<StremioCandidateFieldsFragment, unknown>;
 export const MediaSummaryFieldsFragmentDoc = new TypedDocumentString(`
     fragment MediaSummaryFields on Media {
   id
@@ -983,6 +1029,58 @@ fragment StaffRefFields on Staff {
   }
   languageV2
 }`) as unknown as TypedDocumentString<StaffPageQuery, StaffPageQueryVariables>;
+export const StremioFranchiseDocument = new TypedDocumentString(`
+    query StremioFranchise($search: String!) {
+  Page(page: 1, perPage: 10) {
+    media(type: ANIME, search: $search, sort: [SEARCH_MATCH, POPULARITY_DESC]) {
+      ...StremioCandidateFields
+      synonyms
+      relations {
+        edges {
+          relationType(version: 2)
+          node {
+            ...StremioCandidateFields
+          }
+        }
+      }
+    }
+  }
+}
+    fragment StremioCandidateFields on Media {
+  id
+  idMal
+  type
+  title {
+    userPreferred
+    romaji
+    english
+    native
+  }
+  coverImage {
+    extraLarge
+    large
+    color
+  }
+  bannerImage
+  format
+  status
+  episodes
+  season
+  seasonYear
+  averageScore
+  genres
+  duration
+  startDate {
+    year
+    month
+    day
+  }
+  endDate {
+    year
+    month
+    day
+  }
+}`) as unknown as TypedDocumentString<StremioFranchiseQuery, StremioFranchiseQueryVariables>;
 export const ViewerDocument = new TypedDocumentString(`
     query Viewer {
   Viewer {

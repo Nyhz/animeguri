@@ -12,7 +12,8 @@
       "!src/graphql/*.graphql",
       "!src-tauri",
       "!dist",
-      "!**/*.md"
+      "!**/*.md",
+      "!src/playback/stremio/fixtures.json"
     ]
   },
   "formatter": {

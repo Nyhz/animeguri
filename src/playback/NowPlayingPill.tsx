@@ -6,7 +6,7 @@ import { setPaletteOpen } from "@/features/search/palette-store";
 import { readableAccent } from "@/lib/color";
 import { useEntry } from "@/library/hooks";
 import { Tooltip } from "@/ui/Tooltip";
-import { markNowPlaying, useNowPlaying } from "./detector";
+import { markNowPlaying, type UnknownPlaying, useNowPlaying } from "./detector";
 
 /**
  * "Viendo ahora" en la barra superior: el anime y episodio que se está reproduciendo, con su
@@ -25,24 +25,50 @@ export function NowPlayingPill() {
         {now ? (
           <Playing key={`now-${now.entry.mediaId}-${now.episode}`} />
         ) : unknown ? (
-          <motion.button
-            key={`unknown-${unknown.title}`}
-            type="button"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            onClick={() => setPaletteOpen(true, unknown.title)}
-            className="flex h-10 max-w-full min-w-0 items-center gap-2 rounded-full border border-ink-line bg-ink-raised/80 px-4 text-sm backdrop-blur-md hover:border-paper-muted"
-          >
-            <Search className="size-4 shrink-0 text-paper-muted" aria-hidden />
-            <span className="max-w-56 min-w-12 truncate">
-              Viendo <span className="font-bold">{unknown.title}</span>
-            </span>
-            <span className="min-w-0 truncate text-paper-muted">no está en tu lista</span>
-          </motion.button>
+          <Unknown key={`unknown-${unknown.mediaId ?? unknown.title}`} unknown={unknown} />
         ) : null}
       </AnimatePresence>
     </div>
+  );
+}
+
+const UNKNOWN_CLASS =
+  "flex h-10 max-w-full min-w-0 items-center gap-2 rounded-full border border-ink-line bg-ink-raised/80 px-4 text-sm backdrop-blur-md hover:border-paper-muted";
+
+/** Algo que suena y no está en tu lista: lleva a su ficha si se sabe cuál es, o a buscarlo. */
+function Unknown({ unknown }: { unknown: UnknownPlaying }) {
+  const motionProps = {
+    initial: { opacity: 0, y: -8 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -8 },
+  };
+  const content = (
+    <>
+      <Search className="size-4 shrink-0 text-paper-muted" aria-hidden />
+      <span className="max-w-56 min-w-12 truncate">
+        Viendo <span className="font-bold">{unknown.title}</span>
+      </span>
+      <span className="min-w-0 truncate text-paper-muted">no está en tu lista</span>
+    </>
+  );
+  if (unknown.mediaId !== undefined) {
+    return (
+      <motion.div {...motionProps} className="flex min-w-0">
+        <Link to="/anime/$id" params={{ id: unknown.mediaId }} className={UNKNOWN_CLASS}>
+          {content}
+        </Link>
+      </motion.div>
+    );
+  }
+  return (
+    <motion.button
+      type="button"
+      {...motionProps}
+      onClick={() => setPaletteOpen(true, unknown.title)}
+      className={UNKNOWN_CLASS}
+    >
+      {content}
+    </motion.button>
   );
 }
 

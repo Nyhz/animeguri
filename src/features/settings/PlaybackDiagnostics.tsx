@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { isDesktop } from "@/platform/desktop";
 import { readPlayback } from "@/playback/client";
 import { detect } from "@/playback/detect";
-import { libraryEntries } from "@/playback/detector";
+import { getStremioTrace, libraryEntries, useNowPlaying } from "@/playback/detector";
 import { discordSettings, useDiscordStatus } from "@/playback/discord";
 import {
   type PlaybackSignal,
@@ -225,9 +225,13 @@ const SOURCE_NAME = {
 function Recognized({ snapshot }: { snapshot: PlaybackSnapshot | null }) {
   const discord = useDiscordStatus();
   const discordOn = discordSettings.use().enabled;
+  // Lo que de verdad está siguiendo la app (tarda un par de lecturas en confirmarlo).
+  const { now, unknown } = useNowPlaying();
   if (!snapshot) return null;
   const entries = libraryEntries();
-  const { best, unknown } = detect(snapshot, entries);
+  // Y lo que diría solo con el título del vídeo, para comparar.
+  const byTitle = detect(snapshot, entries).best;
+  const stremio = getStremioTrace();
 
   const discordText = !discordOn
     ? "Desactivado: actívalo en Ajustes → Discord."
@@ -239,16 +243,27 @@ function Recognized({ snapshot }: { snapshot: PlaybackSnapshot | null }) {
           ? "Conectado, sin nada que mostrar."
           : "Esperando…";
 
+  const stremioText = !stremio
+    ? null
+    : stremio.lookup.status === "found"
+      ? `${stremio.lookup.media.title.display}, episodio ${stremio.lookup.episode}.`
+      : stremio.lookup.status === "pending"
+        ? "preguntando a los catálogos…"
+        : stremio.lookup.status === "wait"
+          ? "ha cambiado el vídeo; esperando a que Stremio diga cuál es."
+          : stremio.lookup.status === "not-anime"
+            ? "no es anime."
+            : `no se ha podido traducir a AniList (${stremio.lookup.reason}); se usa el título.`;
+
   return (
     <section className="rounded-2xl border-2 border-sakura/40 bg-ink-deep/60 p-4">
       <h4 className="font-bold">Qué ha reconocido</h4>
       <p className="mt-1 text-sm select-text">
-        {best ? (
+        {now ? (
           <>
-            <span className="font-bold text-sakura">{best.match.entry.media.title.display}</span>
-            {best.match.episode !== null && <>, episodio {best.match.episode}</>}. Lo ha sacado de{" "}
-            {SOURCE_NAME[best.candidate.source]} («{best.candidate.text}»), con un parecido del{" "}
-            {Math.round(best.match.score * 100)} %.
+            <span className="font-bold text-sakura">{now.entry.media.title.display}</span>
+            {now.episode !== null && <>, episodio {now.episode}</>}. Lo sigue por{" "}
+            {SOURCE_NAME[now.source]} («{now.rawTitle}»).
           </>
         ) : unknown ? (
           <>
@@ -259,6 +274,23 @@ function Recognized({ snapshot }: { snapshot: PlaybackSnapshot | null }) {
           </>
         ) : (
           <span className="text-paper-muted">Nada que parezca un episodio de anime.</span>
+        )}
+      </p>
+      {stremio && (
+        <p className="mt-2 text-xs text-paper-muted select-text">
+          Stremio dice <span className="text-paper/80">{stremio.video.id}</span>: {stremioText}
+        </p>
+      )}
+      <p className="mt-2 text-xs text-paper-muted select-text">
+        Solo por el título:{" "}
+        {byTitle ? (
+          <>
+            {byTitle.match.entry.media.title.display}
+            {byTitle.match.episode !== null && <>, episodio {byTitle.match.episode}</>} (parecido
+            del {Math.round(byTitle.match.score * 100)} %).
+          </>
+        ) : (
+          "nada."
         )}
       </p>
       <p className="mt-2 text-xs text-paper-muted">Discord: {discordText}</p>

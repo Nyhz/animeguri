@@ -21,8 +21,21 @@ export interface PlaybackSnapshot {
   windows: SourceReport;
   stremioServer: SourceReport;
   vlc: SourceReport;
-  /** Lo que Stremio le pide a nuestro addon local (experimento): el identificador del episodio. */
+  /** Lo que Stremio le pide a nuestro addon local, para el diagnóstico. */
   stremioAddon: SourceReport;
+  /** Lo último que Stremio ha puesto a reproducir, según el addon (`null` si está apagado). */
+  stremioVideo: StremioVideo | null;
+}
+
+/** Un vídeo de Stremio tal como lo identifica Stremio (ver `src-tauri/playback/src/addon.rs`). */
+export interface StremioVideo {
+  /** `series` o `movie`. */
+  mediaType: string;
+  /** `tt13706018:1:13` (serie:temporada:episodio) o `tt5311514` (película). */
+  id: string;
+  filename: string | null;
+  /** Cuándo lo pidió Stremio (ms epoch): más o menos cuando empezó el vídeo. */
+  at: number;
 }
 
 export type SourceKey = "mediaSessions" | "windows" | "stremioServer" | "vlc" | "stremioAddon";
@@ -45,7 +58,7 @@ export const SOURCE_LABEL: Record<SourceKey, { title: string; description: strin
     description: "Título y posición exactos, si activas la interfaz web de VLC con contraseña.",
   },
   stremioAddon: {
-    title: "Addon de Stremio (experimento)",
+    title: "Addon de Stremio",
     description:
       "Lo que Stremio le pide a nuestro addon: el identificador exacto de la serie y el episodio.",
   },

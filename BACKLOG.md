@@ -33,13 +33,21 @@ lecturas y aplica lo que decide. Probado de punta a punta en WebKit con `pnpm de
   desaparece al salir al menú, y el salto automático al siguiente se ve como cambio de título.
 - Stremio fusionó (19–25 nov) publicar "Serie - Título (1x13)" (`force-media-title`); aún no está
   en la 5.0.28. Usará la numeración de Stremio (Spy x Family T1 = 25 episodios), no la de AniList.
-- **Experimento en curso:** addon local (Ajustes → Reproducción → Addon de Stremio). Falta que el
-  usuario lo instale en Stremio y pegue el informe del diagnóstico con los mismos 4 títulos.
-- Decidido con el usuario: identidad por addon + progreso por controles multimedia; traducir el id
-  de Stremio a AniList con datos de AniList (sin ficheros de terceros; `anime-relations` solo como
-  examen); botón "Ver en Stremio" (`stremio:///detail/…`); sin wrapper propio. Pendiente también:
-  variantes de diseño de "ya cuenta" en Viendo ahora, preguntar si se salta de episodio, películas
-  como episodio 1, sinónimos de AniList y recordar asociaciones manuales.
+- **Addon local** (Ajustes → Reproducción → Addon de Stremio): confirmado en el equipo del usuario.
+  Llega `tt13706018:1:13` al empezar cada vídeo (dos veces), también en el salto automático y desde
+  "Continue watching"; siempre ids de IMDb, también en los de título en japonés.
+- **Hecho (sin publicar):** identidad por addon + progreso por controles multimedia
+  (`src/playback/stremio/`: `resolve.ts` traduce por fechas de emisión, `lookup.ts` pide Cinemeta y
+  AniList una vez por serie, `session.ts` ata el vídeo del addon a lo que suena). Probado con 30
+  casos reales en `resolve.test.ts` y de punta a punta en WebKit. Falta que el usuario lo pruebe en
+  Windows.
+- Para regenerar `src/playback/stremio/fixtures.json`: pedir `v3-cinemeta.strem.io/meta/{series|movie}/{tt}.json`
+  y la búsqueda `StremioFranchise` de AniList para cada id, y recortar a lo que usa `resolve.ts`.
+- **Pendiente:** botón "Ver en Stremio" (`stremio:///detail/…`, necesita la traducción inversa);
+  variantes de diseño de "ya cuenta" en Viendo ahora; sinónimos de AniList y recordar asociaciones
+  manuales para el respaldo por título; analizador propio de nombres de fichero (hoy 50 % frente al
+  91 % de Anitomy en sus 251 casos) y ficheros abiertos, para reproductores locales. Especiales de
+  Stremio (temporada 0) no se traducen.
 
 ## Siguiente paso
 

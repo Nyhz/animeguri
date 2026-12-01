@@ -4,10 +4,10 @@ import { createLocalStore } from "@/lib/local-store";
 import { isDesktop } from "@/platform/desktop";
 
 /*
- * Addon local de Stremio (experimento, ver `src-tauri/playback/src/addon.rs`). Stremio publica en
- * los controles multimedia el título que trae cada fichero, que a veces ni nombra la serie; pero a
- * sus addons les pide los subtítulos con el identificador exacto del episodio. Aquí solo se
- * enciende y se apaga: lo que recibe se ve en el diagnóstico de reproducción.
+ * Addon local de Stremio (ver `src-tauri/playback/src/addon.rs`). Stremio publica en los controles
+ * multimedia el título que trae cada fichero, que a veces ni nombra la serie; pero a sus addons
+ * les pide los subtítulos con el identificador exacto del episodio. Aquí solo se enciende y se
+ * apaga: lo que recibe llega con cada lectura (`stremioVideo`) y lo usa el detector.
  */
 
 /** Dirección que se instala en Stremio (el puerto es fijo, ver `addon.rs`). */

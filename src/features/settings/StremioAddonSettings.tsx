@@ -10,7 +10,7 @@ import {
 } from "@/playback/stremio-addon";
 import { Switch } from "@/ui/Switch";
 
-/** Addon local de Stremio (experimento): encenderlo, instalarlo en Stremio y ver su estado. */
+/** Addon local de Stremio: encenderlo, instalarlo en Stremio y ver su estado. */
 export function StremioAddonRows() {
   const { enabled } = stremioAddonSettings.use();
   const status = useStremioAddonStatus();
@@ -23,7 +23,7 @@ export function StremioAddonRows() {
       (status.kind === "error"
         ? status.message
         : status.kind === "listening"
-          ? "Encendido. Instálalo en Stremio, reproduce algo y mira el diagnóstico."
+          ? "Encendido. Si aún no lo has hecho, instálalo en Stremio."
           : "Apagado."));
 
   return (
@@ -38,8 +38,8 @@ export function StremioAddonRows() {
           </p>
           <p className="mt-0.5 text-sm text-paper-muted">
             Stremio le dice a Animeguri qué serie y qué episodio reproduces, en vez de adivinarlo
-            por el título del vídeo. No añade fuentes ni subtítulos, y solo funciona con Animeguri
-            abierta en este ordenador.
+            por el título del vídeo, que a veces ni nombra la serie. No añade fuentes ni subtítulos,
+            y solo funciona con Animeguri abierta en este ordenador.
           </p>
           <p
             className={cn(

@@ -1,7 +1,12 @@
-//! Addon local de Stremio (experimento). Stremio no avisa de lo que reproduce, pero al empezar un
-//! vídeo pide subtítulos a todos los addons que los ofrecen, y en esa petición va el identificador
-//! exacto (`tt13706018:1:13`: serie, temporada, episodio). Este addon no ofrece nada: contesta
-//! listas vacías y apunta lo que Stremio le pide, para verlo en el diagnóstico.
+//! Addon local de Stremio. Stremio no avisa de lo que reproduce, y el título que publica en los
+//! controles multimedia es el que trae cada fichero (a veces ni nombra la serie). Pero al empezar
+//! un vídeo pide subtítulos a todos los addons que los ofrecen, y en esa petición va el
+//! identificador exacto (`tt13706018:1:13`: serie, temporada, episodio). Este addon no ofrece
+//! nada: contesta listas vacías y recuerda lo último que Stremio ha puesto a reproducir.
+//!
+//! Comprobado con Stremio 5.0.28 en Windows (2026-12-01): la petición llega 1–2 s después de
+//! empezar el vídeo (dos veces: la segunda añade `videoHash`), también en el salto automático al
+//! siguiente y al abrir desde "Continue watching". Los identificadores son siempre de IMDb.
 //!
 //! Escucha solo en `127.0.0.1` y solo mientras está activado. Se instala en Stremio pegando
 //! `http://127.0.0.1:47616/manifest.json` en su buscador de addons (o con `install_url`).
@@ -119,6 +124,56 @@ pub fn stop() {
     }
 }
 
+/// Lo último que Stremio ha puesto a reproducir, según lo que le ha pedido al addon.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Video {
+    /// `series` o `movie`.
+    pub media_type: String,
+    /// `tt13706018:1:13` (serie:temporada:episodio) o `tt5311514` (película).
+    pub id: String,
+    /// Nombre del fichero, si Stremio lo dice.
+    pub filename: Option<String>,
+    /// Cuándo lo pidió por primera vez (ms desde epoch): más o menos cuando empezó el vídeo.
+    pub at: u64,
+}
+
+/// Valor de una clave del extra (`filename=…&videoSize=…`).
+fn extra_value(extra: &str, key: &str) -> Option<String> {
+    extra
+        .split('&')
+        .find_map(|pair| pair.strip_prefix(key).and_then(|rest| rest.strip_prefix('=')))
+        .map(str::to_string)
+        .filter(|v| !v.is_empty())
+}
+
+fn last_video(log: &VecDeque<Request>) -> Option<Video> {
+    let last = log.iter().rev().find(|r| r.resource == "subtitles")?;
+    let (media_type, id) = (last.media_type.clone()?, last.id.clone()?);
+    // Stremio pide dos veces por vídeo: cuenta la primera de la racha.
+    let first = log
+        .iter()
+        .rev()
+        .filter(|r| r.resource == "subtitles")
+        .take_while(|r| r.id.as_deref() == Some(id.as_str()) && last.at.saturating_sub(r.at) < 60_000)
+        .last()
+        .unwrap_or(last);
+    let filename = log
+        .iter()
+        .rev()
+        .filter(|r| r.resource == "subtitles" && r.id.as_deref() == Some(id.as_str()))
+        .find_map(|r| r.extra.as_deref().and_then(|e| extra_value(e, "filename")));
+    Some(Video { media_type, id, filename, at: first.at })
+}
+
+/// Lo último que Stremio ha puesto a reproducir, o `None` si el addon está apagado o no ha
+/// recibido nada.
+pub fn video() -> Option<Video> {
+    let state = state();
+    state.running.as_ref()?;
+    last_video(&state.log)
+}
+
 /// Lo que ha visto el addon, para el diagnóstico.
 pub fn report() -> SourceReport {
     let state = state();
@@ -177,11 +232,13 @@ fn to_signal(request: &Request, now: u64) -> Signal {
 fn manifest() -> String {
     json!({
         "id": "app.animeguri.stremio",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "name": "Animeguri",
         "description": "Le dice a Animeguri qué episodio estás viendo, para llevar tu lista de AniList. No añade fuentes ni subtítulos. Solo funciona con Animeguri abierta en este ordenador.",
         // Sin `idPrefixes`: interesan todos los identificadores (IMDb, Kitsu…).
-        "resources": ["subtitles", "stream"],
+        // Solo `subtitles`: es lo que Stremio pide al reproducir. (`stream` solo llega al abrir la
+        // lista de fuentes, no al reproducir.)
+        "resources": ["subtitles"],
         "types": ["series", "movie", "anime", "other"],
         "catalogs": [],
         "behaviorHints": { "configurable": false, "configurationRequired": false }
@@ -358,7 +415,7 @@ mod tests {
     #[test]
     fn el_manifiesto_pide_subtitulos_para_cualquier_identificador() {
         let manifest: serde_json::Value = serde_json::from_str(&manifest()).unwrap();
-        assert_eq!(manifest["resources"], json!(["subtitles", "stream"]));
+        assert_eq!(manifest["resources"], json!(["subtitles"]));
         assert!(manifest.get("idPrefixes").is_none());
         assert_eq!(body_for(&parse("/manifest.json", 1, None, None)), Some(super::manifest()));
     }
@@ -368,6 +425,30 @@ mod tests {
         let link = install_url();
         let encoded = link.strip_prefix("stremio:///addons?addon=").unwrap();
         assert_eq!(percent_decode(encoded), manifest_url());
+    }
+
+    #[test]
+    fn el_ultimo_video_es_la_primera_peticion_de_la_racha() {
+        let sub = |id: &str, at: u64, extra: &str| {
+            let mut r = parse(&format!("/subtitles/series/{id}/{extra}.json"), at, None, None);
+            r.at = at;
+            r
+        };
+        let mut log = VecDeque::new();
+        assert_eq!(last_video(&log), None);
+        log.push_back(sub("tt1:1:13", 1_000, "filename=a.mkv&videoSize=1"));
+        log.push_back(sub("tt1:1:13", 6_000, "filename=a.mkv&videoSize=1&videoHash=x"));
+        log.push_back(parse("/stream/series/tt9:1:1.json", 7_000, None, None));
+        let video = last_video(&log).unwrap();
+        assert_eq!((video.id.as_str(), video.at), ("tt1:1:13", 1_000));
+        assert_eq!(video.filename.as_deref(), Some("a.mkv"));
+        // El mismo episodio otra vez, mucho después, es otra reproducción.
+        log.push_back(sub("tt1:1:13", 900_000, "filename=a.mkv"));
+        assert_eq!(last_video(&log).unwrap().at, 900_000);
+        // Y el siguiente episodio sustituye al anterior.
+        log.push_back(sub("tt1:1:14", 950_000, "videoSize=2"));
+        let video = last_video(&log).unwrap();
+        assert_eq!((video.id.as_str(), video.at, video.filename), ("tt1:1:14", 950_000, None));
     }
 
     #[test]

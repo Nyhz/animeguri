@@ -5,8 +5,8 @@
 //! - `windows`: títulos de ventana de reproductores conocidos (Stremio, VLC, mpv, MPC…).
 //! - `stremio_server`: el servidor local de Stremio (`127.0.0.1:11470/stats.json`), útil con torrents.
 //! - `vlc`: la interfaz web de VLC (`/requests/status.json`), si el usuario le ha puesto contraseña.
-//! - `stremio_addon`: lo que Stremio le pide a nuestro addon local (experimento): el identificador
-//!   exacto del episodio, no su título.
+//! - `stremio_addon`: lo que Stremio le pide a nuestro addon local: el identificador exacto del
+//!   episodio (`stremio_video`), no su título.
 //!
 //! Cada fuente informa de si está disponible en esta plataforma y de lo que ha visto, para el
 //! panel de diagnóstico y para la detección de "viendo ahora".
@@ -68,6 +68,8 @@ pub struct Snapshot {
     pub stremio_server: SourceReport,
     pub vlc: SourceReport,
     pub stremio_addon: SourceReport,
+    /// Lo último que Stremio ha puesto a reproducir, según el addon (`None` si está apagado).
+    pub stremio_video: Option<addon::Video>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -87,6 +89,7 @@ pub fn snapshot(options: &Options) -> Snapshot {
         stremio_server: stremio::stats(),
         vlc: vlc::status(options.vlc_password.as_deref(), options.vlc_port.unwrap_or(8080)),
         stremio_addon: addon::report(),
+        stremio_video: addon::video(),
     }
 }
 

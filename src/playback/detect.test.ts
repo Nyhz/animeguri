@@ -11,6 +11,7 @@ const snapshot = (patch: Partial<PlaybackSnapshot>): PlaybackSnapshot => ({
   stremioServer: empty,
   vlc: empty,
   stremioAddon: empty,
+  stremioVideo: null,
   ...patch,
 });
 const signal = (title: string, extra: Partial<SourceReport["items"][number]> = {}) => ({
