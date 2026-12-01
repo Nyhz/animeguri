@@ -2,66 +2,60 @@ import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { queryClient } from "@/app/query-client";
 import type { LibraryEntry } from "@/domain/library";
+import { createLocalStore } from "@/lib/local-store";
 import { changeProgress } from "@/library/actions";
 import { getSession, libraryKey } from "@/library/session";
 import { canReadPlayback, playbackSettings, readPlayback } from "./client";
-import { detect, isFinished, type PlaybackSource, watchedEnough } from "./detect";
+import { detect, type PlaybackSource, type UnknownPlaying } from "./detect";
 import type { PlaybackSnapshot } from "./types";
+import {
+  createTracker,
+  type Effect,
+  EMPTY_LOG,
+  type EndReason,
+  isWatchLog,
+  POLL_MS,
+  type Session,
+  settleByHand,
+  shown,
+  step,
+  stop,
+  toLog,
+  type WatchLog,
+} from "./watch";
 
 /*
  * "Viendo ahora": cada pocos segundos lee lo que se reproduce, lo empareja con tu lista y, si lo
- * reconoce, lo muestra. Al terminar un episodio (posición ≥ 85 %, o al pasar al siguiente) lo
- * marca como visto si está activado "Marcar al terminar". "Terminar" es llegar al 85 % o a los
- * últimos 4 minutos (ending y avance), o empezar el siguiente episodio aunque se haya salido al
- * menú entre medias.
+ * reconoce, lo muestra. Cuándo un episodio cuenta como visto lo decide el motor de `watch.ts`
+ * (nunca mientras se está viendo); aquí solo se le dan las lecturas y se aplica lo que decide,
+ * si está activado "Marcar al terminar".
  */
 
-export type { PlaybackSource };
+export type { PlaybackSource, UnknownPlaying };
 
-export interface NowPlaying {
-  entry: LibraryEntry;
-  episode: number | null;
-  source: PlaybackSource;
-  app: string;
-  rawTitle: string;
-  positionMs: number | null;
-  durationMs: number | null;
-  playing: boolean | null;
-  /** Desde cuándo se está viendo este episodio (ms epoch). Para Discord. */
-  since: number;
-  /**
-   * Tiempo reproduciéndose de verdad: solo cuenta mientras no está en pausa y como mucho dos
-   * lecturas por intervalo (si el Mac duerme, el hueco no suma). Es lo que decide "visto" cuando
-   * la fuente no da posición.
-   */
-  watchedMs: number;
-  /** Cuándo se leyó por última vez (ms epoch). */
-  seenAt: number;
-}
-
-import type { UnknownPlaying } from "./detect";
-
-export type { UnknownPlaying };
+/** Lo que se está viendo (la sesión del motor). */
+export type NowPlaying = Session;
 
 interface State {
   now: NowPlaying | null;
   unknown: UnknownPlaying | null;
 }
 
-const POLL_MS = 5000;
-/** Sin posición, se da un episodio por visto si se ha reproducido al menos este tiempo. */
-const MIN_WATCH_MS = 15 * 60_000;
-/** Cuánto se recuerda el último episodio de cada anime para marcarlo al poner el siguiente. */
-const RECENT_MS = 60 * 60_000;
+/** Lo acumulado de cada episodio a medias: sobrevive a cerrar la app. */
+const watchLog = createLocalStore<WatchLog>("animeguri:watch-log", EMPTY_LOG, isWatchLog);
+let tracker = createTracker(watchLog.get());
+let savedLog = JSON.stringify(watchLog.get());
 
-/** Último episodio visto de cada anime, aunque ya no se esté reproduciendo. */
-const recent = new Map<number, { now: NowPlaying; at: number }>();
+function persist() {
+  const log = toLog(tracker);
+  const json = JSON.stringify(log);
+  if (json === savedLog) return;
+  savedLog = json;
+  watchLog.set(log);
+}
 
 let state: State = { now: null, unknown: null };
 const listeners = new Set<() => void>();
-let pending: { key: string; hits: number } | null = null;
-let misses = 0;
-const marked = new Set<string>();
 
 const stateListeners = new Set<
   (state: { now: NowPlaying | null; unknown: UnknownPlaying | null }) => void
@@ -103,31 +97,55 @@ export function libraryEntries(): LibraryEntry[] {
   return queryClient.getQueryData<LibraryEntry[]>(libraryKey(session.viewer.id)) ?? [];
 }
 
-/** Marca el episodio como visto si toca (una vez por anime y episodio). */
-function maybeMark(now: NowPlaying, reason: "progress" | "next" | "ended") {
-  if (!playbackSettings.get().autoMark || now.episode === null) return;
-  const key = `${now.entry.mediaId}:${now.episode}`;
-  if (marked.has(key)) return;
-  const current = libraryEntries().find((e) => e.mediaId === now.entry.mediaId) ?? now.entry;
-  if (current.progress >= now.episode) {
-    marked.add(key);
+const REASON: Record<EndReason, string> = {
+  closed: "Lo has terminado de ver.",
+  next: "Has pasado al siguiente.",
+  ended: "Ha llegado al final.",
+  "last-time": "Lo terminaste la última vez.",
+};
+
+/** Marca un episodio a mano (botón "Visto", o al responder que sí a la pregunta). */
+function markEpisode(mediaId: number, episode: number, fallback: LibraryEntry | null) {
+  tracker = settleByHand(tracker, mediaId, episode);
+  persist();
+  const current = libraryEntries().find((e) => e.mediaId === mediaId) ?? fallback;
+  if (current && current.progress < episode)
+    changeProgress(current.media, episode - current.progress, current);
+}
+
+/** Aplica lo que decide el motor: marcar el episodio, o preguntar si no está claro. */
+function apply(effect: Effect) {
+  if (!playbackSettings.get().autoMark) return;
+  const { mediaId, episode } = effect;
+  const current = libraryEntries().find((e) => e.mediaId === mediaId) ?? effect.entry;
+  if (!current || current.progress >= episode) return;
+  const { media } = current;
+
+  if (effect.kind === "ask") {
+    toast(`¿Has visto el episodio ${episode} de ${media.title.display}?`, {
+      id: `ask-${mediaId}`,
+      description: "Llegó casi al final, pero la app apenas lo vio reproducirse.",
+      duration: Number.POSITIVE_INFINITY,
+      closeButton: true,
+      action: { label: "Sí, marcar", onClick: () => markEpisode(mediaId, episode, current) },
+    });
     return;
   }
-  marked.add(key);
-  changeProgress(current.media, now.episode - current.progress, current);
-  if (reason !== "progress") {
-    toast.message(
-      `Episodio ${now.episode} de ${now.entry.media.title.display} marcado como visto`,
-      {
-        id: `progress-${now.entry.mediaId}`,
-        description: reason === "next" ? "Has pasado al siguiente." : "Lo has terminado de ver.",
-      },
-    );
-  }
+  changeProgress(media, episode - current.progress, current);
+  // Terminar la serie tiene su propio panel (con deshacer): no lleva aviso.
+  const completes =
+    media.episodes !== null && episode >= media.episodes && current.status !== "completed";
+  if (completes) return;
+  toast.message(`Episodio ${episode} de ${media.title.display} marcado como visto`, {
+    id: `progress-${mediaId}`,
+    description: REASON[effect.reason],
+  });
 }
 
 async function tick() {
   if (!playbackSettings.get().detect) {
+    tracker = stop(tracker);
+    persist();
     if (state.now || state.unknown) setState({ now: null, unknown: null });
     return;
   }
@@ -139,71 +157,37 @@ async function tick() {
   }
   if (!snapshot) return;
 
-  const { best, unknown } = detect(snapshot, libraryEntries());
-  const previous = state.now;
+  const entries = libraryEntries();
+  const { best, unknown } = detect(snapshot, entries);
+  // Si los controles multimedia fallan, no ver nada no significa que se haya cerrado.
+  const smtc = snapshot.mediaSessions;
+  const readable = !(tracker.session?.source === "smtc" && smtc.available && smtc.note !== null);
+  const result = step(tracker, {
+    observed: best
+      ? {
+          entry: best.match.entry,
+          episode: best.match.episode,
+          source: best.candidate.source,
+          app: best.candidate.signal.app,
+          rawTitle: best.candidate.text,
+          positionMs: best.candidate.signal.positionMs,
+          durationMs: best.candidate.signal.durationMs,
+          playing: best.candidate.signal.playing,
+        }
+      : null,
+    at: Date.now(),
+    ready: entries.length > 0,
+    readable,
+  });
+  tracker = result.tracker;
+  persist();
+  for (const effect of result.effects) apply(effect);
 
-  if (!best) {
-    // Dos lecturas seguidas sin nada: se da por terminado.
-    misses++;
-    if (previous && misses >= 2) {
-      const watched = previous.watchedMs;
-      const known = previous.positionMs !== null && previous.durationMs !== null;
-      if (
-        (known && isFinished(previous.positionMs, previous.durationMs)) ||
-        (!known && watched >= MIN_WATCH_MS)
-      )
-        maybeMark(previous, "ended");
-      setState({ now: null, unknown });
-    } else if (!previous) {
-      setState({ now: null, unknown });
-    }
-    return;
-  }
-  misses = 0;
-
-  const { match, candidate } = best;
-  const key = `${match.entry.mediaId}:${match.episode ?? "?"}`;
-  // Para no parpadear, hace falta verlo dos veces seguidas antes de mostrarlo.
-  if (!previous || `${previous.entry.mediaId}:${previous.episode ?? "?"}` !== key) {
-    if (pending?.key === key) pending.hits++;
-    else pending = { key, hits: 1 };
-    if (pending.hits < 2) return;
-    // Pasar al siguiente episodio del mismo anime (aunque se saliera al menú entre medias): el
-    // anterior se da por visto si se vio al menos la mitad.
-    const last = recent.get(match.entry.mediaId);
-    if (
-      last &&
-      Date.now() - last.at < RECENT_MS &&
-      match.episode !== null &&
-      last.now.episode !== null &&
-      match.episode > last.now.episode &&
-      watchedEnough(last.now.positionMs, last.now.durationMs, last.now.watchedMs)
-    ) {
-      maybeMark(last.now, "next");
-    }
-  }
-  pending = null;
-
-  const same = previous !== null && `${previous.entry.mediaId}:${previous.episode ?? "?"}` === key;
-  const at = Date.now();
-  const elapsed = same ? Math.min(Math.max(0, at - previous.seenAt), 2 * POLL_MS) : 0;
-  const next: NowPlaying = {
-    entry: match.entry,
-    episode: match.episode,
-    source: candidate.source,
-    app: candidate.signal.app,
-    rawTitle: candidate.text,
-    positionMs: candidate.signal.positionMs,
-    durationMs: candidate.signal.durationMs,
-    playing: candidate.signal.playing,
-    since: same ? previous.since : at,
-    watchedMs: (same ? previous.watchedMs : 0) + (candidate.signal.playing === false ? 0 : elapsed),
-    seenAt: at,
-  };
-  setState({ now: next, unknown: null });
-  recent.set(next.entry.mediaId, { now: next, at: Date.now() });
-
-  if (isFinished(next.positionMs, next.durationMs)) maybeMark(next, "progress");
+  const now = shown(tracker);
+  // Si se retoma un episodio por el que se había preguntado, la pregunta sobra.
+  if (now && now.key !== state.now?.key) toast.dismiss(`ask-${now.entry.mediaId}`);
+  const nextUnknown = now ? null : unknown;
+  if (now || nextUnknown || state.now || state.unknown) setState({ now, unknown: nextUnknown });
 }
 
 /** Arranca la detección (en la app de escritorio, o simulada en modo demo). */
@@ -218,8 +202,5 @@ export function startPlaybackDetection(): () => void {
 export function markNowPlaying(): void {
   const now = state.now;
   if (!now || now.episode === null) return;
-  const current = libraryEntries().find((e) => e.mediaId === now.entry.mediaId) ?? now.entry;
-  marked.add(`${now.entry.mediaId}:${now.episode}`);
-  if (current.progress < now.episode)
-    changeProgress(current.media, now.episode - current.progress, current);
+  markEpisode(now.entry.mediaId, now.episode, now.entry);
 }

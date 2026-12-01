@@ -59,3 +59,7 @@
 | 2026-11-29 | El foco del paseo y las pistas se miden en cada fotograma | El objetivo se mueve sin cambiar de tamaño (raíl, scroll) y `ResizeObserver` no lo ve |
 
 | 2026-11-29 | La ventana se abre centrada al 60 % de la pantalla la primera vez y luego recuerda tamaño, posición y maximizado (`tauri-plugin-window-state`) | Con 1320×860 fijo salía pequeña y arriba a la izquierda en pantallas grandes |
+| 2026-12-01 | Un episodio está visto con 10 min reproducidos y el 75 % alcanzado, y solo se decide al cerrar, al pasar al siguiente o al llegar el vídeo a su final (`src/playback/watch.ts`). Sustituye a la regla del 85 % | La app marcaba el episodio en pleno ending, antes de terminarlo. Regla pedida por el usuario |
+| 2026-12-01 | Lo visto se acumula por episodio en disco (`animeguri:watch-log`), entre sentadas y reinicios | Terminar otro día un episodio dejado a medias, o apagarlo todo al acabar, no debe dejarlo sin marcar |
+| 2026-12-01 | Si se llegó al 75 % pero la app apenas lo vio reproducirse, pregunta en vez de marcar | Retomar un episodio casi al final no demuestra haberlo visto, pero callar lo dejaría sin marcar |
+| 2026-12-01 | Episodios cortos: basta la mitad de su duración. Sin posición: 15 min reproducidos. Cerrado = 20 s sin verse | Los cortos nunca llegarían a 10 min; recargar el vídeo lo hace desaparecer unos segundos |

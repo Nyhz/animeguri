@@ -262,7 +262,7 @@ export function SettingsPage() {
           </Row>
           <Row
             label="Marcar al terminar"
-            description="Cuando acabas un episodio (o pasas al siguiente) se marca como visto, con opción de deshacer."
+            description="Al cerrar el reproductor o pasar al siguiente, el episodio se marca como visto si has visto más de 10 minutos y has pasado del 75 %. Nunca mientras lo estás viendo, y siempre con opción de deshacer."
           >
             <Switch
               checked={playback.autoMark}

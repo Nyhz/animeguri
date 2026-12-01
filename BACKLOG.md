@@ -18,6 +18,12 @@ progreso que retrocedía, clics rápidos, notas), atajos de lista eliminados y u
 calendario, tablero, listas y fichas; después detector, Discord, actualizador, caché, estados
 de error, raíl sin sesión, nota en las Tiras y subpáginas. Ver commits `01c813c`..`117a714`.
 
+**Marcado de episodios rehecho (2026-12-01, sin publicar ni commitear):** ya no marca mientras
+se ve. Motor puro en `src/playback/watch.ts` (regla, acumulado por episodio, decisión al cerrar /
+siguiente / final del vídeo), con sesiones simuladas en `watch.test.ts`; `detector.ts` solo le da
+lecturas y aplica lo que decide. Probado de punta a punta en WebKit con `pnpm demo` y
+`localStorage["animeguri:fake-playback"]`. Falta que el usuario lo confirme en Windows con Stremio.
+
 ## Siguiente paso
 
 0. Que el usuario pruebe la 0.1.7 en Windows: revisión completa, IndexedDB, Discord con la
@@ -41,6 +47,8 @@ de error, raíl sin sesión, nota en las Tiras y subpáginas. Ver commits `01c81
 
 - Al filtrar la salida de `pnpm check`, incluir siempre `Test Files` y `FAIL`: un fichero de test
   que no llega a importarse no cuenta en "Tests" y pasaba desapercibido.
+- En modo demo, quitar `animeguri:fake-playback` es "no hay lectura" (el detector no avanza),
+  no "no suena nada": para simular que se cierra el reproductor hay que dejar un snapshot sin items.
 - Los módulos que importan `app/query-client` no se pueden importar en tests (usan
   `window.localStorage` al cargar): la lógica testeable va en módulos puros (`detect.ts`, `activity.ts`).
 
@@ -63,12 +71,6 @@ de error, raíl sin sesión, nota en las Tiras y subpáginas. Ver commits `01c81
   desde `style` van en `@theme static`.
 - Biome 2.6 también formatea Markdown; está excluido en `biome.json` porque estropeaba los backticks.
 - La caché se persiste en `localStorage` (claves `["catalog", …]` y `["library", …]`).
-
-## Pendiente de la revisión (2026-11-28)
-
-Hecho casi todo (commits hasta `117a714`). Queda, a propósito:
-- El detector sin posición no tiene test propio (`detector.ts` importa `query-client`, que no
-  carga en Vitest); la lógica nueva es solo `watchedMs`/`seenAt`.
 
 ## Rendimiento (medido 2026-11-28, WebKit sin GPU, compilación de producción en modo demo)
 
