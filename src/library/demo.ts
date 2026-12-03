@@ -2,6 +2,7 @@ import { queryClient } from "@/app/query-client";
 import { seasonQuery } from "@/catalog/season";
 import type { LibraryEntry, Viewer } from "@/domain/library";
 import { seasonOf } from "@/domain/media";
+import type { ScoreFormat } from "@/domain/score";
 import { LIST_STATUSES } from "@/domain/status";
 import { createMemoryProvider } from "@/providers/memory";
 import { newEntry } from "./entry-logic";
@@ -28,7 +29,7 @@ export async function createDemoSession() {
       now - i * 3_600_000,
     );
   });
-  const viewer: Viewer = { id: 0, name: "Demo", avatarUrl: null, scoreFormat: "POINT_10" };
+  const viewer: Viewer = { id: 0, name: "Demo", avatarUrl: null, scoreFormat: demoScoreFormat() };
   return {
     provider: createMemoryProvider({
       viewer,
@@ -38,4 +39,18 @@ export async function createDemoSession() {
     }),
     viewer,
   };
+}
+
+const SCORE_FORMATS: readonly ScoreFormat[] = [
+  "POINT_100",
+  "POINT_10_DECIMAL",
+  "POINT_10",
+  "POINT_5",
+  "POINT_3",
+];
+
+/** Escala de la demo: sobre 10 con decimales, o la de `localStorage["animeguri:demo-score-format"]`. */
+function demoScoreFormat(): ScoreFormat {
+  const chosen = localStorage.getItem("animeguri:demo-score-format");
+  return SCORE_FORMATS.find((f) => f === chosen) ?? "POINT_10_DECIMAL";
 }

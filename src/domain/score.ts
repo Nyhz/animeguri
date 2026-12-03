@@ -81,6 +81,15 @@ export function formatScore(score: Score, format: ScoreFormat): string {
   if (value === 0) return "—";
   if (format === "POINT_3") return [":(", ":|", ":)"][value - 1] ?? "—";
   if (format === "POINT_5") return "★".repeat(value);
-  if (format === "POINT_10_DECIMAL") return value.toFixed(1);
+  // Coma decimal y sin ",0": 7 y 7,5 (como se escribe en español).
+  if (format === "POINT_10_DECIMAL") return String(value).replace(".", ",");
   return String(value);
+}
+
+/**
+ * ¿Guarda la escala medios puntos sobre 10? Solo la decimal y la de 100: con "10 Point" AniList
+ * redondea a entero (y MAL no tiene decimales).
+ */
+export function supportsHalfPoints(format: ScoreFormat): boolean {
+  return format === "POINT_10_DECIMAL" || format === "POINT_100";
 }

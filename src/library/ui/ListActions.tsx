@@ -77,7 +77,8 @@ export function ListActions({ media }: { media: MediaSummary }) {
   }
 
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-3">
+    // Abajo: la cinta de la nota lleva encima la pegatina con la cifra y es más alta que el resto.
+    <div className="mt-6 flex flex-wrap items-end gap-3">
       <StatusPicker media={media} entry={entry} />
       <ProgressStepper media={media} entry={entry} />
       <ScorePicker media={media} entry={entry} format={format} />

@@ -4,6 +4,7 @@ import {
   fromScoreFormat,
   normalizeScore,
   type ScoreFormat,
+  supportsHalfPoints,
   toScoreFormat,
 } from "./score";
 
@@ -51,9 +52,14 @@ describe("score", () => {
   });
 
   it("formatea según la escala", () => {
-    expect(formatScore(75, "POINT_10_DECIMAL")).toBe("7.5");
+    expect(formatScore(75, "POINT_10_DECIMAL")).toBe("7,5");
+    expect(formatScore(70, "POINT_10_DECIMAL")).toBe("7");
     expect(formatScore(80, "POINT_5")).toBe("★★★★");
     expect(formatScore(90, "POINT_3")).toBe(":)");
     expect(formatScore(73, "POINT_100")).toBe("73");
+  });
+
+  it("solo la escala decimal y la de 100 guardan medios puntos", () => {
+    expect(FORMATS.filter(supportsHalfPoints)).toEqual(["POINT_100", "POINT_10_DECIMAL"]);
   });
 });

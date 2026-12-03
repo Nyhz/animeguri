@@ -49,6 +49,17 @@ lecturas y aplica lo que decide. Probado de punta a punta en WebKit con `pnpm de
   91 % de Anitomy en sus 251 casos) y ficheros abiertos, para reproductores locales. Especiales de
   Stremio (temporada 0) no se traducen.
 
+**Nota con medio punto (2026-12-03, sin publicar ni commitear):** cinta washi en `ScorePicker.tsx`
+(ficha, fila de la lista, panel de completado); notas decimales con coma. Probado en WebKit con
+`pnpm demo` (la demo usa ahora "Sobre 10 con decimales"; otra escala con
+`localStorage["animeguri:demo-score-format"]`). Falta que el usuario lo pruebe en la app.
+
+**Ver en Stremio (2026-12-03, pendiente de empezar):** decisiones en `DECISIONS.md`. Plan: traducción
+inversa pura (AniList → búsqueda en Cinemeta + `resolveSeries` al revés, solo con la entrada y sus
+fechas de `mediaDetailQuery`), botón en "Dónde verlo" de la ficha y en el menú contextual (consulta
+al abrir el menú, no por tarjeta). `opener:default` no deja abrir `stremio:`: añadir el permiso.
+Comprobar con el usuario que `stremio:///search?search=…` funciona en Windows.
+
 ## Siguiente paso
 
 0. Que el usuario pruebe la 0.1.7 en Windows: revisión completa, IndexedDB, Discord con la
