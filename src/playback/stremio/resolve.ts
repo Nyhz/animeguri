@@ -176,6 +176,31 @@ function runtimeFits(candidate: Candidate, runtimeMin: number | null): boolean {
   return candidate.durationMin >= runtimeMin * 0.6 && candidate.durationMin <= runtimeMin * 1.7;
 }
 
+/**
+ * Fechas en las que se emitió una entrada de serie (con margen), o `null` si no es una serie o no
+ * se sabe cuándo empezó. En emisión, sigue abierta; sin fecha de fin, se estima por sus episodios.
+ */
+export function airingWindow(
+  candidate: Omit<Candidate, "similarity">,
+): { start: number; end: number } | null {
+  if (!candidate.format || !SERIES_FORMATS.has(candidate.format)) return null;
+  const start = dateOf(candidate.start);
+  if (start === null) return null;
+  const end =
+    dateOf(candidate.end) ??
+    (candidate.status === "RELEASING"
+      ? Number.POSITIVE_INFINITY
+      : start + ((candidate.episodes ?? 13) + 2) * 7 * DAY);
+  return { start: start - TOLERANCE, end: end + TOLERANCE };
+}
+
+/** Episodios normales de Stremio (sin especiales), en orden de temporada y episodio. */
+export function regularVideos(meta: StremioMeta): StremioMeta["videos"] {
+  return meta.videos
+    .filter((v) => v.season > 0)
+    .sort((a, b) => a.season - b.season || a.episode - b.episode);
+}
+
 /** El episodio `season`×`episode` de Stremio, como entrada y episodio de AniList. */
 export function resolveSeries(
   meta: StremioMeta,
@@ -185,28 +210,21 @@ export function resolveSeries(
 ): Resolution | null {
   // Los especiales (temporada 0) no se pueden situar por fechas con garantías.
   if (!meta.animation || season < 1) return null;
-  const regular = meta.videos
-    .filter((v) => v.season > 0)
-    .sort((a, b) => a.season - b.season || a.episode - b.episode);
+  const regular = regularVideos(meta);
   const targetIndex = regular.findIndex((v) => v.season === season && v.episode === episode);
   const aired = regular[targetIndex]?.released ?? null;
   if (aired === null) return null;
 
   let best: { resolution: Resolution; cost: number; start: number } | null = null;
   for (const candidate of candidates) {
-    if (!candidate.format || !SERIES_FORMATS.has(candidate.format)) continue;
-    const start = dateOf(candidate.start);
-    if (start === null) continue;
-    const end =
-      dateOf(candidate.end) ??
-      (candidate.status === "RELEASING"
-        ? Number.POSITIVE_INFINITY
-        : start + ((candidate.episodes ?? 13) + 2) * 7 * DAY);
-    if (aired < start - TOLERANCE || aired > end + TOLERANCE) continue;
+    const window = airingWindow(candidate);
+    if (!window) continue;
+    const { start, end } = window;
+    if (aired < start || aired > end) continue;
 
     // Los episodios de Stremio que caen en las fechas de esta entrada, por su orden.
     const inWindow = (v: (typeof regular)[number]) =>
-      v.released !== null && v.released >= start - TOLERANCE && v.released <= end + TOLERANCE;
+      v.released !== null && v.released >= start && v.released <= end;
     const first = regular.findIndex(inWindow);
     const last = regular.findLastIndex(inWindow);
     const number = targetIndex - first + 1;

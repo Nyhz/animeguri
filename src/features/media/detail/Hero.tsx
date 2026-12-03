@@ -7,6 +7,7 @@ import { ExternalLink } from "@/lib/external-link";
 import { ListActions } from "@/library/ui/ListActions";
 import { Tooltip } from "@/ui/Tooltip";
 import { BlurayCase } from "./BlurayCase";
+import { StremioButton } from "./StremioButton";
 
 /**
  * Cabecera inmersiva: el banner teñido con el color del anime de fondo, el estuche a la
@@ -114,6 +115,8 @@ export const Hero = forwardRef<
                 dónde verlo): si apareciera después, la cabecera entera saltaría. */}
             <motion.div variants={rise} className="mt-6 flex h-10 items-center gap-3">
               <span className="text-xs text-paper-muted">Dónde verlo</span>
+              <StremioButton media={m} />
+              <span aria-hidden className="h-6 w-px bg-white/15" />
               {!detail ? (
                 <div className="flex gap-2" aria-hidden>
                   {[0, 1, 2].map((i) => (

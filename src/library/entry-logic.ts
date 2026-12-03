@@ -1,5 +1,5 @@
 import type { EntryPatch, LibraryEntry } from "@/domain/library";
-import type { MediaSummary } from "@/domain/media";
+import { airedEpisodes, type MediaSummary } from "@/domain/media";
 import { normalizeScore } from "@/domain/score";
 
 /** Entrada nueva para un anime que aún no está en la lista. */
@@ -76,4 +76,17 @@ export function upsertEntry(list: readonly LibraryEntry[], entry: LibraryEntry):
 
 export function removeEntry(list: readonly LibraryEntry[], mediaId: number): LibraryEntry[] {
   return list.filter((e) => e.mediaId !== mediaId);
+}
+
+/**
+ * El siguiente episodio por ver, o `null` si no hay ninguno que ver ahora: completado, al día con
+ * lo emitido o sin empezar a emitirse. Sin entrada en la lista, el primero.
+ */
+export function nextToWatch(media: MediaSummary, entry: LibraryEntry | undefined): number | null {
+  if (entry?.status === "completed" && !entry.rewatching) return null;
+  if (media.status === "NOT_YET_RELEASED") return null;
+  const next = (entry?.progress ?? 0) + 1;
+  if (media.episodes !== null && next > media.episodes) return null;
+  const aired = airedEpisodes(media);
+  return aired > 0 && next > aired ? null : next;
 }

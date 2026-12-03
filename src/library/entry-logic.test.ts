@@ -5,6 +5,7 @@ import {
   fullPatch,
   inversePatch,
   newEntry,
+  nextToWatch,
   removeEntry,
   upsertEntry,
 } from "./entry-logic";
@@ -62,5 +63,42 @@ describe("entry-logic", () => {
     const c = entryFixture({ mediaId: 3, media: mediaFixture({ id: 3 }) });
     expect(upsertEntry([a, b], c).map((e) => e.mediaId)).toEqual([3, 1, 2]);
     expect(removeEntry([a, b], 1).map((e) => e.mediaId)).toEqual([2]);
+  });
+});
+
+describe("siguiente episodio por ver", () => {
+  const releasing = mediaFixture({
+    status: "RELEASING",
+    episodes: 12,
+    nextAiring: { episode: 8, airingAt: 0 },
+  });
+
+  it("el que sigue al último visto; sin entrada, el primero", () => {
+    expect(nextToWatch(mediaFixture(), entryFixture({ progress: 5 }))).toBe(6);
+    expect(nextToWatch(mediaFixture(), undefined)).toBe(1);
+  });
+
+  it("ninguno si está completado, al día o sin emitir", () => {
+    expect(
+      nextToWatch(mediaFixture(), entryFixture({ status: "completed", progress: 28 })),
+    ).toBeNull();
+    expect(nextToWatch(mediaFixture(), entryFixture({ progress: 28 }))).toBeNull();
+    expect(nextToWatch(releasing, entryFixture({ progress: 7, media: releasing }))).toBeNull();
+    expect(
+      nextToWatch(mediaFixture({ status: "NOT_YET_RELEASED", episodes: null }), undefined),
+    ).toBeNull();
+  });
+
+  it("en emisión, mientras queden episodios emitidos", () => {
+    expect(nextToWatch(releasing, entryFixture({ progress: 6, media: releasing }))).toBe(7);
+  });
+
+  it("al volver a verla, desde donde va", () => {
+    expect(
+      nextToWatch(
+        mediaFixture(),
+        entryFixture({ status: "completed", rewatching: true, progress: 3 }),
+      ),
+    ).toBe(4);
   });
 });

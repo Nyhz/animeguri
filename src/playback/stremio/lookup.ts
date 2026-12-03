@@ -27,7 +27,7 @@ import {
  */
 
 /** Catálogo público de Stremio (Cinemeta). Solo se le envía el id de IMDb. */
-const CINEMETA = "https://v3-cinemeta.strem.io";
+export const CINEMETA = "https://v3-cinemeta.strem.io";
 
 export const StremioCandidateFields = graphql(`
   fragment StremioCandidateFields on Media {

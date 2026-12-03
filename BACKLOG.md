@@ -54,11 +54,12 @@ lecturas y aplica lo que decide. Probado de punta a punta en WebKit con `pnpm de
 `pnpm demo` (la demo usa ahora "Sobre 10 con decimales"; otra escala con
 `localStorage["animeguri:demo-score-format"]`). Falta que el usuario lo pruebe en la app.
 
-**Ver en Stremio (2026-12-03, pendiente de empezar):** decisiones en `DECISIONS.md`. Plan: traducción
-inversa pura (AniList → búsqueda en Cinemeta + `resolveSeries` al revés, solo con la entrada y sus
-fechas de `mediaDetailQuery`), botón en "Dónde verlo" de la ficha y en el menú contextual (consulta
-al abrir el menú, no por tarjeta). `opener:default` no deja abrir `stremio:`: añadir el permiso.
-Comprobar con el usuario que `stremio:///search?search=…` funciona en Windows.
+**Ver en Stremio (2026-12-03, sin publicar):** botón en "Dónde verlo" de la ficha y opción en el
+menú contextual (`src/playback/stremio/find.ts`, `reverse.ts`, `use-stremio.ts`). Probado en WebKit
+con `pnpm demo` y Cinemeta real (Spy x Family Parte 2 → `tt13706018:1:13`, Your Name → película,
+completado → la serie). Falta que el usuario lo pruebe en Windows, y en especial que
+`stremio:///search?search=…` (cuando no se encuentra la serie) abre la búsqueda de Stremio.
+Los OVA y especiales siempre van a la búsqueda.
 
 ## Siguiente paso
 

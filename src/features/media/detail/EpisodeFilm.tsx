@@ -2,7 +2,7 @@ import { Clock } from "lucide-react";
 import { motion } from "motion/react";
 import { type CSSProperties, useEffect, useRef } from "react";
 import type { LibraryEntry } from "@/domain/library";
-import type { MediaSummary } from "@/domain/media";
+import { airedEpisodes, type MediaSummary } from "@/domain/media";
 import { cn } from "@/lib/cn";
 import { formatCountdown } from "@/lib/time";
 import { useNow } from "@/lib/use-now";
@@ -16,11 +16,6 @@ const MAX_STICKERS = 60;
 const WEEK = 7 * 24 * 3_600_000;
 
 /** Episodios ya emitidos según el estado de emisión. */
-export function airedEpisodes(media: MediaSummary): number {
-  if (media.nextAiring) return media.nextAiring.episode - 1;
-  if (media.status === "NOT_YET_RELEASED") return 0;
-  return media.episodes ?? 0;
-}
 
 const shortDate = (ms: number) =>
   new Date(ms).toLocaleDateString("es", { day: "numeric", month: "short" }).replace(".", "");

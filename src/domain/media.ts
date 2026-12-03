@@ -126,3 +126,10 @@ export function formatFuzzyDate(date: FuzzyDate | null): string | null {
   if (month) return `${month} ${date.year}`;
   return String(date.year);
 }
+
+/** Episodios ya emitidos (los que se pueden ver). */
+export function airedEpisodes(media: MediaSummary): number {
+  if (media.nextAiring) return media.nextAiring.episode - 1;
+  if (media.status === "NOT_YET_RELEASED") return 0;
+  return media.episodes ?? 0;
+}
